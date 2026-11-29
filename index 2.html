@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}img{max-width:100%}</style></head><body>
+<title>くるみわりにんぎょうの ぼうけん</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=Playfair+Display:ital,wght@1,600&display=swap">
+<style>
+/* One night-theatre look by choice (dark), every colour set explicitly. Full-screen 3D map; menus slide over it. */
+:root { --bg:#1B1636; --card:#2A2152; --card2:#352A66; --ink:#FFF7EF; --muted:#C9BFE6; --line:#4B3F86; --gold:#F2C46D; --gold-d:#C8963B; --ok:#7BE0A8; color-scheme: dark; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.full { position: fixed; inset: 0; }
+.cv3d { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; touch-action: none; }
+.loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 16px; font-weight: 700; }
+/* map overlay */
+.maptop { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+.logo { pointer-events: none; background: rgba(27,22,54,.78); border: 2px solid rgba(242,196,109,.6); border-radius: 16px; padding: 6px 14px 7px; }
+.logo .en { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 26px; color: var(--gold); line-height: 1.1; text-shadow: 0 0 14px rgba(242,196,109,.45); }
+.logo .ja { font-size: 11px; color: var(--muted); font-weight: 700; }
+.peek { pointer-events: none; width: 64px; height: 76px; overflow: hidden; position: relative; animation: peek 3.2s ease-in-out infinite; }
+.peek svg { position: absolute; left: 0; top: 0; width: 64px; height: auto; }
+@keyframes peek { 0%, 100% { transform: translateY(18px) rotate(-8deg); } 40%, 70% { transform: translateY(0) rotate(4deg); } }
+.mapsay { position: absolute; left: 50%; transform: translateX(-50%); top: calc(84px + env(safe-area-inset-top, 0px)); width: min(520px, calc(100% - 24px)); background: rgba(27,22,54,.82); border: 1.5px solid rgba(242,196,109,.4); border-radius: 16px; padding: 8px 12px; font-size: 15px; font-weight: 900; line-height: 1.55; text-align: center; word-break: keep-all; pointer-events: none; }
+.mapsay:empty { display: none; }
+.swipe { position: absolute; left: 0; right: 0; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 13px; font-weight: 700; color: var(--ink); text-shadow: 0 1px 4px #000; pointer-events: none; opacity: .85; }
+.gostage { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); font-size: 19px; font-weight: 900; color: #2A1A10; background: var(--gold); border: 0; border-radius: 999px; padding: 12px 26px; min-height: 54px; box-shadow: 0 5px 0 var(--gold-d); white-space: nowrap; }
+.gostage[hidden] { display: none !important; }
+.gostage:active, .go:active, .tile:active { transform: translateY(3px); }
+.gostage:active { transform: translate(-50%, 3px); }
+.menu { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 max(12px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.menu-btn { font-size: 15px; font-weight: 900; background: rgba(27,22,54,.9); border: 2px solid var(--gold); border-radius: 12px; padding: 8px 14px; min-height: 44px; }
+.menu-bar { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: rgba(27,22,54,.92); border: 1.5px solid var(--line); border-radius: 18px; padding: 8px; transition: transform .25s, opacity .25s; }
+.menu-bar[hidden] { display: none !important; }
+.mtile { background: linear-gradient(180deg, var(--card2), var(--card)); border: 2.5px solid var(--line); border-radius: 16px; min-height: 82px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 900; box-shadow: 0 4px 0 var(--line); }
+.mtile .e { font-size: 30px; line-height: 1; }
+/* sheets and pages */
+.page { position: fixed; inset: 0; overflow-y: auto; background: radial-gradient(120% 60% at 50% 0%, #3E3470 0%, var(--bg) 60%) fixed, var(--bg); z-index: 20;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); user-select: text; }
+.page[hidden], .modal[hidden], .room[hidden] { display: none !important; }
+.wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ttl { font-size: 15px; font-weight: 900; color: var(--muted); text-align: center; flex: 1; min-width: 0; }
+.small { font-size: 13px; font-weight: 700; color: var(--muted); background: var(--card); border: 1.5px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; }
+.go { font-size: 19px; font-weight: 900; color: #2A1A10; background: var(--gold); border: 0; border-radius: 999px; padding: 13px 28px; min-height: 56px; box-shadow: 0 5px 0 var(--gold-d); align-self: center; }
+.row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px; align-items: center; text-align: center; }
+.card .e { font-size: 50px; line-height: 1; }
+.card p { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.6; word-break: keep-all; }
+.card .sm { font-size: 14px; color: var(--muted); }
+.card.gold { border-color: var(--gold); } .card.green { border-color: var(--ok); } .card.off { border-style: dashed; opacity: .8; }
+.say { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 10px 12px; font-size: 17px; font-weight: 900; line-height: 1.55; text-align: center; word-break: keep-all; }
+.got { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.got span { background: var(--card2); border: 2px solid var(--gold); border-radius: 14px; padding: 6px 10px; font-size: 14px; font-weight: 900; }
+.obs { color: #3B2620; background: #F4ECFF; border: 2px dashed #B9A3E0; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.obs b { font-size: 13px; color: #6B5A8C; }
+.obs .row button { font-size: 15px; font-weight: 900; background: #fff; border: 2px solid #D8CBF0; border-radius: 14px; padding: 8px 10px; min-height: 46px; color: #3B2620; }
+.obs .row button.sel { background: #6B5A8C; color: #fff; border-color: #6B5A8C; }
+.kv { display: flex; gap: 8px; font-size: 14px; flex-wrap: wrap; } .kv .k { color: #6B5A8C; font-weight: 700; min-width: 9em; }
+.note { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.6; margin: 0; }
+.sheet p.note { font-size: 11px; font-weight: 700; color: var(--muted); }
+/* modal (stage intro, settings) */
+.modal { position: fixed; inset: 0; z-index: 30; background: rgba(12,8,28,.55); display: flex; align-items: flex-end; justify-content: center; padding: 0 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
+.sheet { width: min(520px, 100%); background: var(--card); border: 2px solid rgba(242,196,109,.5); border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 12px; max-height: 86vh; overflow-y: auto; }
+.sheet h2 { margin: 0; font-size: 22px; text-align: center; }
+.sheet { position: relative; }
+.sheet.enter { align-items: center; padding: 22px 16px 20px; }
+.xbtn { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--line); background: var(--card2); font-size: 20px; font-weight: 900; line-height: 1; }
+.enter-e { font-size: 72px; line-height: 1; }
+.enter-n { font-size: 14px; font-weight: 900; color: var(--gold); }
+.sheet.enter h2 { font-size: 28px; }
+.go.big { font-size: 26px; min-width: 200px; min-height: 66px; }
+.clear-big { font-size: 44px; font-weight: 900; color: var(--gold); line-height: 1.1; text-shadow: 0 0 18px rgba(242,196,109,.5); }
+.icons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.icons span { width: 54px; height: 54px; border-radius: 14px; background: #FFF8EC; display: grid; place-items: center; font-size: 32px; }
+.card.green .sm:empty { display: none; }
+details.hana { margin-top: 6px; } details.hana summary { font-size: 12px; color: var(--muted); text-align: center; cursor: pointer; padding: 8px; }
+.sheet p { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.6; text-align: center; word-break: keep-all; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 16px; font-weight: 900; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.toggle { min-width: 84px; min-height: 42px; border-radius: 999px; border: 2px solid var(--line); background: var(--card2); font-weight: 900; }
+.toggle.on { background: var(--gold); color: #2A1A10; border-color: var(--gold); }
+input[type=range] { width: 50%; accent-color: #F2C46D; }
+/* dress-up room */
+.room { position: fixed; inset: 0; z-index: 15; display: flex; flex-direction: column; background: var(--bg); }
+.room-3d { position: relative; flex: 1 1 52%; min-height: 0; }
+.room-top { position: absolute; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: center; padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+.room-top > * { pointer-events: auto; }
+.room-name { background: rgba(27,22,54,.8); border-radius: 12px; padding: 6px 12px; font-size: 14px; font-weight: 900; }
+.room-say { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: min(480px, calc(100% - 24px)); background: rgba(27,22,54,.85); border-radius: 14px; padding: 6px 10px; font-size: 14px; font-weight: 900; text-align: center; line-height: 1.5; pointer-events: none; word-break: keep-all; }
+.room-say:empty { display: none; }
+.room-ui { flex: 0 0 auto; max-height: 48%; overflow-y: auto; background: var(--card); border-top: 2px solid var(--gold); border-radius: 22px 22px 0 0; padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 10px; }
+.tabs2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 2px solid var(--gold); border-radius: 14px; overflow: hidden; }
+.tabs2 button { border: 0; background: transparent; font-size: 16px; font-weight: 900; padding: 9px; min-height: 44px; }
+.tabs2 button.sel { background: var(--gold); color: #2A1A10; }
+.cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.cats button { flex: 0 0 auto; font-size: 14px; font-weight: 900; background: var(--card2); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px; min-height: 40px; }
+.cats button.sel { border-color: var(--gold); color: var(--gold); }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tile { position: relative; background: #FFF8EC; color: #3B2620; border: 3px solid #E6D3B8; border-radius: 14px; padding: 6px 2px 5px; min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; }
+.tile .ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 28px; line-height: 1; }
+.tile .t { font-size: 10.5px; font-weight: 900; line-height: 1.3; text-align: center; word-break: keep-all; }
+.tile.sel { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold); }
+.tile.lock { background: #E9E4F2; color: #8A82A0; }
+.tile.new::after { content: 'NEW'; position: absolute; top: -8px; right: -4px; background: #E64A6A; color: #fff; font-size: 10px; font-weight: 900; border-radius: 8px; padding: 1px 5px; }
+.sec { font-size: 13px; font-weight: 900; color: var(--muted); margin: 2px 0 -4px; }
+.fact { background: var(--card2); border-radius: 12px; padding: 8px 10px; font-size: 13px; line-height: 1.6; text-align: left; color: var(--ink); }
+.fact:empty { display: none; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; animation: fall 1.6s ease-in forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .peek { animation: none; } }
+</style>
+
+<div class="loading" id="loading">じゅんびちゅう…</div>
+
+<div class="full" id="mapwrap" hidden>
+  <div class="maptop">
+    <div class="logo"><div class="en">The Nutcracker</div><div class="ja">くるみわりにんぎょうの ぼうけん</div></div>
+    <div class="peek" id="peek" aria-hidden="true"></div>
+  </div>
+  <div class="mapsay" id="mapSay" aria-live="polite"></div>
+  <div class="swipe" id="swipeHint">◀ ゆびで うごかせるよ ▶</div>
+  <button class="gostage" id="goStage" type="button" hidden></button>
+  <div class="menu">
+    <div class="menu-bar" id="menuBar" hidden>
+      <button class="mtile" type="button" id="mRoom"><span class="e">👗</span>きせかえルーム</button>
+      <button class="mtile" type="button" id="mAch"><span class="e">🏆</span>アチーブ</button>
+      <button class="mtile" type="button" id="mSet"><span class="e">⚙️</span>せってい</button>
+    </div>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false">メニュー ▲</button>
+  </div>
+</div>
+
+<div class="room" id="room" hidden>
+  <div class="room-3d" id="room3d">
+    <div class="room-top"><button class="small" id="roomBack" type="button">← ちず</button><div class="room-name" id="roomName">きせかえルーム</div></div>
+    <div class="room-say" id="roomSay" aria-live="polite"></div>
+  </div>
+  <div class="room-ui" id="roomUi"></div>
+</div>
+
+<div class="page" id="page" hidden></div>
+<div class="modal" id="modal" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+const STORY = 'story.html';
+const $ = id => document.getElementById(id);
+const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+const btn = (cls, txt, fn) => { const b = h('button', cls, txt); b.type = 'button'; b.addEventListener('click', e => { audio(); fn(e); }); return b; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/* the browser's back button can restore a frozen copy of this page: always start fresh */
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
+/* ---------- settings ---------- */
+const SET = { music: true, vol: .6, voice: true };
+try { SET.music = localStorage.getItem('rpg-music') !== '0'; const v = parseFloat(localStorage.getItem('rpg-vol')); if (v >= 0 && v <= 1) SET.vol = v; SET.voice = localStorage.getItem('rpg-voice') !== '0'; } catch (e) {}
+const saveSet = () => { try { localStorage.setItem('rpg-music', SET.music ? '1' : '0'); localStorage.setItem('rpg-vol', String(SET.vol)); localStorage.setItem('rpg-voice', SET.voice ? '1' : '0'); } catch (e) {} };
+
+/* phones only allow speech that starts from a tap: the first tap on the page speaks whatever was waiting */
+let speechReady = false, lastSaid = '';
+document.addEventListener('pointerdown', () => {
+  if (speechReady) return; speechReady = true;
+  try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(lastSaid || '　'); u.lang = 'ja-JP'; u.rate = 0.95; u.pitch = 1.15; if (!lastSaid) u.volume = 0; s.speak(u); } catch (e) {}
+}, true);
+function say(t) { lastSaid = t; if (!SET.voice) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[（(].*?[）)]/g, '')); u.lang = 'ja-JP'; u.rate = .95; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
+
+/* ---------- sound: effects and music both through Web Audio ---------- */
+let ac = null;
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
+function tone(f, t, d, type, v) {
+  const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + (t || 0);
+  o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v || .12, s + .01); g.gain.exponentialRampToValueAtTime(.0001, s + (d || .3));
+  o.connect(g).connect(a.destination); o.start(s); o.stop(s + (d || .3) + .05);
+}
+const sfx = {
+  pop: () => { tone(660, 0, .12, 'triangle', .12); tone(990, .05, .15, 'triangle', .08); },
+  yay: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .3, 'triangle', .1)),
+  no: () => { tone(330, 0, .2, 'square', .05); tone(262, .15, .3, 'square', .05); },
+  bell: f => { tone(f, 0, 1.2, 'sine', .12); tone(f * 2, 0, .7, 'sine', .05); },
+  step: k => tone(880 + k * 30, 0, .08, 'triangle', .07)
+};
+const BGM = { want: null, file: null, src: null, gain: null, bufs: {} };
+function loadBuf(f) {
+  if (!BGM.bufs[f]) BGM.bufs[f] = fetch(f).then(r => { if (!r.ok) throw new Error('fetch'); return r.arrayBuffer(); }).then(ab => new Promise((res, rej) => audio().decodeAudioData(ab, res, rej)));
+  return BGM.bufs[f];
+}
+function bgm(f) {
+  BGM.want = f;
+  if (!SET.music || !f) { bgmStop(true); return; }
+  if (BGM.file === f && BGM.src) return;
+  const a = audio(); if (!a || a.state !== 'running') return;   /* starts on the next tap */
+  bgmStop(true); BGM.file = f;
+  loadBuf(f).then(b => {
+    if (BGM.want !== f || BGM.src || !SET.music) return;
+    const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.loop = true; g.gain.value = .45 * SET.vol;
+    s.connect(g).connect(a.destination); s.start(); BGM.src = s; BGM.gain = g;
+  }).catch(() => { BGM.file = null; });
+}
+function bgmStop(keepWant) { if (!keepWant) BGM.want = null; if (BGM.src) { try { BGM.src.stop(); } catch (e) {} } BGM.src = null; BGM.file = null; }
+document.addEventListener('pointerdown', () => { audio(); setTimeout(() => { if (BGM.want && !BGM.src) bgm(BGM.want); }, 60); }, true);
+
+function confetti() {
+  if (REDUCE) return;
+  const c = h('div', 'confetti'), cols = ['#F2C46D', '#F29BB7', '#8FB7F2', '#7BE0A8', '#fff'];
+  for (let i = 0; i < 40; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[i % 5]; p.style.animationDelay = Math.random() * .4 + 's'; p.style.animationDuration = 1.2 + Math.random() * .9 + 's'; c.appendChild(p); }
+  document.body.appendChild(c); setTimeout(() => c.remove(), 2600);
+}
+
+/* ---------- saves (one per mark, this phone only, no names) ---------- */
+const SKEY = 'rpg-saves-v1', RPEND = 'rpg-pending-v1';
+let saves = {}; try { saves = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) {}
+const persist = () => { try { localStorage.setItem(SKEY, JSON.stringify(saves)); } catch (e) {} };
+const START_WEAR = { clara: { body: 'party', shoes: 'pumps', head: 'ribbon', extra: 'cape' }, prince: { body: 'soldier', shoes: 'boots', head: 'shako', extra: 'cape' } };
+function norm(s) {
+  const o = Object.assign({ cleared: [], ach: [], room3d: [], world: 'room', light: -1, stages: {}, talks: 0, t0: Date.now(), tEnd: null, seen: [] }, s);
+  if (!o.wear || !o.wear.body) o.wear = Object.assign({}, START_WEAR[o.hero || 'clara']);
+  return o;
+}
+let S = null;
+
+/* ---------- stages ---------- */
+const STAGES = [null,
+  { name: 'パーティー', e: '🎄', intro: 'クリスマス・イブの パーティー。ドロッセルマイヤーおじさんから、ふしぎな プレゼントが とどくよ。', play: 'ひっぱりあい・にんぎょうを はこぶ' },
+  { name: 'たたかい', e: '🐭', intro: 'よなかの 12じ。ねずみの おうさまが あらわれる！', play: 'ねずみたいじ・スリッパを なげる' },
+  { name: 'ゆきのくに', e: '❄️', intro: 'ゆきが ふる もりを とおって、ゆきの せいたちが おどるよ。', play: 'ゆきを ふらせる・ゆきの せいに なりきる' },
+  { name: 'おかしのくに', e: '🍬', intro: 'こんぺいとうの せいが まつ、おかしの くにへ。', play: 'きせかえ・こんぺいとうの せいに なりきる' },
+  { name: 'カーテンコール', e: '🎭', intro: 'さいごは みんなで おじぎ。ぶたいの おしまいだよ。', play: 'きょくあて・ものがたり クイズ' }];
+const HERO_NAME = { clara: 'クララ', prince: 'くるみわりにんぎょう' };
+
+/* ---------- items: start / stage clear (at) / hidden achievement (ach) ---------- */
+const CATS = [['body', 'ふく'], ['shoes', 'くつ'], ['head', 'かみかざり'], ['extra', 'そのほか']];
+const ITEMS = {
+  clara: {
+    body: [
+      { id: 'party', name: 'パーティーの ドレス', e: '👗', at: 0, col: '#F29BB7', kind: 'long', fact: 'だい1まくの パーティーでは、ドレスで おどる ことが おおいよ。' },
+      { id: 'night', name: 'ネグリジェ', e: '🌙', at: 1, col: '#FFF4E6', kind: 'long', fact: 'よなかの ばめんでは、ねまきの ネグリジェで でてくる ぶたいが おおいよ。' },
+      { id: 'tutu', name: 'チュチュ', e: '🩰', at: 4, col: '#F7A8C4', kind: 'tutu', fact: 'よこに ひろがった みじかい スカートを「チュチュ」と いうよ。' },
+      { id: 'plum', name: 'こんぺいとうの いしょう', e: '🍬', ach: 'quiz', col: '#C9A0F2', kind: 'tutu', fact: 'こんぺいとうの せいは、だい2まくで おどる だいじな やくだよ。' },
+      { id: 'mouse', name: 'ねずみの きぐるみ', e: '🐭', ach: 'talk', col: '#9A95A6', kind: 'suit', fact: 'ねずみの やくは、きぐるみや かぶりもので へんしんするよ。' },
+      { id: 'soldier', name: 'へいたいの ふく', e: '💂', ach: 'first', col: '#C8384E', kind: 'coat', fact: 'へいたいの やくは、あかい うわぎの いしょうが おおいよ。' },
+      { id: 'snow', name: 'ゆきの せいの いしょう', e: '❄️', ach: 'snow', col: '#EAF4FF', kind: 'tutu', fact: 'ゆきの せいたちは、しろい いしょうで おどる ことが おおいよ。' }],
+    shoes: [
+      { id: 'pumps', name: 'パンプス', e: '🥿', at: 0, col: '#C8384E' },
+      { id: 'pointe', name: 'トウシューズ', e: '🩰', at: 4, col: '#F5B7C8', fact: 'トウシューズは、つまさきで たつ ための バレエの くつ だよ。' },
+      { id: 'mousefeet', name: 'ねずみの おててと あし', e: '🐾', ach: 'talk', col: '#9A95A6' },
+      { id: 'boots', name: 'へいたいさんの ブーツ', e: '👢', ach: 'first', col: '#1E1E2E' }],
+    head: [
+      { id: 'ribbon', name: 'リボン', e: '🎀', at: 0 },
+      { id: 'tiara', name: 'ティアラ', e: '👑', at: 5 },
+      { id: 'mouseears', name: 'ねずみの かぶりもの', e: '🐭', ach: 'talk' },
+      { id: 'shako', name: 'へいたいさんの ぼうし', e: '💂', ach: 'first' },
+      { id: 'snowpile', name: 'つもった ゆき', e: '❄️', ach: 'snow' }],
+    extra: [
+      { id: 'cape', name: 'フードつき マント', e: '🧥', at: 0, fact: 'パーティーに くる ひとたちは、さむい そとから マントを きて くるよ。' },
+      { id: 'present', name: 'プレゼント', e: '🎁', at: 1 },
+      { id: 'nutdoll', name: 'ちいさい くるみわりにんぎょう', e: '💂', at: 2 },
+      { id: 'snowball', name: 'ゆきだま', e: '⚪', at: 3 }]
+  },
+  prince: {
+    body: [
+      { id: 'soldier', name: 'へいたいの ふく', e: '💂', at: 0, col: '#C8384E', kind: 'coat', fact: 'くるみわりにんぎょうは、へいたいの すがたの にんぎょうだよ。' },
+      { id: 'white', name: 'おうじさまの しろい うわぎ', e: '🤍', at: 2, col: '#FFFFFF', kind: 'coat', fact: 'たたかいの あと、おうじさまの すがたに かわるよ。' },
+      { id: 'blue', name: 'ぶとうかいの ふく', e: '💙', at: 4, col: '#3D5A99', kind: 'coat' },
+      { id: 'gold', name: 'きんの うわぎ', e: '✨', ach: 'first', col: '#F2C46D', kind: 'coat' },
+      { id: 'plum', name: 'こんぺいとうの いしょう', e: '🍬', ach: 'quiz', col: '#C9A0F2', kind: 'coat' },
+      { id: 'mouse', name: 'ねずみの きぐるみ', e: '🐭', ach: 'talk', col: '#9A95A6', kind: 'suit' },
+      { id: 'snow', name: 'ゆきの せいの いしょう', e: '❄️', ach: 'snow', col: '#EAF4FF', kind: 'coat' }],
+    shoes: [
+      { id: 'boots', name: 'へいたいさんの ブーツ', e: '👢', at: 0, col: '#1E1E2E' },
+      { id: 'balletshoes', name: 'バレエシューズ', e: '🩰', at: 4, col: '#F3EEE6' },
+      { id: 'mousefeet', name: 'ねずみの おててと あし', e: '🐾', ach: 'talk', col: '#9A95A6' }],
+    head: [
+      { id: 'shako', name: 'へいたいさんの ぼうし', e: '💂', at: 0 },
+      { id: 'crown', name: 'おうかん', e: '👑', at: 5 },
+      { id: 'mouseears', name: 'ねずみの かぶりもの', e: '🐭', ach: 'talk' },
+      { id: 'snowpile', name: 'つもった ゆき', e: '❄️', ach: 'snow' }],
+    extra: [
+      { id: 'cape', name: 'マント', e: '🧥', at: 0 },
+      { id: 'present', name: 'プレゼント', e: '🎁', at: 1 },
+      { id: 'sword', name: 'けん', e: '🗡️', at: 2 },
+      { id: 'snowball', name: 'ゆきだま', e: '⚪', at: 3 }]
+  }
+};
+const ACH = {
+  first: { name: 'いっぱつ クリア', how: 'ひっぱりあいか ねずみたいじを 1かいで クリアした', hint: 'たたかいに ひみつが あるかも…' },
+  snow: { name: 'ゆきの まほうつかい', how: 'ゆきを たくさん ふらせた', hint: 'ゆきに ひみつが あるかも…' },
+  talk: { name: 'おしゃべり めいじん', how: 'キャラクターに たくさん はなしかけた', hint: 'おはなしの なかで キャラクターに さわると…？' },
+  quiz: { name: 'ものしり はかせ', how: 'さいごの クイズを ぜんぶ 1かいで せいかいした', hint: 'さいごの クイズに ひみつが あるかも…' }
+};
+const allItems = () => CATS.flatMap(([c]) => ITEMS[S.hero][c].map(it => Object.assign({ cat: c }, it)));
+const itemOf = (cat, id) => ITEMS[S.hero][cat].find(i => i.id === id);
+const isOpen = it => it.ach ? S.ach.includes(it.ach) : (it.at === 0 || S.cleared.includes(it.at));
+const optional = c => c === 'head' || c === 'extra';
+
+/* ---------- worlds for the room (stage backdrops) and lights ---------- */
+const WORLDS = [
+  { id: 'room', name: 'クララの へや', e: '🛏️', at: 0 },
+  { id: 'hall', name: 'パーティーの ひろま', e: '🎄', at: 1 },
+  { id: 'night', name: 'よなかの へや', e: '🌙', at: 2 },
+  { id: 'snow', name: 'ゆきの もり', e: '❄️', at: 3 },
+  { id: 'sweets', name: 'おかしの くに', e: '🍬', at: 4 },
+  { id: 'theater', name: 'げきじょう', e: '🎭', at: 5 }];
+const LIGHTS = [['あさ', '#FFE27A', 0xFFE9B0, 'きいろい ひかりは、あさや ひるの かんじ。'], ['よる', '#5B7BE0', 0x6F8BE8, 'あおい ひかりは、よるや さむい ばしょの かんじ。'],
+  ['ゆめ', '#E68AE6', 0xF0A0F0, 'ピンクや むらさきの ひかりは、ゆめや まほうの かんじ。'], ['どきどき', '#E64A5A', 0xF06070, 'あかい ひかりは、どきどきする ばめんで つかう ことが あるよ。']];
+const DECOS = [['🎄', 'ツリー', 0], ['🎁', 'プレゼント', 0], ['🪑', 'いす', 0], ['🕯️', 'ろうそく', 1], ['🕰️', 'はしらどけい', 1], ['🐭', 'ねずみ', 2], ['🗡️', 'けん', 2],
+  ['⛄', 'ゆきだるま', 3], ['❄️', 'ゆきの かざり', 3], ['🍬', 'キャンディ', 4], ['🧁', 'カップケーキ', 4], ['🍫', 'チョコ', 4], ['💐', 'はなたば', 5], ['⭐', 'ほし', 5]];
+
+/* ---------- the hero as a 2D picture (the peeking icon) ---------- */
+function heroSvg() {
+  const b = itemOf('body', S.wear.body) || ITEMS[S.hero].body[0], hd = S.wear.head;
+  const face = '<circle cx="53" cy="37" r="2.3" fill="#2A1A10"/><circle cx="67" cy="37" r="2.3" fill="#2A1A10"/><circle cx="48" cy="44" r="3.6" fill="#F4A9B4" opacity=".75"/><circle cx="72" cy="44" r="3.6" fill="#F4A9B4" opacity=".75"/><path d="M56 46 Q60 49.5 64 46" stroke="#B05A5A" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+  let s = '';
+  if (S.hero === 'clara') {
+    s += b.kind === 'tutu' ? `<ellipse cx="60" cy="88" rx="38" ry="9" fill="${b.col}" stroke="#0002"/>` : `<path d="M48 78 L27 122 Q60 131 93 122 L72 78 Z" fill="${b.col}" stroke="#0002"/>`;
+    s += `<rect x="47" y="53" width="26" height="32" rx="9" fill="${b.col}" stroke="#0002"/><circle cx="60" cy="35" r="19" fill="#F6D7B8"/><path d="M41 34 Q41 14 60 14 Q79 14 79 34 Q72 22 60 24 Q48 22 41 34Z" fill="#6B3E26"/><circle cx="60" cy="13" r="7.5" fill="#6B3E26"/>` + face;
+  } else {
+    s += `<rect x="44" y="53" width="32" height="50" rx="8" fill="${b.col}" stroke="#0003"/><circle cx="60" cy="35" r="19" fill="#F6D7B8"/><path d="M41 33 Q42 15 60 15 Q78 15 79 33 Q70 24 60 25 Q50 24 41 33Z" fill="#5A3A22"/>` + face;
+  }
+  if (hd === 'tiara' || hd === 'crown') s += '<path d="M45 21 L49 9 L55 17 L60 4 L65 17 L71 9 L75 21 Z" fill="#F2C46D" stroke="#B88A2E" stroke-width="1.5"/>';
+  if (hd === 'ribbon') s += '<path d="M78 20 L88 15 L88 25 Z M78 20 L68 15 L68 25 Z" fill="#C8384E"/>';
+  if (hd === 'shako') s += '<rect x="45" y="-2" width="30" height="22" rx="3" fill="#1E1E2E"/><rect x="45" y="14" width="30" height="4" fill="#F2C46D"/>';
+  if (hd === 'mouseears') s += '<circle cx="44" cy="14" r="9" fill="#9A95A6"/><circle cx="76" cy="14" r="9" fill="#9A95A6"/><circle cx="44" cy="14" r="5" fill="#F2A7B5"/><circle cx="76" cy="14" r="5" fill="#F2A7B5"/>';
+  if (hd === 'snowpile') s += '<ellipse cx="60" cy="14" rx="20" ry="8" fill="#fff"/>';
+  return `<svg viewBox="0 -8 120 140" role="img" aria-label="${HERO_NAME[S.hero]}">${s}</svg>`;
+}
+
+/* ================= 3D: shared helpers and the hero ================= */
+const T3 = window.THREE;
+const M = c => new T3.MeshStandardMaterial({ color: c, roughness: .75 });
+const MB = c => new T3.MeshBasicMaterial({ color: c });
+function mesh(g, m, x, y, z) { const o = new T3.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; o.receiveShadow = true; return o; }
+function makeRenderer(box) {
+  const r = new T3.WebGLRenderer({ antialias: true });
+  if (!r || !r.domElement) throw new Error('webgl');
+  r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); r.shadowMap.enabled = true;
+  r.domElement.className = 'cv3d'; box.insertBefore(r.domElement, box.firstChild);
+  return r;
+}
+function textSprite(text, sub, w) {
+  const c = document.createElement('canvas'); c.width = 360; c.height = 110; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(27,22,54,.88)'; const r = 42; g.beginPath(); g.moveTo(r, 4); g.arcTo(356, 4, 356, 106, r); g.arcTo(356, 106, 4, 106, r); g.arcTo(4, 106, 4, 4, r); g.arcTo(4, 4, 356, 4, r); g.fill();
+  g.fillStyle = '#FFF7EF'; g.textAlign = 'center'; g.font = '900 38px "Zen Maru Gothic", sans-serif'; g.fillText(text, 180, sub ? 50 : 68);
+  if (sub) { g.fillStyle = '#F2C46D'; g.font = '900 27px "Zen Maru Gothic", sans-serif'; g.fillText(sub, 180, 90); }
+  const sp = new T3.Sprite(new T3.SpriteMaterial({ map: new T3.CanvasTexture(c), depthTest: false, fog: false })); sp.scale.set(w || 2.2, (w || 2.2) * 110 / 360, 1); sp.renderOrder = 5; return sp;
+}
+function emojiSprite(e, size) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.font = '100px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 70);
+  const sp = new T3.Sprite(new T3.SpriteMaterial({ map: new T3.CanvasTexture(c), transparent: true })); sp.scale.set(size, size, 1); sp.center.set(.5, .05); return sp;
+}
+/* the hero with clothes, shoes, a head piece and one more thing */
+function buildHero() {
+  const W = S.wear, hero = new T3.Group(), skin = M(0xF6D7B8), clara = S.hero === 'clara';
+  const body = itemOf('body', W.body) || ITEMS[S.hero].body[0], shoes = itemOf('shoes', W.shoes), col = M(body.col);
+  const sleeve = body.kind === 'suit' ? M(0x9A95A6) : (body.kind === 'coat' ? col : skin);
+  const handCol = W.shoes === 'mousefeet' ? M(0x9A95A6) : skin;
+  const arm = (x, ang) => { const a = new T3.Group(); a.position.set(x, .8, 0); a.add(mesh(new T3.CylinderGeometry(.038, .032, .32, 8), sleeve, 0, -.16, 0)); a.add(mesh(new T3.SphereGeometry(W.shoes === 'mousefeet' ? .06 : .04, 8, 6), handCol, 0, -.33, 0)); a.rotation.z = ang; hero.add(a); return a; };
+  /* legs and shoes */
+  const legH = body.kind === 'tutu' ? .52 : .4;
+  [-1, 1].forEach(s => {
+    hero.add(mesh(new T3.CylinderGeometry(.045, .04, legH, 8), body.kind === 'suit' ? M(0x9A95A6) : (body.kind === 'coat' ? M(0xF3EEE6) : M(0xFFE6EE)), .065 * s, legH / 2, 0));
+    if (!shoes) return;
+    if (shoes.id === 'boots') hero.add(mesh(new T3.CylinderGeometry(.06, .062, .2, 10), M(0x1E1E2E), .065 * s, .1, 0));
+    else if (shoes.id === 'mousefeet') { const f = mesh(new T3.SphereGeometry(.08, 10, 8), M(0x9A95A6), .07 * s, .03, .05); f.scale.set(1, .55, 1.4); hero.add(f); }
+    else { const f = mesh(new T3.SphereGeometry(.05, 8, 6), M(shoes.col), .065 * s, .015, .03); f.scale.set(1, .6, 1.5); hero.add(f);
+      if (shoes.id === 'pointe') hero.add(mesh(new T3.TorusGeometry(.046, .008, 6, 12), M(0xF5B7C8), .065 * s, .12, 0).rotateX(Math.PI / 2)); }
+  });
+  /* the clothes */
+  if (body.kind === 'long') hero.add(mesh(new T3.ConeGeometry(.34, .52, 18, 1, true), col, 0, .42, 0));
+  if (body.kind === 'tutu') { hero.add(mesh(new T3.CylinderGeometry(.38, .4, .05, 20), col, 0, .54, 0)); hero.add(mesh(new T3.CylinderGeometry(.31, .34, .03, 20), M(0xFFFFFF), 0, .575, 0)); if (body.id === 'snow' || body.id === 'plum') for (let k = 0; k < 6; k++) hero.add(mesh(new T3.OctahedronGeometry(.025), MB(0xFFFFFF), Math.cos(k) * .3, .58, Math.sin(k) * .3)); }
+  if (body.kind === 'suit') { const b = mesh(new T3.SphereGeometry(.22, 14, 12), col, 0, .5, 0); b.scale.set(1, 1.25, .95); hero.add(b); hero.add(mesh(new T3.TorusGeometry(.14, .02, 6, 14, Math.PI), M(0xF2A7B5), 0, .3, -.24).rotateY(Math.PI / 2)); }
+  if (body.kind === 'coat') { hero.add(mesh(new T3.CylinderGeometry(.16, .18, .44, 14), col, 0, .58, 0)); hero.add(mesh(new T3.CylinderGeometry(.182, .182, .05, 14), M(0x1E1E2E), 0, .44, 0));
+    [.52, .62, .72].forEach(y => hero.add(mesh(new T3.SphereGeometry(.022, 6, 4), M(0xF2C46D), 0, y, .17))); if (clara) hero.add(mesh(new T3.ConeGeometry(.24, .22, 14, 1, true), col, 0, .33, 0)); }
+  if (body.kind !== 'coat' && body.kind !== 'suit') hero.add(mesh(new T3.CylinderGeometry(.1, .13, .3, 12), col, 0, .68, 0));
+  if (body.id === 'party') hero.add(mesh(new T3.CylinderGeometry(.13, .13, .05, 12), M(0xC8384E), 0, .56, 0));
+  arm(-(clara ? .13 : .2), -.3); arm(clara ? .13 : .2, .3);
+  /* head */
+  hero.add(mesh(new T3.SphereGeometry(.17, 16, 12), skin, 0, 1.0, 0));
+  const hairC = M(clara ? 0x6B3E26 : 0x5A3A22);
+  const hair = mesh(new T3.SphereGeometry(.18, 16, 12, 0, Math.PI * 2, 0, Math.PI * (clara ? .55 : .45)), hairC, 0, 1.02, -.01); hair.rotation.x = clara ? -.3 : 0; hero.add(hair);
+  if (clara) hero.add(mesh(new T3.SphereGeometry(.07, 8, 6), hairC, 0, 1.14, -.13));
+  [-1, 1].forEach(s => { hero.add(mesh(new T3.SphereGeometry(.025, 6, 4), M(0x2A1A10), .06 * s, 1.02, .155)); const ch = mesh(new T3.SphereGeometry(.03, 6, 4), M(0xF4A9B4), .1 * s, .97, .135); ch.scale.z = .4; hero.add(ch); });
+  /* head piece */
+  const hd = W.head;
+  if (hd === 'ribbon') [-1, 1].forEach(s => hero.add(mesh(new T3.ConeGeometry(.05, .09, 8), M(0xC8384E), .1 + .05 * s, 1.15, -.04).rotateZ(Math.PI / 2 * s)));
+  if (hd === 'tiara' || hd === 'crown') { hero.add(mesh(new T3.CylinderGeometry(.12, .11, .07, 12, 1, true), M(0xF2C46D), 0, 1.17, 0)); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; hero.add(mesh(new T3.ConeGeometry(.024, .08, 6), M(0xF2C46D), Math.sin(a) * .11, 1.24, Math.cos(a) * .11)); } }
+  if (hd === 'mouseears') [-1, 1].forEach(s => { hero.add(mesh(new T3.CylinderGeometry(.08, .08, .02, 14), M(0x9A95A6), .13 * s, 1.17, 0).rotateX(Math.PI / 2)); hero.add(mesh(new T3.CylinderGeometry(.05, .05, .022, 12), M(0xF2A7B5), .13 * s, 1.17, .005).rotateX(Math.PI / 2)); });
+  if (hd === 'shako') { hero.add(mesh(new T3.CylinderGeometry(.14, .14, .26, 14), M(0x1E1E2E), 0, 1.24, 0)); hero.add(mesh(new T3.CylinderGeometry(.142, .142, .04, 14), M(0xF2C46D), 0, 1.15, 0)); hero.add(mesh(new T3.SphereGeometry(.045, 8, 6), M(0xC8384E), 0, 1.4, .03)); }
+  if (hd === 'snowpile') [[0, 1.17, 0, .12], [.07, 1.15, .05, .07], [-.07, 1.15, .04, .08], [0, 1.22, .02, .07]].forEach(([x, y, z, r]) => hero.add(mesh(new T3.SphereGeometry(r, 10, 8), M(0xFFFFFF), x, y, z)));
+  /* one more thing */
+  const ex = W.extra;
+  if (ex === 'cape') { const cc = M(clara ? 0xA3263D : 0xC9CED8); hero.add(mesh(new T3.ConeGeometry(.3, .66, 16, 1, true, Math.PI * .55, Math.PI * .9), cc, 0, .56, -.02)); if (clara && hd !== 'shako' && hd !== 'snowpile') { const hood = mesh(new T3.SphereGeometry(.2, 14, 10, 0, Math.PI * 2, 0, Math.PI * .5), cc, 0, 1.0, -.05); hood.rotation.x = -1.2; hero.add(hood); } }
+  const held = new T3.Group(); held.position.set(.27, .5, .1); hero.add(held);
+  if (ex === 'present') { held.add(mesh(new T3.BoxGeometry(.16, .14, .16), M(0x2F7A5B))); held.add(mesh(new T3.BoxGeometry(.04, .145, .165), M(0xD9475A))); held.add(mesh(new T3.BoxGeometry(.165, .145, .04), M(0xD9475A))); }
+  if (ex === 'nutdoll') { held.add(mesh(new T3.CylinderGeometry(.04, .045, .1, 8), M(0xC8384E), 0, 0, 0)); held.add(mesh(new T3.SphereGeometry(.035, 8, 6), M(0xF6D7B8), 0, .08, 0)); held.add(mesh(new T3.CylinderGeometry(.035, .035, .07, 8), M(0x1E1E2E), 0, .14, 0)); }
+  if (ex === 'snowball') held.add(mesh(new T3.SphereGeometry(.07, 12, 10), M(0xFFFFFF)));
+  if (ex === 'sword') { const sw = mesh(new T3.BoxGeometry(.025, .42, .02), M(0xD8D4E0), 0, .16, 0); held.add(sw); held.add(mesh(new T3.BoxGeometry(.12, .025, .03), M(0xF2C46D), 0, -.04, 0)); }
+  return hero;
+}
+
+/* ================= the map: stages side by side, swipe left and right ================= */
+let mapApi = null;
+const SX = [null, 0, 5, 10, 15, 20], SZ = [null, .4, -.4, .5, -.3, .3];
+function mapScene(box, onWalked) {
+  const renderer = makeRenderer(box);
+  const scene = new T3.Scene(); scene.background = new T3.Color(0x1E2050); scene.fog = new T3.Fog(0x1E2050, 18, 38);
+  const camera = new T3.PerspectiveCamera(48, 1, .1, 90);
+  scene.add(new T3.HemisphereLight(0xEAF0FF, 0x2A2152, .85));
+  const sun = new T3.DirectionalLight(0xFFE7B0, .75); sun.position.set(6, 12, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 10, bottom: -10 }); sun.shadow.camera.updateProjectionMatrix(); scene.add(sun); scene.add(sun.target);
+  /* snowy ground */
+  scene.add(mesh(new T3.BoxGeometry(40, .4, 10), M(0xE8EEF8), 10, -.2, 0));
+  /* the town at the back: flat painted houses (like stage flats), with lit windows */
+  const lit = MB(0xFFD98A);
+  for (let k = 0; k < 18; k++) {
+    const x = -7 + k * 2.1 + (k % 3) * .3, w = 1.4 + (k % 4) * .3, hgt = 1.6 + (k * 7 % 5) * .35, z = -4.6 - (k % 2) * .5;
+    const f = new T3.Group(); f.position.set(x, 0, z);
+    f.add(mesh(new T3.BoxGeometry(w, hgt, .08), M([0x3B3A6E, 0x4A3A6A, 0x2F3F6E, 0x4B3F86][k % 4]), 0, hgt / 2, 0));
+    const roof = mesh(new T3.ConeGeometry(w * .74, w * .6, 4), M(0x2A2152), 0, hgt + w * .3, 0); roof.rotation.y = Math.PI / 4; roof.scale.z = .08; f.add(roof);
+    const sn = mesh(new T3.ConeGeometry(w * .48, w * .32, 4), M(0xFFFFFF), 0, hgt + w * .46, .02); sn.rotation.y = Math.PI / 4; sn.scale.z = .08; f.add(sn);
+    for (let j = 0; j < 2; j++) f.add(mesh(new T3.BoxGeometry(.2, .24, .02), lit, (j - .5) * w * .45, hgt * .6, .05));
+    scene.add(f);
+  }
+  /* moon and stars (they stay in the sky as you swipe) */
+  const sky = new T3.Group(); scene.add(sky);
+  sky.add(mesh(new T3.SphereGeometry(.55, 18, 14), MB(0xFFF4C8), -4, 6.6, -9));
+  const sg = new T3.BufferGeometry(), sp = new Float32Array(200 * 3);
+  for (let i = 0; i < 200; i++) { sp[i * 3] = (Math.random() - .5) * 34; sp[i * 3 + 1] = 3.5 + Math.random() * 7; sp[i * 3 + 2] = -8 - Math.random() * 4; }
+  sg.setAttribute('position', new T3.BufferAttribute(sp, 3)); sky.add(new T3.Points(sg, new T3.PointsMaterial({ color: 0xFFFFFF, size: .07 })));
+  /* falling snow */
+  const fg = new T3.BufferGeometry(), fp = new Float32Array(260 * 3);
+  for (let i = 0; i < 260; i++) { fp[i * 3] = -6 + Math.random() * 32; fp[i * 3 + 1] = Math.random() * 8; fp[i * 3 + 2] = -4 + Math.random() * 9; }
+  fg.setAttribute('position', new T3.BufferAttribute(fp, 3)); scene.add(new T3.Points(fg, new T3.PointsMaterial({ color: 0xFFFFFF, size: .06, transparent: true, opacity: .85 })));
+  /* Christmas trees and little houses here and there */
+  const treeM = M(0x2F7A5B), snowM = M(0xFFFFFF);
+  const tree = (x, z, s) => { const t = new T3.Group(); t.position.set(x, 0, z); t.add(mesh(new T3.CylinderGeometry(.08, .1, .3, 6), M(0x6B4A2E), 0, .15, 0)); t.add(mesh(new T3.ConeGeometry(.45, .9, 8), treeM, 0, .7, 0)); t.add(mesh(new T3.ConeGeometry(.3, .6, 8), snowM, 0, 1.15, 0)); t.scale.setScalar(s); scene.add(t); };
+  const hut = (x, z, c) => { const g = new T3.Group(); g.position.set(x, 0, z); g.add(mesh(new T3.BoxGeometry(.6, .5, .5), M(c), 0, .25, 0)); const r = mesh(new T3.ConeGeometry(.5, .4, 4), snowM, 0, .7, 0); r.rotation.y = Math.PI / 4; g.add(r); g.add(mesh(new T3.BoxGeometry(.15, .15, .02), lit, 0, .25, .26)); scene.add(g); };
+  [[-3, -1.8, .9], [2.6, -2.2, 1.1], [7.4, 1.8, .8], [12.6, -2, 1], [17.6, 2.1, .9], [22.8, -1.6, 1.1], [-2.4, 2.4, .7], [11.8, 2.6, .7]].forEach(a => tree(...a));
+  [[3.4, 2.4, 0xB5775A], [8.2, -2.6, 0x8FB7F2], [13.2, 2.8, 0xC8384E], [18.4, -2.8, 0xF2C46D], [-3.6, .8, 0x7BC8A4]].forEach(a => hut(...a));
+  /* the path through the standing spots */
+  const SP = [null]; for (let n = 1; n <= 5; n++) SP.push(new T3.Vector3(SX[n], 0, SZ[n] + .62));
+  const curve = new T3.CatmullRomCurve3(SP.slice(1));
+  curve.getSpacedPoints(60).forEach(p => scene.add(mesh(new T3.CylinderGeometry(.24, .28, .1, 14), M(0xF2D49B), p.x, .05, p.z)));
+  /* each stage: a round platform, the scene's decorations at the back, a spot to stand at the front */
+  const deco = n => {
+    const g = new T3.Group();
+    if (n === 1) { g.add(mesh(new T3.ConeGeometry(.5, .9, 10), treeM, 0, .75, 0)); g.add(mesh(new T3.ConeGeometry(.38, .7, 10), treeM, 0, 1.2, 0)); g.add(mesh(new T3.OctahedronGeometry(.13), M(0xF2C46D), 0, 1.62, 0));
+      [[.55, .15, .3, 0xC8384E], [-.55, .13, .25, 0x8FB7F2]].forEach(([x, y, s, c]) => g.add(mesh(new T3.BoxGeometry(s, s, s), M(c), x, y, .1))); }
+    if (n === 2) { const grey = M(0x8C8798); g.add(mesh(new T3.SphereGeometry(.38, 12, 10), grey, 0, .45, 0)); g.add(mesh(new T3.SphereGeometry(.24, 12, 10), grey, 0, .98, .05));
+      [-1, 1].forEach(s => g.add(mesh(new T3.CylinderGeometry(.13, .13, .03, 12), grey, .19 * s, 1.18, 0).rotateX(Math.PI / 2)));
+      g.add(mesh(new T3.CylinderGeometry(.14, .17, .14, 8), M(0xF2C46D), 0, 1.24, 0)); const sw = mesh(new T3.BoxGeometry(.06, .7, .06), M(0xD8D4E0), .55, .6, .1); sw.rotation.z = -.5; g.add(sw); }
+    if (n === 3) { g.add(mesh(new T3.SphereGeometry(.36, 14, 12), snowM, 0, .36, 0)); g.add(mesh(new T3.SphereGeometry(.25, 14, 12), snowM, 0, .86, 0));
+      g.add(mesh(new T3.CylinderGeometry(.16, .16, .26, 12), M(0x1E1E2E), 0, 1.18, 0)); g.add(mesh(new T3.ConeGeometry(.04, .16, 8), M(0xF28C38), 0, .86, .26).rotateX(Math.PI / 2));
+      for (let k = 0; k < 6; k++) g.add(mesh(new T3.OctahedronGeometry(.07), M(0xEAF4FF), Math.cos(k) * .65, .9 + (k % 3) * .3, Math.sin(k) * .4)); }
+    if (n === 4) { g.add(mesh(new T3.CylinderGeometry(.04, .04, 1, 8), M(0xFFFFFF), 0, .5, 0)); g.add(mesh(new T3.CylinderGeometry(.36, .36, .1, 20), M(0xF29BB7), 0, 1.1, 0).rotateX(Math.PI / 2));
+      g.add(mesh(new T3.TorusGeometry(.2, .04, 8, 20), M(0xFFFFFF), 0, 1.1, .06));
+      [[.55, 0xB99BF2], [-.55, 0x7BC8A4]].forEach(([x, c]) => { g.add(mesh(new T3.CylinderGeometry(.18, .22, .3, 14), M(c), x, .15, .1)); g.add(mesh(new T3.SphereGeometry(.17, 10, 8), M(0xFFF4E0), x, .38, .1)); }); }
+    if (n === 5) { const gold = M(0xD9A84E), red = M(0xA3263D);
+      [-1, 1].forEach(s => g.add(mesh(new T3.BoxGeometry(.14, 1.3, .14), gold, .62 * s, .65, 0))); g.add(mesh(new T3.BoxGeometry(1.38, .18, .16), gold, 0, 1.32, 0));
+      [-1, 1].forEach(s => g.add(mesh(new T3.BoxGeometry(.5, 1.12, .06), red, .3 * s, .62, .02))); }
+    return g;
+  };
+  const next = [1, 2, 3, 4, 5].find(n => !S.cleared.includes(n));
+  const nodes = [];
+  for (let n = 1; n <= 5; n++) {
+    const done = S.cleared.includes(n), open = done || n === next;
+    const g = new T3.Group(); g.position.set(SX[n], 0, SZ[n]); g.userData.n = n;
+    g.add(mesh(new T3.CylinderGeometry(1.15, 1.25, .28, 36), M(done ? 0xF2C46D : open ? 0xFFF4E0 : 0x6E6890), 0, .14, 0));
+    g.add(mesh(new T3.CylinderGeometry(1.22, 1.22, .06, 36), M(open ? 0xC8963B : 0x4B4570), 0, .03, 0));
+    const d = deco(n); d.position.set(0, .28, -.4); d.scale.setScalar(.8); g.add(d);
+    if (!open) d.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.color.lerp(new T3.Color(0x6E6890), .75); } });
+    g.add(mesh(new T3.CylinderGeometry(.36, .36, .04, 22), M(open ? 0xF2C46D : 0x8A84A8), 0, .3, .62));
+    const hit = new T3.Mesh(new T3.CylinderGeometry(1.35, 1.35, 2.6, 12), new T3.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.y = 1.3; g.add(hit);
+    const lb = textSprite((open ? '' : '🔒 ') + n + '. ' + STAGES[n].name, done ? 'クリア！' : n === next ? 'つぎは ここ！' : ''); lb.position.set(0, 2.35, -.4); g.add(lb);
+    if (done) { const f = new T3.Group(); f.add(mesh(new T3.CylinderGeometry(.03, .03, 1, 6), M(0xFFFFFF), 0, .5, 0)); const fl = mesh(new T3.BoxGeometry(.4, .26, .02), M(0xC8384E), .2, .86, 0); f.add(fl); f.position.set(.95, .28, .1); g.add(f); g.userData.flag = fl; }
+    scene.add(g); nodes.push(g);
+  }
+  const ring = new T3.Mesh(new T3.TorusGeometry(1.4, .07, 8, 48), MB(0xFFE7A0)); ring.rotation.x = Math.PI / 2;
+  const arrow = new T3.Mesh(new T3.ConeGeometry(.22, .45, 12), MB(0xF2C46D)); arrow.rotation.x = Math.PI;
+  if (next) { ring.position.set(SX[next], .32, SZ[next]); scene.add(ring, arrow); }
+  /* the hero */
+  const holder = new T3.Group(); holder.scale.setScalar(1.25); scene.add(holder);
+  let hero = buildHero(); holder.add(hero);
+  const tOf = n => n <= 0 ? 0 : (n - 1) / 4;
+  const here = S.mapAt && (S.cleared.includes(S.mapAt) || S.mapAt === next) ? S.mapAt : (Math.max(0, ...S.cleared.filter(n => n < (next || 6))) || 0);
+  let heroT = tOf(here || 1);
+  holder.position.copy(curve.getPoint(heroT)); if (!here) holder.position.x -= 1.6;
+  /* camera: follows a target x that the finger can drag */
+  let camX = holder.position.x, wantX = camX, vel = 0;
+  const resize = () => { const r = box.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.fov = camera.aspect < .75 ? 56 : 46; camera.updateProjectionMatrix(); };
+  resize(); const ro = new ResizeObserver(resize); ro.observe(box);
+  /* pointer: drag to swipe, tap to choose */
+  const cv = renderer.domElement, ray = new T3.Raycaster(), v2 = new T3.Vector2();
+  let down = null, lastX = 0, lastT = 0, walking = null, clock = 0, alive = true, paused = false;
+  cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, cx: wantX, moved: false }; lastX = e.clientX; lastT = performance.now(); vel = 0; cv.setPointerCapture(e.pointerId); $('swipeHint').style.opacity = 0; });
+  cv.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - down.x; if (Math.abs(dx) > 8) down.moved = true;
+    const k = 18 / Math.max(320, cv.clientWidth);
+    wantX = Math.max(-1, Math.min(21, down.cx - dx * k));
+    const now = performance.now(); vel = -(e.clientX - lastX) * k / Math.max(8, now - lastT) * 16; lastX = e.clientX; lastT = now;
+  });
+  cv.addEventListener('pointerup', e => {
+    if (!down) return; const moved = down.moved; down = null;
+    if (moved) return;
+    const r = cv.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(v2, camera);
+    for (const hh of ray.intersectObjects(nodes, true)) { let o = hh.object; while (o && !o.userData.n) o = o.parent; if (o) { pick(o.userData.n); return; } }
+  });
+  cv.addEventListener('pointercancel', () => { down = null; });
+  function pick(n) {
+    if (walking) return;
+    if (!(S.cleared.includes(n) || n === next)) { sfx.no(); mapMsg('まだ ひらいて いないよ。じゅんばんに すすもう'); return; }
+    sfx.pop(); walkTo(n);
+  }
+  function walkTo(n) {
+    const t1 = tOf(n), t0 = heroT, start = performance.now();
+    const steps = Math.max(1, Math.round(Math.abs(t1 - t0) * 14)), dur = steps * 280 + 250;
+    const from = holder.position.clone();
+    walking = now => {
+      const k = Math.min(1, (now - start) / dur);
+      const p = t1 === t0 ? from.clone().lerp(curve.getPoint(t1), k) : curve.getPoint(t0 + (t1 - t0) * k);
+      const ahead = t1 === t0 ? curve.getPoint(t1) : curve.getPoint(Math.min(1, Math.max(0, t0 + (t1 - t0) * Math.min(1, k + .02))));
+      holder.position.set(p.x, Math.abs(Math.sin(k * steps * Math.PI)) * .4, p.z);
+      if (ahead.distanceTo(p) > 1e-3) holder.rotation.y = Math.atan2(ahead.x - p.x, ahead.z - p.z);
+      wantX = p.x;
+      const s = Math.floor(k * steps); if (s !== walking.s) { walking.s = s; sfx.step(s); }
+      if (k >= 1) { heroT = t1; holder.position.y = 0; walking = null; S.mapAt = n; persist(); setTimeout(() => { holder.rotation.y = 0; if (alive) onWalked(n); }, 300); }
+    };
+  }
+  const loop = now => {
+    if (!alive) return;
+    if (!cv.isConnected) { stop(); return; }
+    try {
+      if (!paused) {
+        clock += 1 / 60;
+        if (walking) walking(now);
+        else if (!down) { wantX = Math.max(-1, Math.min(21, wantX + vel)); vel *= .92; }
+        camX += (wantX - camX) * .08;
+        camera.position.set(camX, 4.3, 9.6); camera.lookAt(camX, 1.0, -.6);
+        sky.position.x = camX * .85;
+        sun.position.set(camX + 6, 12, 8); sun.target.position.set(camX, 0, 0);
+        if (!walking) holder.position.y = Math.abs(Math.sin(clock * 3)) * .05;
+        if (next) { ring.scale.setScalar(1 + Math.sin(clock * 4) * .05); arrow.position.set(SX[next], 2.95 + Math.abs(Math.sin(clock * 3)) * .25, SZ[next] + .62); arrow.rotation.y += .03; }
+        nodes.forEach(g => { if (g.userData.flag) g.userData.flag.rotation.y = Math.sin(clock * 3 + g.userData.n) * .3; });
+        for (let i = 0; i < 260; i++) { fp[i * 3 + 1] -= .012; if (fp[i * 3 + 1] < 0) fp[i * 3 + 1] = 8; }
+        fg.attributes.position.needsUpdate = true;
+        renderer.render(scene, camera);
+      }
+    } catch (e) { try { console.warn('map', e); } catch (x) {} stop(); return; }
+    requestAnimationFrame(loop);
+  };
+  function stop() { alive = false; ro.disconnect(); try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }
+  requestAnimationFrame(loop);
+  return {
+    pick, next, stop,
+    pause(v) { paused = v; },
+    redress() { holder.remove(hero); hero = buildHero(); holder.add(hero); }
+  };
+}
+
+/* ================= screens ================= */
+function mapMsg(t) { $('mapSay').textContent = t; say(t); }
+function showMap(first) {
+  $('page').hidden = true; $('room').hidden = true; $('modal').hidden = true; $('mapwrap').hidden = false;
+  $('peek').innerHTML = heroSvg();
+  bgm('march.mp3');
+  if (mapApi) mapApi.stop();
+  [...$('mapwrap').querySelectorAll('.cv3d')].forEach(c => c.remove());
+  try { mapApi = mapScene($('mapwrap'), n => stageIntro(n)); }
+  catch (e) { mapApi = null; try { console.warn(e); } catch (x) {} }
+  const next = [1, 2, 3, 4, 5].find(n => !S.cleared.includes(n));
+  const gs = $('goStage');
+  if (next) { gs.hidden = false; gs.textContent = '▶ ステージ' + next; gs.onclick = () => { audio(); if (mapApi) mapApi.pick(next); else stageIntro(next); }; }
+  else { gs.hidden = false; gs.textContent = '🎭 おしまい'; gs.onclick = () => { audio(); ending(); }; }
+  mapMsg(next ? (first ? 'ぼうけんの はじまり！' : 'ひかる ステージを タップ！') : 'ぜんぶ クリア！');
+}
+function menuToggle(open) {
+  const bar = $('menuBar'), b = $('menuBtn'); const o = open === undefined ? bar.hidden : open;
+  bar.hidden = !o; b.textContent = o ? 'メニュー ▼' : 'メニュー ▲'; b.setAttribute('aria-expanded', o);
+  $('goStage').style.visibility = o ? 'hidden' : ''; $('swipeHint').style.visibility = o ? 'hidden' : '';
+}
+$('menuBtn').addEventListener('click', () => { audio(); sfx.pop(); menuToggle(); });
+$('mRoom').addEventListener('click', () => { audio(); sfx.pop(); menuToggle(false); openRoom(); });
+$('mAch').addEventListener('click', () => { audio(); sfx.pop(); menuToggle(false); achievements(); });
+$('mSet').addEventListener('click', () => { audio(); sfx.pop(); menuToggle(false); settings(); });
+
+function modal(build) {
+  const m = $('modal'); m.innerHTML = ''; m.hidden = false;
+  const sh = h('div', 'sheet'); m.appendChild(sh); build(sh);
+  m.onclick = e => { if (e.target === m) closeModal(); };
+}
+function closeModal() { $('modal').hidden = true; $('modal').innerHTML = ''; }
+function stageIntro(n) {
+  const st = STAGES[n];
+  say('ステージ' + n + '、' + st.name);
+  modal(sh => {
+    sh.classList.add('enter');
+    const x = btn('xbtn', '✕', closeModal); x.setAttribute('aria-label', 'とじる'); sh.appendChild(x);
+    sh.appendChild(h('div', 'enter-e', st.e));
+    sh.appendChild(h('div', 'enter-n', 'ステージ ' + n));
+    sh.appendChild(h('h2', '', st.name));
+    sh.appendChild(btn('go big', 'はいる！', () => goStory(n)));
+  });
+}
+function lookFor() {
+  const b = itemOf('body', S.wear.body) || ITEMS[S.hero].body[0];
+  const crown = S.wear.head === 'tiara' || S.wear.head === 'crown' ? 'gold' : S.wear.head === 'snowpile' ? 'snow' : null;
+  return S.hero === 'clara' ? { dress: b.col, skirt: b.kind === 'tutu' ? 'tutu' : 'long', crown } : { jacket: b.col };
+}
+function goStory(n) {
+  sfx.pop();
+  try {
+    localStorage.setItem(RPEND, JSON.stringify({ mark: S.mark, n, t0: Date.now() }));
+    localStorage.setItem('rpg-look', JSON.stringify(lookFor()));
+    localStorage.removeItem('rpg-result');
+  } catch (e) {}
+  bgmStop();
+  location.href = STORY + '#rpg-c' + n + '-' + S.hero;
+}
+function page(title, back) {
+  const p = $('page'); p.innerHTML = ''; p.hidden = false; p.scrollTop = 0;
+  if (mapApi) mapApi.pause(true);
+  const w = h('div', 'wrap'); p.appendChild(w);
+  const top = h('div', 'top');
+  top.appendChild(back ? btn('small', back[0], back[1]) : h('span'));
+  top.appendChild(h('div', 'ttl', title)); top.appendChild(h('span'));
+  w.appendChild(top);
+  return w;
+}
+function checkAch() {
+  const got = [];
+  const give = id => { if (!S.ach.includes(id)) { S.ach.push(id); got.push(id); } };
+  if ((S.stages[3] || {}).snow >= 20) give('snow');
+  if ([1, 2].some(k => S.stages[k] && S.stages[k].firstTry)) give('first');
+  if (S.talks >= 8) give('talk');
+  if (S.stages[5] && S.stages[5].finished && S.stages[5].quizMiss === 0) give('quiz');
+  persist(); return got;
+}
+function afterStory(n, r, t0) {
+  const st = S.stages[n] = S.stages[n] || { plays: 0 };
+  st.plays++; st.storySecs = Math.round((Date.now() - t0) / 1000);
+  if (r) {
+    st.retries = r.retries; st.finished = !!r.finished || !!st.finished;
+    if (n === 1 || n === 2) st.firstTry = st.firstTry || (r.finished && r.retries === 0);
+    st.snow = Math.max(st.snow || 0, r.snowTaps || 0); S.talks += r.talks || 0;
+    st.poses = (st.poses || 0) + (r.poses || 0); st.camPoses = (st.camPoses || 0) + (r.camPoses || 0);
+    if (n === 5) st.quizMiss = r.quizMiss || 0;
+  }
+  persist();
+  if (r && r.finished) stageClear(n); else showMap();
+}
+function memo(n) {
+  const st = S.stages[n] || {};
+  const o = h('div', 'obs');
+  o.appendChild(h('b', '', '花用メモ：ステージ' + n + '（' + (st.storySecs || 0) + '秒・やりなおし ' + (st.retries || 0) + '回' + (n === 3 ? '・ゆき ' + (st.snow || 0) + '回' : '') + (n === 3 || n === 4 ? '・なりきり ' + (st.camPoses ? 'カメラ' : 'キープ') : '') + (n === 5 ? '・クイズまちがい ' + (st.quizMiss || 0) + '回' : '') + '）'));
+  const moods = h('div', 'row');
+  [['😐 ふつう', 1], ['🙂 たのしそう', 2], ['🤩 すごく もりあがった', 3]].forEach(([t, v]) => {
+    const b = btn(st.mood === v ? 'sel' : '', t, () => { st.mood = v; persist(); [...moods.children].forEach(x => x.classList.remove('sel')); b.classList.add('sel'); });
+    moods.appendChild(b);
+  });
+  o.appendChild(moods);
+  const r2 = h('div', 'row'); const ab = btn(st.again ? 'sel' : '', '「もう1回」と言った', () => { st.again = !st.again; persist(); ab.classList.toggle('sel', st.again); }); r2.appendChild(ab); o.appendChild(r2);
+  return o;
+}
+function stageClear(n) {
+  const fresh = !S.cleared.includes(n);
+  if (fresh) S.cleared.push(n);
+  const got = checkAch();
+  const all = [1, 2, 3, 4, 5].every(k => S.cleared.includes(k));
+  if (all && !S.tEnd) S.tEnd = Date.now();
+  persist();
+  const w = page('');
+  bgm('march.mp3'); sfx.yay(); confetti();
+  const c = h('div', 'card gold'); c.appendChild(h('div', 'e', STAGES[n].e)); c.appendChild(h('div', 'clear-big', 'クリア！')); c.appendChild(h('p', 'sm', 'ステージ' + n + '　' + STAGES[n].name)); w.appendChild(c);
+  let talk = 'ステージ クリア！';
+  const newItems = allItems().filter(it => (fresh && it.at === n) || (it.ach && got.includes(it.ach)));
+  newItems.forEach(it => { if (!S.seen.includes(it.cat + ':' + it.id)) S.newOnes = (S.newOnes || []).concat(it.cat + ':' + it.id); });
+  const worlds = fresh ? WORLDS.filter(x => x.at === n) : [];
+  if (newItems.length || worlds.length) {
+    const r = h('div', 'card gold'); r.appendChild(h('p', '', '🎁 ゲット！'));
+    const g = h('div', 'icons'); newItems.forEach(it => { const i = h('span', '', it.e); i.title = it.name; g.appendChild(i); }); worlds.forEach(x => { const i = h('span', '', x.e); i.title = x.name; g.appendChild(i); }); r.appendChild(g);
+    r.appendChild(btn('go', '👗 きせかえ', () => openRoom(newItems.length ? newItems[0].cat : 'body')));
+    w.appendChild(r);
+    talk += ' あたらしい ものを ゲット！';
+  }
+  got.forEach(id => { const a = ACH[id]; const r = h('div', 'card green'); r.appendChild(h('p', '', '🏆 ' + a.name)); w.appendChild(r); talk += ' かくれ アチーブ、' + a.name + '！'; });
+  persist(); say(talk);
+  w.appendChild(btn('go', all ? '🎭 おしまい' : '🗺️ ちずへ', () => all ? ending() : showMap()));
+  const d = document.createElement('details'); d.className = 'hana'; const sm = document.createElement('summary'); sm.textContent = '花用メモ'; d.append(sm, memo(n)); w.appendChild(d);
+}
+function achievements() {
+  const w = page('🏆 アチーブ', ['← ちず', () => showMap()]);
+  w.appendChild(h('div', 'say', '🏆 ' + S.ach.length + ' / 4'));
+  Object.keys(ACH).forEach(id => {
+    const a = ACH[id], has = S.ach.includes(id);
+    const c = h('div', 'card ' + (has ? 'green' : 'off'));
+    c.appendChild(h('p', '', has ? '🏆 ' + a.name : '❔ ？？？'));
+    c.appendChild(h('p', 'sm', has ? '' : a.hint));
+    const rw = allItems().filter(it => it.ach === id);
+    const g = h('div', 'icons'); rw.forEach(it => g.appendChild(h('span', '', has ? it.e : '❔'))); c.appendChild(g);
+    w.appendChild(c);
+  });
+}
+function settings() {
+  modal(sh => {
+    sh.appendChild(h('h2', '', '⚙️ せってい'));
+    const row = (label, el) => { const r = h('div', 'set-row'); r.appendChild(h('span', '', label)); r.appendChild(el); sh.appendChild(r); };
+    const tg = (key, label) => { const b = btn('toggle' + (SET[key] ? ' on' : ''), SET[key] ? 'オン' : 'オフ', () => { SET[key] = !SET[key]; saveSet(); b.className = 'toggle' + (SET[key] ? ' on' : ''); b.textContent = SET[key] ? 'オン' : 'オフ'; if (key === 'music') { if (SET.music) bgm(BGM.want || 'march.mp3'); else bgmStop(true); } }); row(label, b); };
+    tg('music', '🎵 おんがく');
+    const vol = document.createElement('input'); vol.type = 'range'; vol.min = 0; vol.max = 1; vol.step = .05; vol.value = SET.vol; vol.setAttribute('aria-label', 'おんがくの おおきさ');
+    vol.addEventListener('input', () => { SET.vol = +vol.value; saveSet(); if (BGM.gain) BGM.gain.gain.value = .45 * SET.vol; });
+    row('🔉 おとの おおきさ', vol);
+    tg('voice', '🗣️ よみあげの こえ');
+    sh.appendChild(btn('small', '🔄 さいしょの がめんへ（マークを えらびなおす）', () => { try { sessionStorage.removeItem('rpg-started'); localStorage.removeItem('rpg-started-at'); } catch (e) {} goIntro(); }));
+    sh.appendChild(btn('small', '📋 けっか（花用）', () => { closeModal(); results(); }));
+    sh.appendChild(h('p', 'note', '音楽：チャイコフスキー「行進曲」演奏 CMSL クラシック名曲サウンドライブラリー（ANDO TOWA）CC BY 2.1 JP／「金平糖の精の踊り」Pixabay の音源（Pixabay Content License）／「雪の国」「たたかい」は試作用のオリジナル曲'));
+    sh.appendChild(btn('go', 'とじる', closeModal));
+  });
+}
+function ending() {
+  const w = page('ぼうけん クリア', ['← ちず', () => showMap()]);
+  sfx.yay(); confetti(); bgm('sugarplum.mp3');
+  const c = h('div', 'card gold'); c.appendChild(h('div', 'e', '🎭'));
+  const a = h('div'); a.innerHTML = heroSvg(); a.style.width = '110px'; c.appendChild(a);
+  c.appendChild(h('p', '', 'ぼうけん クリア！ さいごまで あそんで くれて ありがとう！'));
+  c.appendChild(h('p', 'sm', 'ほんものの くるみわりにんぎょうの ぶたいも、いつか みてみてね。'));
+  w.appendChild(c); say('ぼうけん クリア！ さいごまで あそんで くれて ありがとう！');
+  w.appendChild(btn('go', '👗 きせかえルームへ', () => openRoom()));
+}
+function results() {
+  const w = page('けっか（花用）', ['← もどる', () => showMap()]);
+  const list = ['⭐', '🌸', '🍬', '🎀'].map(m => saves[m]).filter(s => s && s.hero).map(norm);
+  w.appendChild(h('p', 'note', 'あそんだ マーク：' + list.length + '人ぶん'));
+  list.forEach(s => {
+    const c = h('div', 'obs');
+    const mins = Math.round(((s.tEnd || Date.now()) - s.t0) / 60000);
+    const sum = k => [1, 2, 3, 4, 5].reduce((a, n) => a + ((s.stages[n] || {})[k] || 0), 0);
+    c.appendChild(h('b', '', s.mark + '　' + HERO_NAME[s.hero] + '　クリア ' + s.cleared.length + '/5　' + mins + '分'));
+    [['ようす（ステージ1〜5）', [1, 2, 3, 4, 5].map(n => { const st = s.stages[n]; return st && st.mood ? ['', '😐', '🙂', '🤩'][st.mood] + (st.again ? '🔁' : '') : '・'; }).join(' ')],
+     ['やりなおし／はなしかけ／ゆき', sum('retries') + '回／' + s.talks + '回／' + ((s.stages[3] || {}).snow || 0) + '回'],
+     ['なりきり（ゆき／こんぺいとう）', [3, 4].map(n => { const st = s.stages[n] || {}; return st.poses ? (st.camPoses ? '📷できた' : '⏱キープ') : '・'; }).join('／')],
+     ['クイズまちがい', ((s.stages[5] || {}).quizMiss || 0) + '回'],
+     ['アチーブ', s.ach.map(a => ACH[a] ? ACH[a].name : a).join('、') || '—']]
+      .forEach(([k, v]) => { const p = h('div', 'kv'); p.appendChild(h('span', 'k', k)); p.appendChild(h('span', '', v)); c.appendChild(p); });
+    const del = btn('small', 'この マークを けす', () => { if (del.dataset.sure) { delete saves[s.mark]; persist(); if (S && S.mark === s.mark) { try { sessionStorage.removeItem('rpg-started'); localStorage.removeItem('rpg-started-at'); } catch (e) {} goIntro(); return; } results(); } else { del.dataset.sure = '1'; del.textContent = 'ほんとうに けす？（もう一度おす）'; } });
+    c.appendChild(del); w.appendChild(c);
+  });
+  w.appendChild(h('p', 'note', 'もりあがり：😐ふつう 🙂たのしそう 🤩すごく、🔁＝「もう1回」と言った。名前は記録していません。記録はこのスマホの中だけです。'));
+}
+
+/* ================= the dress-up room (3D) ================= */
+let roomApi = null;
+function openRoom(cat) {
+  if (mapApi) mapApi.pause(true);
+  $('page').hidden = true; closeModal();
+  const R = $('room'); R.hidden = false;
+  $('roomName').textContent = '👗 きせかえルーム';
+  bgm('sugarplum.mp3');
+  const box = $('room3d');
+  [...box.querySelectorAll('.cv3d')].forEach(c => c.remove());
+  if (roomApi) roomApi.stop();
+  try { roomApi = roomScene(box); } catch (e) { roomApi = null; try { console.warn(e); } catch (x) {} }
+  const rs = $('roomSay'); const tell = t => { rs.textContent = t; say(t); };
+  tell(S.newOnes && S.newOnes.length ? 'NEWを きてみよう！' : 'すきな ものを えらんでね');
+  $('roomBack').onclick = () => { audio(); sfx.pop(); if (roomApi) roomApi.stop(); roomApi = null; R.hidden = true; showMap(); };
+  const ui = $('roomUi'); ui.innerHTML = '';
+  const tabs = h('div', 'tabs2'), body = h('div', ''); body.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+  const fact = h('div', 'fact', '');
+  ui.append(tabs, body, fact);
+  let tab = 'wear', curCat = cat && CATS.some(c => c[0] === cat) ? cat : 'body';
+  const tb = (k, t) => { const b = btn(k === tab ? 'sel' : '', t, () => { sfx.pop(); tab = k; [...tabs.children].forEach(x => x.classList.toggle('sel', x === b)); draw(); }); tabs.appendChild(b); };
+  tb('wear', '👗 いしょう'); tb('stage', '🎭 ぶたい');
+  function tile(icon, bg, name, sel, locked, isNew, fn) {
+    const t = btn('tile' + (sel ? ' sel' : '') + (locked ? ' lock' : '') + (isNew ? ' new' : ''), '', fn);
+    const ic = h('span', 'ic', locked ? '🔒' : icon); if (bg && !locked) ic.style.background = bg; t.appendChild(ic); t.appendChild(h('span', 't', locked ? '？？？' : name)); return t;
+  }
+  function draw() {
+    body.innerHTML = ''; fact.textContent = '';
+    if (tab === 'wear') {
+      const cats = h('div', 'cats');
+      CATS.forEach(([c, n]) => { const b = btn(c === curCat ? 'sel' : '', n, () => { sfx.pop(); curCat = c; draw(); }); cats.appendChild(b); });
+      body.appendChild(cats);
+      const g = h('div', 'grid4');
+      if (optional(curCat)) g.appendChild(tile('✖️', '#EEE', 'なし', !S.wear[curCat], false, false, () => { S.wear[curCat] = null; persist(); redress(); tell('はずしたよ'); }));
+      ITEMS[S.hero][curCat].forEach(it => {
+        const open = isOpen(it), key = curCat + ':' + it.id, isNew = open && (S.newOnes || []).includes(key);
+        g.appendChild(tile(it.e, it.col ? it.col + '55' : '#F6EBD8', it.name, S.wear[curCat] === it.id, !open, isNew, () => {
+          if (!open) { sfx.no(); tell(it.ach ? 'かくれ アチーブで もらえるよ。' + ACH[it.ach].hint : 'ステージ' + it.at + 'を クリアすると もらえるよ'); return; }
+          S.wear[curCat] = it.id; S.newOnes = (S.newOnes || []).filter(x => x !== key); persist(); redress();
+          tell(it.name + '！'); fact.textContent = it.fact || ''; if (it.fact) say(it.name + '。' + it.fact);
+        }));
+      });
+      body.appendChild(g);
+    } else {
+      body.appendChild(h('div', 'sec', 'はいけい'));
+      const g = h('div', 'grid4');
+      WORLDS.forEach(wd => { const open = wd.at === 0 || S.cleared.includes(wd.at);
+        g.appendChild(tile(wd.e, '#F6EBD8', wd.name, S.world === wd.id, !open, false, () => {
+          if (!open) { sfx.no(); tell('ステージ' + wd.at + 'を クリアすると えらべるよ'); return; }
+          S.world = wd.id; persist(); if (roomApi) roomApi.world(); draw(); tell(wd.name);
+          fact.textContent = 'うしろの おおきな え＝「はいけいまく」';
+        })); });
+      body.appendChild(g);
+      body.appendChild(h('div', 'sec', 'ひかり'));
+      const lg = h('div', 'grid4');
+      lg.appendChild(tile('💡', '#FFF4D0', 'ふつう', S.light < 0, false, false, () => { S.light = -1; persist(); if (roomApi) roomApi.world(); draw(); }));
+      LIGHTS.forEach(([n, css, , f], i) => lg.appendChild(tile('●', css, n, S.light === i, false, false, () => { S.light = i; persist(); if (roomApi) roomApi.world(); draw(); fact.textContent = f; say(f); })));
+      body.appendChild(lg);
+      body.appendChild(h('div', 'sec', 'かざる'));
+      const dg = h('div', 'grid4');
+      DECOS.forEach(([e, n, at]) => { const open = at === 0 || S.cleared.includes(at);
+        dg.appendChild(tile(e, '#F6EBD8', n, false, !open, false, () => {
+          if (!open) { sfx.no(); tell('ステージ' + at + 'を クリアすると おけるよ'); return; }
+          if (S.room3d.length >= 24) { tell('もう いっぱい！ かたづけてから おいてね'); return; }
+          if (roomApi) roomApi.add(e); tell(n + '！ ゆびで うごかせるよ');
+        })); });
+      body.appendChild(dg);
+      body.appendChild(btn('small', '🧹 ぜんぶ かたづける', () => { if (roomApi) roomApi.clear(); }));
+    }
+  }
+  function redress() { if (roomApi) roomApi.redress(); $('peek').innerHTML = heroSvg(); sfx.bell(1568); }
+  draw();
+}
+function wallTexture(id) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  const stripes = (a, b, w) => { g.fillStyle = a; g.fillRect(0, 0, 256, 128); g.fillStyle = b; for (let x = 8; x < 256; x += w) g.fillRect(x, 0, w * .2, 128); };
+  if (id === 'room') { stripes('#F3D9C4', '#E8C3AA', 32); g.fillStyle = '#F2C46D'; for (let x = 24; x < 256; x += 32) for (let y = 20; y < 128; y += 40) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } }
+  if (id === 'hall') { g.fillStyle = '#7A1F2E'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#D9A84E'; g.lineWidth = 2; for (let x = 0; x < 256; x += 32) for (let y = 0; y < 128; y += 32) { g.beginPath(); g.moveTo(x + 16, y + 4); g.lineTo(x + 28, y + 16); g.lineTo(x + 16, y + 28); g.lineTo(x + 4, y + 16); g.closePath(); g.stroke(); } }
+  if (id === 'night') { stripes('#243058', '#1C2648', 32); g.fillStyle = '#FFF4C8'; for (let k = 0; k < 14; k++) g.fillRect((k * 53) % 256, (k * 37) % 128, 2, 2); }
+  if (id === 'snow') { const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#2E4A7A'); gr.addColorStop(1, '#A8C8E8'); g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+    for (let k = 0; k < 9; k++) { const x = k * 30 + 8, hh = 40 + (k % 3) * 14; g.fillStyle = '#E8F2FF'; g.beginPath(); g.moveTo(x, 128 - hh); g.lineTo(x - 14, 128); g.lineTo(x + 14, 128); g.fill(); }
+    g.fillStyle = '#fff'; for (let k = 0; k < 40; k++) g.fillRect((k * 61) % 256, (k * 29) % 100, 2, 2); }
+  if (id === 'sweets') { g.fillStyle = '#F7C6D8'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#E99BC0'; for (let x = -128; x < 256; x += 24) { g.beginPath(); g.moveTo(x, 128); g.lineTo(x + 12, 128); g.lineTo(x + 140, 0); g.lineTo(x + 128, 0); g.fill(); }
+    ['#B99BF2', '#7BC8A4', '#F2C46D'].forEach((cc, k) => { g.fillStyle = cc; for (let j = 0; j < 5; j++) { g.beginPath(); g.arc(20 + j * 52 + k * 14, 24 + k * 36, 6, 0, 7); g.fill(); } }); }
+  if (id === 'theater') { for (let x = 0; x < 256; x += 16) { const gr = g.createLinearGradient(x, 0, x + 16, 0); gr.addColorStop(0, '#6E1222'); gr.addColorStop(.5, '#B0203A'); gr.addColorStop(1, '#6E1222'); g.fillStyle = gr; g.fillRect(x, 0, 16, 128); } g.fillStyle = '#D9A84E'; g.fillRect(0, 0, 256, 10); }
+  const t = new T3.CanvasTexture(c); t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(3, 2); return t;
+}
+function roomScene(box) {
+  const renderer = makeRenderer(box);
+  const scene = new T3.Scene(); scene.background = new T3.Color(0x2A2152);
+  const camera = new T3.PerspectiveCamera(46, 1, .1, 50); camera.position.set(0, 2.2, 6.0); camera.lookAt(0, 1.05, 0);
+  const hemi = new T3.HemisphereLight(0xFFF1DC, 0x5A4A6A, .85); scene.add(hemi);
+  const lamp = new T3.PointLight(0xFFD9A0, .8, 12); lamp.position.set(1.5, 3, 2.2); lamp.castShadow = true; scene.add(lamp);
+  const W = 6, D = 4.4, H = 3.2;
+  const floorM = M(0xB07A52), wallM = new T3.MeshStandardMaterial({ roughness: .9 });
+  scene.add(mesh(new T3.BoxGeometry(W, .1, D), floorM, 0, -.05, 0));
+  scene.add(mesh(new T3.BoxGeometry(W, H, .1), wallM, 0, H / 2, -D / 2));
+  scene.add(mesh(new T3.BoxGeometry(.1, H, D), wallM, -W / 2, H / 2, 0));
+  /* furniture: canopy bed, window with curtains, tree and presents */
+  const bed = new T3.Group(); bed.position.set(-2.05, 0, -1.3); scene.add(bed);
+  bed.add(mesh(new T3.BoxGeometry(1.5, .45, 1.0), M(0xF7F0E6), 0, .3, 0)); bed.add(mesh(new T3.BoxGeometry(1.52, .12, 1.02), M(0xC8384E), 0, .5, .05));
+  bed.add(mesh(new T3.BoxGeometry(.4, .16, .5), M(0xFFFFFF), -.5, .62, 0));
+  [[-.72, -.47], [.72, -.47], [-.72, .47], [.72, .47]].forEach(([x, z]) => bed.add(mesh(new T3.CylinderGeometry(.035, .035, 1.8, 8), M(0xD9A84E), x, .9, z)));
+  bed.add(mesh(new T3.BoxGeometry(1.55, .06, 1.05), M(0xF29BB7), 0, 1.8, 0));
+  [-1, 1].forEach(s => bed.add(mesh(new T3.BoxGeometry(.06, 1.0, 1.0), M(0xF7C6D8), .75 * s, 1.3, 0)));
+  const win = new T3.Group(); win.position.set(1.0, 0, -D / 2 + .07); scene.add(win);
+  win.add(mesh(new T3.BoxGeometry(1.3, 1.3, .06), M(0xFFFFFF), 0, 1.95, 0)); win.add(mesh(new T3.BoxGeometry(1.14, 1.14, .07), MB(0x1B2450), 0, 1.95, .01));
+  win.add(mesh(new T3.BoxGeometry(.05, 1.14, .08), M(0xFFFFFF), 0, 1.95, .02)); win.add(mesh(new T3.BoxGeometry(1.14, .05, .08), M(0xFFFFFF), 0, 1.95, .02));
+  win.add(mesh(new T3.SphereGeometry(.1, 12, 10), MB(0xFFF4C8), .3, 2.25, .03));
+  [-1, 1].forEach(s => win.add(mesh(new T3.BoxGeometry(.36, 1.6, .05), M(0xC8384E), .8 * s, 1.85, .06)));
+  const tree = new T3.Group(); tree.position.set(2.2, 0, -1.2); scene.add(tree);
+  tree.add(mesh(new T3.CylinderGeometry(.1, .12, .3, 8), M(0x6B4A2E), 0, .15, 0));
+  [[.7, 1.0, .75], [.55, .8, 1.3], [.38, .6, 1.75]].forEach(([r, hh, y]) => tree.add(mesh(new T3.ConeGeometry(r, hh, 12), M(0x2F7A5B), 0, y, 0)));
+  tree.add(mesh(new T3.OctahedronGeometry(.13), M(0xF2C46D), 0, 2.15, 0));
+  [0xC8384E, 0xF2C46D, 0x8FB7F2, 0xFFFFFF].forEach((c, k) => tree.add(mesh(new T3.SphereGeometry(.06, 8, 6), M(c), Math.cos(k * 1.7) * .45, .9 + k * .25, Math.sin(k * 1.7) * .45 + .1)));
+  [[1.65, -.7, .36, 0x2F7A5B], [2.05, -.45, .3, 0x8FB7F2]].forEach(([x, z, w, c]) => { const g = new T3.Group(); g.position.set(x, 0, z); g.add(mesh(new T3.BoxGeometry(w, w * .8, w), M(c), 0, w * .4, 0)); g.add(mesh(new T3.BoxGeometry(w * .2, w * .82, w * 1.02), M(0xD9475A), 0, w * .4, 0)); scene.add(g); });
+  /* the little round stage and the hero */
+  scene.add(mesh(new T3.CylinderGeometry(1.1, 1.1, .02, 36), M(0xC8384E), 0, .01, .6));
+  scene.add(mesh(new T3.CylinderGeometry(.62, .66, .14, 32), M(0xF2C46D), 0, .07, .6));
+  const holder = new T3.Group(); holder.position.set(0, .14, .6); holder.scale.setScalar(1.75); scene.add(holder);
+  let hero = buildHero(); holder.add(hero); let pop = 0;
+  /* worlds and lights */
+  function world() {
+    wallM.map = wallTexture(S.world || 'room'); wallM.needsUpdate = true;
+    const indoor = S.world === 'room' || S.world === 'night' || S.world === 'hall';
+    bed.visible = S.world === 'room' || S.world === 'night'; win.visible = indoor; tree.visible = S.world !== 'sweets' && S.world !== 'theater';
+    floorM.color.set({ room: 0xB07A52, hall: 0x6B3E26, night: 0x5A3A28, snow: 0xEEF3FA, sweets: 0xF29BB7, theater: 0x8A5A3B }[S.world] || 0xB07A52);
+    scene.background.set(S.world === 'snow' ? 0x2E4A7A : 0x2A2152);
+    const L = S.light >= 0 ? LIGHTS[S.light] : null;
+    hemi.color.set(L ? L[2] : 0xFFF1DC); hemi.intensity = L && S.light === 1 ? .55 : .85;
+    lamp.color.set(L ? L[2] : 0xFFD9A0); lamp.intensity = S.world === 'night' ? .5 : .8;
+  }
+  world();
+  /* decorations */
+  if (!S.room3d) S.room3d = [];
+  const decos = [], grow = [];
+  const place = it => { const sp = emojiSprite(it.e, .62); sp.position.set(it.x, 0, it.z); sp.userData.it = it; scene.add(sp); decos.push(sp); return sp; };
+  S.room3d.forEach(place);
+  const free = () => { for (let k = 0; k < 40; k++) { const x = -2.5 + Math.random() * 5, z = -.4 + Math.random() * 2.4; if (Math.hypot(x, z - .6) < 1.0) continue; if (decos.some(d => Math.hypot(d.position.x - x, d.position.z - z) < .5)) continue; return [x, z]; } return [-2 + Math.random() * 4, 1.6]; };
+  /* pointer: drag a decoration on the floor, or spin the hero */
+  const cv = renderer.domElement, ray = new T3.Raycaster(), v2 = new T3.Vector2(), floorPlane = new T3.Plane(new T3.Vector3(0, 1, 0), 0), hit = new T3.Vector3();
+  let drag = null, spin = null;
+  const aim = e => { const r = cv.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, camera); };
+  cv.addEventListener('pointerdown', e => { aim(e); const hs = ray.intersectObjects(decos, false); cv.setPointerCapture(e.pointerId); if (hs.length) { drag = hs[0].object; return; } spin = { x: e.clientX, r: holder.rotation.y }; });
+  cv.addEventListener('pointermove', e => {
+    if (drag) { aim(e); if (ray.ray.intersectPlane(floorPlane, hit)) drag.position.set(Math.max(-2.7, Math.min(2.7, hit.x)), 0, Math.max(-1.9, Math.min(2.0, hit.z))); return; }
+    if (spin) holder.rotation.y = spin.r + (e.clientX - spin.x) * .012;
+  });
+  const up = () => { if (drag) { const it = drag.userData.it; it.x = +drag.position.x.toFixed(2); it.z = +drag.position.z.toFixed(2); persist(); drag = null; } spin = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const resize = () => { const r = box.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.fov = camera.aspect < .8 ? 58 : 46; camera.updateProjectionMatrix(); };
+  resize(); const ro = new ResizeObserver(resize); ro.observe(box);
+  let alive = true, clock = 0;
+  const loop = () => {
+    if (!alive) return;
+    if (!cv.isConnected) { stop(); return; }
+    try {
+      clock += 1 / 60;
+      if (!spin) holder.rotation.y += (0 - holder.rotation.y) * .02;
+      hero.position.y = Math.abs(Math.sin(clock * 2.2)) * .03;
+      if (pop > 0) { pop = Math.max(0, pop - .04); holder.scale.setScalar(1.75 * (1 + Math.sin(pop * Math.PI) * .15)); }
+      for (let i = grow.length - 1; i >= 0; i--) { const sp = grow[i]; const s = Math.min(.62, sp.scale.x + .05); sp.scale.set(s, s, 1); if (s >= .62) grow.splice(i, 1); }
+      renderer.render(scene, camera);
+    } catch (e) { try { console.warn('room', e); } catch (x) {} stop(); return; }
+    requestAnimationFrame(loop);
+  };
+  function stop() { alive = false; ro.disconnect(); try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} }
+  requestAnimationFrame(loop);
+  return {
+    stop, world,
+    redress() { holder.remove(hero); hero = buildHero(); holder.add(hero); pop = 1; },
+    add(e) { const [x, z] = free(); const it = { e, x: +x.toFixed(2), z: +z.toFixed(2) }; S.room3d.push(it); persist(); const sp = place(it); sp.scale.set(.01, .01, 1); grow.push(sp); sfx.pop(); },
+    clear() { decos.forEach(d => scene.remove(d)); decos.length = 0; S.room3d = []; persist(); sfx.pop(); }
+  };
+}
+
+/* ================= start ================= */
+function goIntro() {
+  bgmStop();
+  try { localStorage.setItem('rpg-index-url', location.href.split('#')[0]); } catch (e) {}
+  location.replace(STORY + '#rpg-intro');
+}
+function start() {
+  $('loading').remove();
+  let pend = null;
+  try { pend = JSON.parse(localStorage.getItem(RPEND)); localStorage.removeItem(RPEND); } catch (e) {}
+  let cur = null, started = false;
+  try { cur = localStorage.getItem('rpg-current'); } catch (e) {}
+  try { started = sessionStorage.getItem('rpg-started') === '1'; } catch (e) {}
+  try { if (!started) started = Date.now() - (+localStorage.getItem('rpg-started-at') || 0) < 30 * 60 * 1000; } catch (e) {}
+  if (pend && saves[pend.mark] && saves[pend.mark].hero) {
+    S = saves[pend.mark] = norm(saves[pend.mark]); persist();
+    let r = null; try { r = JSON.parse(localStorage.getItem('rpg-result')); localStorage.removeItem('rpg-result'); } catch (e) {}
+    $('mapwrap').hidden = false;
+    afterStory(pend.n, r, pend.t0);
+    return;
+  }
+  if (started && cur && saves[cur] && saves[cur].hero) { S = saves[cur] = norm(saves[cur]); persist(); showMap(!S.cleared.length); return; }
+  /* the very first screen is the gift in the 3D story page */
+  goIntro();
+}
+if (!T3) { $('loading').textContent = '3Dを よみこめませんでした。もういちど ひらいてね'; return; }
+start();
+})();
+</script>
+
+</body></html>
