@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>[hidden]{display:none!important}img{max-width:100%}</style></head><body>
+<title>くるみわりにんぎょうの ぼうけん 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<style>
+/* A night-theatre look matching the 3D Nutcracker; one dark look by choice, every colour set explicitly. */
+:root { --bg:#1B1636; --card:#2A2152; --ink:#FFF7EF; --muted:#C9BFE6; --line:#4B3F86; --rose:#F2C46D; --rose-d:#C8963B;
+  --on:#3E3470; --ok:#1F5A3E; --okb:#7BE0A8; --ng:#5A1F33; --sky:#3C3380; --night:#120E26; --red:#B0203A; color-scheme: dark;
+  --skin:#F4D2B4; --tights:#F7C6D2; --leo:#D9476A; --hair:#5B3524; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin:0; background: radial-gradient(120% 60% at 50% 0%, #3E3470 0%, var(--bg) 60%) fixed, var(--bg); color:var(--ink); font-family:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',sans-serif;
+  padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:12px 28px; }
+.wrap { max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+h1 { color:#F2C46D; text-shadow:0 2px 12px rgba(242,196,109,.35); margin:0; font-size:24px; font-weight:900; text-align:center; text-wrap:balance; word-break:keep-all; line-height:1.4; }
+.sub { margin:0; text-align:center; color:var(--muted); font-size:16px; font-weight:700; word-break:keep-all; line-height:1.6; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.tile { font:inherit; color:var(--ink); background:linear-gradient(180deg,#352A66,#2A2152); border:3px solid var(--line); border-radius:22px; padding:12px 8px; min-height:124px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; cursor:pointer; box-shadow:0 5px 0 var(--line); position:relative; }
+.tile .e { font-size:44px; line-height:1; }
+.tile .t { font-size:16px; font-weight:900; line-height:1.35; text-align:center; word-break:keep-all; }
+.tile:hover { border-color:var(--rose); }
+.tile.done { border-color:var(--rose); box-shadow:0 5px 0 var(--rose-d), 0 0 18px rgba(242,196,109,.35); }
+.tile.done::after { content:'⭐'; position:absolute; top:6px; right:8px; font-size:20px; }
+.tile:active, .go:active, .opt:active { transform:translateY(3px); }
+.go { font:inherit; font-size:20px; font-weight:900; color:#2A1A10; background:var(--rose); border:0; border-radius:999px; padding:14px 30px; min-height:58px; cursor:pointer; box-shadow:0 5px 0 var(--rose-d); align-self:center; }
+.small { font:inherit; font-size:13px; font-weight:700; color:var(--muted); background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:8px 14px; min-height:40px; cursor:pointer; }
+.row { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; align-items:center; }
+.top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.stage::before, .stage::after { content:''; position:absolute; top:0; bottom:0; width:9%; background:linear-gradient(90deg,#8E1A30,#C8384E 55%,#8E1A30); z-index:3; pointer-events:none; box-shadow:0 0 12px rgba(0,0,0,.4); }
+.stage::before { left:0; border-radius:22px 0 0 22px; } .stage::after { right:0; border-radius:0 22px 22px 0; }
+.stage { box-shadow: inset 0 -30px 40px rgba(0,0,0,.18), 0 0 0 3px #F2C46D55; position:relative; background:var(--sky); border-radius:22px; aspect-ratio:1/1; max-width:100%; overflow:hidden; display:grid; place-items:center; touch-action:none; user-select:none; }
+.stage.night { background:var(--night); color:#fff; }
+.big { font-size:72px; line-height:1; text-align:center; }
+.tap { font:inherit; background:none; border:0; cursor:pointer; padding:6px; font-size:64px; line-height:1; animation:pulse 1.1s infinite; filter:drop-shadow(0 0 10px rgba(242,184,75,.9)); }
+@keyframes pulse { 50% { transform:scale(1.15); } }
+.say { background:var(--card); border:2px solid var(--line); border-radius:18px; padding:12px 14px; font-size:19px; font-weight:900; line-height:1.55; text-align:center; word-break:keep-all; }
+.opts { display:grid; gap:10px; }
+.opt { font:inherit; font-size:19px; font-weight:900; color:var(--ink); background:var(--card); border:3px solid var(--line); border-radius:18px; padding:12px; min-height:62px; cursor:pointer; box-shadow:0 4px 0 var(--line); display:flex; align-items:center; justify-content:center; gap:10px; word-break:keep-all; }
+.opt.right { background:var(--ok); border-color:var(--okb); box-shadow:0 4px 0 var(--okb); }
+.opt.wrong { background:var(--ng); border-color:var(--rose); box-shadow:0 4px 0 var(--rose); }
+.pin { position:absolute; font-size:34px; transform:translate(-50%,-50%); pointer-events:none; }
+.sticker { position:absolute; font-size:44px; transform:translate(-50%,-50%); cursor:grab; touch-action:none; }
+.sw { width:46px; height:46px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 2px var(--line); cursor:pointer; }
+.sw.sel { box-shadow:0 0 0 4px var(--rose); }
+.cam { position:relative; border-radius:18px; overflow:hidden; background:#000; aspect-ratio:3/4; max-width:100%; box-shadow:0 0 0 3px #F2C46D66; }
+.cam-msg { position:absolute; left:8px; right:8px; bottom:8px; text-align:center; font-size:13px; font-weight:900; color:#fff; text-shadow:0 1px 4px #000; }
+.cam-ok { position:absolute; inset:0; display:grid; place-items:center; font-size:64px; font-weight:900; color:#F2C46D; text-shadow:0 4px 20px rgba(0,0,0,.6); background:rgba(91,227,154,.25); animation:pop .5s ease-out; }
+.cam-ok[hidden] { display:none !important; }
+@keyframes pop { from { transform:scale(.6); opacity:0; } }
+.stage.mini { width:46%; align-self:center; }
+.cam-thumb { position:absolute; right:8px; top:8px; width:30%; aspect-ratio:1/1; background:rgba(255,248,242,.92); border-radius:12px; border:2px solid #F2C46D; z-index:2; }
+.cam-thumb svg { display:block; }
+.cam[hidden] { display:none !important; }
+.cam video, .cam canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.cam video { transform:scaleX(-1); }
+.hold { --p:0; align-self:center; font-size:18px; font-weight:900; padding:12px 22px; border-radius:999px; color:#2A1A10;
+  background: linear-gradient(90deg, #7BE0A8 calc(var(--p) * 100%), #F2C46D calc(var(--p) * 100%)); box-shadow:0 0 0 3px #fff3; text-align:center; }
+.hold[hidden] { display:none !important; }
+.confetti { position:fixed; inset:0; pointer-events:none; z-index:50; overflow:hidden; }
+.confetti i { position:absolute; top:-20px; width:10px; height:16px; border-radius:3px; animation:fall 1.6s ease-in forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity:.9; } }
+.count { font-size:110px; font-weight:900; color:var(--rose); text-align:center; line-height:1; }
+.ttl { font-size:15px; font-weight:900; color:var(--muted); text-align:center; flex:1; min-width:0; word-break:keep-all; }
+.top > span:empty { width:60px; }
+.mini-av { display:flex; align-items:center; gap:2px; font-size:18px; }
+.mini-av svg { height:40px; width:auto; }
+.grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.tile.sm { min-height:84px; padding:8px 4px; border-radius:16px; }
+.tile.sm .e { font-size:30px; } .tile.sm .t { font-size:12px; }
+.tile .d { font-size:12px; color:var(--muted); line-height:1.5; text-align:center; word-break:keep-all; }
+.tile.hero { min-height:210px; }
+.tile.wear { min-height:120px; padding:8px 4px; } .tile.wear .t { font-size:12px; }
+.tile.locked { opacity:.55; } .lock { font-size:34px; height:76px; display:grid; place-items:center; }
+.tile.tray { min-height:56px; padding:4px 8px; border-radius:14px; } .tile.tray .e { font-size:30px; }
+.go:disabled { opacity:.45; cursor:default; }
+.map3d { position:relative; width:100%; height:min(60vh, 520px); border-radius:22px; overflow:hidden; box-shadow:0 0 0 3px #F2C46D55; background:#2A2152; touch-action:manipulation; }
+.map3d-cv { position:absolute; inset:0; width:100% !important; height:100% !important; display:block; }
+.room3d { position:relative; width:100%; height:min(50vh, 440px); border-radius:22px; overflow:hidden; box-shadow:0 0 0 3px #F2C46D55; background:#2A2152; touch-action:none; }
+.tabs .item { flex:1; justify-content:center; }
+.tabbody { display:flex; flex-direction:column; gap:10px; }
+.tile.new { border-color:#7BE0A8; box-shadow:0 5px 0 #4E9A6B, 0 0 18px rgba(123,224,168,.5); }
+.tile.new::before { content:'NEW'; position:absolute; top:6px; left:8px; font-size:11px; font-weight:900; color:#7BE0A8; }
+.top-r { display:flex; align-items:center; gap:6px; }
+.snd { min-height:36px; padding:6px 10px; font-size:16px; }
+.mapbox { position:relative; width:100%; max-width:100%; aspect-ratio:300/360; border-radius:22px; overflow:hidden; box-shadow:0 0 0 3px #F2C46D55; }
+.mapbox .node { cursor:pointer; outline:none; }
+.mapbox .node.cur circle { animation:glow 1.3s infinite; }
+@keyframes glow { 50% { stroke-width:7; stroke:#FFF1C4; } }
+.map-av { position:absolute; transform:translate(-50%,-50%); pointer-events:none; filter:drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+.map-av svg { width:44px; height:auto; }
+.small-p { font-size:15px !important; color:var(--muted); }
+.card.reward { border-color:var(--rose); }
+.card.ach { border-color:#7BE0A8; } .card.ach.off { border-style:dashed; border-color:var(--line); opacity:.8; }
+.mini-ttl { text-align:center; font-size:20px; font-weight:900; color:var(--rose); }
+.item { font:inherit; font-size:14px; font-weight:900; color:var(--ink); background:var(--card); border:2px solid var(--line); border-radius:14px; padding:8px 12px; min-height:46px; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+.item.sel { border-color:var(--rose); background:#4A3A20; }
+.dot { width:18px; height:18px; border-radius:50%; display:inline-block; border:2px solid #fff; }
+.setrow { display:flex; flex-direction:column; gap:6px; } .setrow b { font-size:14px; color:var(--muted); }
+.setpv { aspect-ratio:4/3; }
+.set-bg { position:absolute; top:12%; left:0; right:0; text-align:center; font-size:84px; opacity:.85; }
+.set-light { position:absolute; inset:0; z-index:2; pointer-events:none; mix-blend-mode:screen; transition:background .4s; }
+.set-hero { position:absolute; bottom:6%; left:50%; transform:translateX(-50%); z-index:1; } .set-hero svg { width:56px; height:auto; }
+.set-prop { position:absolute; bottom:8%; left:18%; font-size:48px; z-index:1; }
+.stage.room::before, .stage.room::after, .stage.setpv::before, .stage.setpv::after { width:6%; }
+.fact { background:#2A2152; border-radius:12px; padding:8px 10px; text-align:left; font-size:13px; }
+.fact:empty { display:none; }
+textarea { font:inherit; font-size:15px; width:100%; border:2px solid #D8CBF0; border-radius:12px; padding:8px; color:#3B2620; background:#fff; resize:vertical; }
+.kv { display:flex; gap:8px; font-size:14px; flex-wrap:wrap; } .kv .k { color:#6B5A8C; font-weight:700; min-width:9em; }
+.toast { position:fixed; left:50%; top:30%; transform:translate(-50%,-50%); z-index:60; background:#2A2152; border:3px solid #7BE0A8; border-radius:20px; padding:18px 22px; font-size:18px; font-weight:900; text-align:center; line-height:1.6; box-shadow:0 10px 40px rgba(0,0,0,.6); width:min(90vw,360px); animation:pop .4s ease-out; }
+.obs { color:#3B2620; background:#F4ECFF; border:2px dashed #B9A3E0; border-radius:16px; padding:12px; display:flex; flex-direction:column; gap:10px; }
+.obs b { font-size:13px; color:#6B5A8C; }
+.obs .row button { font:inherit; font-size:15px; font-weight:900; background:#fff; border:2px solid #D8CBF0; border-radius:14px; padding:8px 10px; min-height:46px; cursor:pointer; color:#3B2620; }
+.obs .row button.sel { background:#6B5A8C; color:#fff; border-color:#6B5A8C; }
+table { width:100%; border-collapse:collapse; background:var(--card); font-size:14px; }
+.tw { overflow-x:auto; border-radius:14px; }
+th, td { padding:9px 7px; border-bottom:1px solid var(--line); text-align:left; white-space:nowrap; }
+td.n, th.n { text-align:right; }
+.note { font-size:12px; color:var(--muted); text-align:center; line-height:1.6; }
+.card { background:var(--card); border:2px solid var(--line); border-radius:18px; padding:14px; display:flex; flex-direction:column; gap:8px; align-items:center; text-align:center; }
+.card .e { font-size:54px; }
+.card p { margin:0; font-size:18px; font-weight:900; line-height:1.6; word-break:keep-all; }
+button:focus-visible { outline:3px solid var(--ink); outline-offset:3px; }
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+const app = document.getElementById('app');
+const REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const h = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+const btn = (cls, txt, fn) => { const b = h('button', cls, txt); b.type = 'button'; b.addEventListener('click', fn); return b; };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function say(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = .95; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
+
+/* ---------- sound (small synth; all tunes are original placeholders) ---------- */
+let ac = null;
+function audio() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
+function tone(f, t, d, type, v) {
+  const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + (t || 0);
+  o.type = type || 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v || .12, s + .01); g.gain.exponentialRampToValueAtTime(.0001, s + (d || .3));
+  o.connect(g).connect(a.destination); o.start(s); o.stop(s + (d || .3) + .05);
+}
+function noise(t, d, v) { const a = audio(); if (!a) return; const n = a.sampleRate * d, b = a.createBuffer(1, n, a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * (1 - i / n); const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; g.gain.value = v || .2; s.connect(g).connect(a.destination); s.start(a.currentTime + t); }
+const sfx = {
+  pop: () => { tone(660, 0, .12, 'triangle', .12); tone(990, .05, .15, 'triangle', .08); },
+  yay: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .3, 'triangle', .1)),
+  no: () => { tone(330, 0, .2, 'square', .05); tone(262, .15, .3, 'square', .05); },
+  beep: () => tone(880, 0, .12, 'sine', .1),
+  bell: (f) => { tone(f, 0, 1.2, 'sine', .12); tone(f * 2, 0, .7, 'sine', .05); tone(f * 3, 0, .35, 'sine', .03); }
+};
+const INST = {
+  celesta: () => [1319, 1568, 1319, 1175, 1047].forEach((f, i) => setTimeout(() => sfx.bell(f), i * 220)),
+  harp: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .08, .9, 'triangle', .08)),
+  trumpet: () => [523, 523, 659, 784].forEach((f, i) => { tone(f, i * .25, .22, 'sawtooth', .05); tone(f, i * .25, .22, 'square', .025); }),
+  drum: () => [0, .3, .45, .6].forEach(t => { tone(90, t, .3, 'sine', .25); noise(t, .08, .06); }),
+  castanet: () => [0, .12, .24, .48, .6].forEach(t => { tone(2600, t, .03, 'square', .06); noise(t, .03, .12); })
+};
+const TUNES = {
+  spain: () => { INST.castanet(); [440, 523, 494, 440, 415, 440].forEach((f, i) => tone(f, .2 + i * .22, .2, 'triangle', .1)); },
+  arabia: () => [294, 311, 370, 392, 370, 311, 294].forEach((f, i) => tone(f, i * .35, .45, 'triangle', .09)),
+  china: () => [784, 880, 1047, 1175, 1047, 880].forEach((f, i) => setTimeout(() => sfx.bell(f), i * 180)),
+  russia: () => [392, 392, 440, 494, 523, 494, 440, 392, 523, 587].forEach((f, i) => tone(f, i * .13, .12, 'square', .05))
+};
+
+function confetti() {
+  if (REDUCE) return;
+  const c = h('div', 'confetti'); const cols = ['#F2C46D', '#F29BB7', '#8FB7F2', '#7BE0A8', '#fff'];
+  for (let i = 0; i < 40; i++) { const p = document.createElement('i'); p.style.left = Math.random() * 100 + '%'; p.style.background = cols[i % 5]; p.style.animationDelay = Math.random() * .4 + 's'; p.style.animationDuration = 1.2 + Math.random() * .9 + 's'; c.appendChild(p); }
+  document.body.appendChild(c); setTimeout(() => c.remove(), 2600);
+}
+/* ---------- the dancer figure (shared with the ballet quiz) ---------- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const rad = d => d * Math.PI / 180;
+const dir = (a, len) => [Math.sin(rad(a)) * len, Math.cos(rad(a)) * len];
+const L = { thigh: 40, shin: 40, up: 26, fore: 24, torso: 44 };
+const BASE = { x: 0, y: 0, lean: 0, sx: 1, lT: 0, lS: 0, lF: -92, rT: 0, rS: 0, rF: 92, lU: -12, lA: 25, rU: 12, rA: -25, side: 0 };
+function figure(p) {
+  p = Object.assign({}, BASE, p);
+  const H = [100 + p.x, 128 + p.y];
+  const td = dir(180 + p.lean, L.torso);
+  const S = [H[0] + td[0], H[1] + td[1]];
+  const hd = dir(180 + p.lean, 15);
+  const head = [S[0] + hd[0], S[1] + hd[1]];
+  const side = p.side; /* 1 = seen from the side (facing right) */
+  const hipOff = side ? 2 : 7, shOff = side ? 2 : 11;
+  const lHip = [H[0] - hipOff, H[1]], rHip = [H[0] + hipOff, H[1]];
+  const lSh = [S[0] - shOff, S[1] + 3], rSh = [S[0] + shOff, S[1] + 3];
+  const chain = (o, a1, l1, a2, l2) => { const d1 = dir(a1, l1), m = [o[0] + d1[0], o[1] + d1[1]]; const d2 = dir(a2, l2), e = [m[0] + d2[0], m[1] + d2[1]]; return [o, m, e]; };
+  const lLeg = chain(lHip, p.lT, L.thigh, p.lS, L.shin), rLeg = chain(rHip, p.rT, L.thigh, p.rS, L.shin);
+  const lArm = chain(lSh, p.lU, L.up, p.lA, L.fore), rArm = chain(rSh, p.rU, L.up, p.rA, L.fore);
+  const foot = (ank, a) => { const d = dir(a, 12); return [ank, [ank[0] + d[0], ank[1] + d[1]]]; };
+  const pl = pts => pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+  const limb = (pts, col, w, op) => `<polyline points="${pl(pts)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${op ? ` opacity="${op}"` : ''}/>`;
+  /* in side view the left limbs are behind: draw them paler */
+  const back = side ? .55 : 1;
+  const tutuTilt = side ? -p.lean * .6 : 0;
+  const bun = side ? [head[0] - 10, head[1] - 2] : [head[0], head[1] - 12];
+  return `<g transform="translate(${100 + p.x} 0) scale(${p.sx} 1) translate(${-(100 + p.x)} 0)">
+    <ellipse cx="${H[0]}" cy="212" rx="${34 + p.y * .25}" ry="6" fill="#3B2620" opacity=".08"/>
+    ${limb(lArm, 'var(--skin)', 6.5, back)}
+    ${limb(lLeg.concat([foot(lLeg[2], p.lF)[1]]), 'var(--tights)', 8, back)}
+    ${limb(rLeg.concat([foot(rLeg[2], p.rF)[1]]), 'var(--tights)', 8)}
+    ${limb([H, S], 'var(--leo)', 20)}
+    <ellipse cx="${H[0]}" cy="${H[1] - 2}" rx="${side ? 24 : 30}" ry="6.5" fill="#FBE3EA" stroke="#F0B9C8" stroke-width="1.5" transform="rotate(${tutuTilt} ${H[0]} ${H[1]})"/>
+    <line x1="${S[0]}" y1="${S[1]}" x2="${head[0]}" y2="${head[1]}" stroke="var(--skin)" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="${bun[0]}" cy="${bun[1]}" r="6" fill="var(--hair)"/>
+    <circle cx="${head[0]}" cy="${head[1]}" r="11" fill="var(--skin)"/>
+    <path d="M ${head[0] - 11} ${head[1] - 1} A 11 11 0 0 1 ${head[0] + 11} ${head[1] - 1} Q ${head[0]} ${head[1] - 6} ${head[0] - 11} ${head[1] - 1} Z" fill="var(--hair)"/>
+    ${limb(rArm, 'var(--skin)', 6.5)}
+  </g>`;
+}
+/* ---------- feet seen from above ---------- */
+const FOOT = 'M -8 0 C -10 -14 -12 -30 -12 -44 C -12 -60 14 -62 14 -46 C 14 -32 11 -14 8 0 C 5 7 -5 7 -8 0 Z';
+function feet(n) {
+  /* [heelX, heelY, rotation] for back/left foot and front/right foot; rotation 90 = toes to the right */
+  const F = {
+    1: [[96, 112, -86], [104, 112, 86]],
+    2: [[66, 112, -86], [134, 112, 86]],
+    3: [[132, 98, -86], [100, 120, 86]],
+    4: [[134, 76, -86], [66, 136, 86]],
+    5: [[134, 98, -86], [66, 120, 86]]
+  }[n];
+  const toes = [[-8, -52, 3.4], [-3, -56, 3.6], [2.5, -56, 3.4], [7, -53, 3.1], [10.5, -49, 2.7]].map(([tx, ty, r]) => `<circle cx="${tx}" cy="${ty}" r="${r}" fill="#fff" opacity=".7"/>`).join('');
+  const f = ([x, y, r], col) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="${FOOT}" fill="${col}" stroke="#B9788A" stroke-width="2"/>${toes}</g>`;
+  return `<rect x="0" y="0" width="200" height="200" fill="#FFF8F2"/>
+    <text x="100" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#8A6A5C">うえから みた あし</text>
+    <g transform="translate(100 106) scale(1.35) translate(-100 -106)">${f(F[0], '#F7C6D2')}${f(F[1], '#F2A9BC')}</g>
+    <text x="100" y="186" text-anchor="middle" font-size="12" font-weight="700" fill="#8A6A5C">▼ まえ（おきゃくさん）</text>`;
+}
+
+/* ---------- poses ---------- */
+const P = {
+  bas: {},
+  avant: { lU: -60, lA: 95, rU: 60, rA: -95 },
+  seconde: { lU: -76, lA: -86, rU: 76, rA: 86 },
+  haut: { lU: -150, lA: 150, rU: 150, rA: -150 },
+  plie: { y: 15, lT: -35, lS: 35, rT: 35, rS: -35, lU: -76, lA: -86, rU: 76, rA: 86 },
+  releve: { y: -11, lF: -14, rF: 14, lU: -150, lA: 150, rU: 150, rA: -150 },
+  /* side view (facing right) */
+  sStand: { side: 1, lF: 90, rF: 90, lU: -8, lA: 10, rU: 8, rA: 20, lT: 0, rT: 0 },
+  tendu: { side: 1, lF: 90, rT: 25, rS: 25, rF: 42, lU: -80, lA: -88, rU: 60, rA: 80 },
+  passe: { y: -4, lT: 0, lS: 0, lF: -30, rT: 60, rS: -66, rF: -66, lU: -60, lA: 95, rU: 60, rA: -95 },
+  arab: { side: 1, lean: -12, lF: 90, rT: -92, rS: -92, rF: -96, lU: 122, lA: 112, rU: -98, rA: -96 },
+  att: { side: 1, lean: -8, lF: 90, rT: -128, rS: -72, rF: -66, lU: -96, lA: -90, rU: 168, rA: 150 },
+  jeteUp: { side: 1, y: -46, lean: -8, lT: -86, lS: -88, lF: -92, rT: 86, rS: 88, rF: 92, lU: -110, lA: -106, rU: 128, rA: 120 },
+  jeteRun: { side: 1, y: 0, lT: -20, lS: 10, lF: 70, rT: 24, rS: 10, rF: 92, lU: -40, lA: -30, rU: 40, rA: 60 }
+};
+const mix = (a, b, t) => { const o = {}; const A = Object.assign({}, BASE, a), B = Object.assign({}, BASE, b); for (const k in BASE) o[k] = A[k] + (B[k] - A[k]) * t; o.side = B.side || A.side; return o; };
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+/* motions: a function of time (seconds) -> pose */
+const MOTION = {
+  plie: t => mix(P.seconde, P.plie, ease(.5 - .5 * Math.cos(t * 2.2))),
+  releve: t => mix(P.haut, P.releve, ease(.5 - .5 * Math.cos(t * 2.2))),
+  tendu: t => mix(P.sStand, P.tendu, ease(.5 - .5 * Math.cos(t * 2.4))),
+  passe: t => mix(P.avant, P.passe, ease(.5 - .5 * Math.cos(t * 2))),
+  arab: t => mix(P.sStand, P.arab, ease(Math.min(1, (t % 4) / 1.2))),
+  att: t => mix(P.sStand, P.att, ease(Math.min(1, (t % 4) / 1.2))),
+  jete: t => { const c = (t % 2.4) / 2.4; const air = Math.sin(Math.min(1, Math.max(0, (c - .25) / .5)) * Math.PI); const o = mix(P.jeteRun, P.jeteUp, air); o.x = -40 + c * 80; return o; },
+  pirouette: t => { const o = mix(P.passe, P.passe, 0); o.y = -6; o.sx = Math.cos(t * 3.4); return o; },
+  bas: () => mix(P.bas, P.bas, 0), avant: () => mix(P.avant, P.avant, 0), seconde: () => mix(P.seconde, P.seconde, 0), haut: () => mix(P.haut, P.haut, 0)
+};
+
+
+function dancer(motion) {
+  const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '-10 0 220 225'); s.style.width = '100%'; s.style.height = '100%';
+  s.innerHTML = '<line x1="10" y1="214" x2="190" y2="214" stroke="#D7B69C" stroke-width="2"/><g class="fig"></g>';
+  const g = s.querySelector('.fig'), t0 = performance.now();
+  const loop = now => { if (!g.isConnected) return; g.innerHTML = figure(MOTION[motion](REDUCE ? 1.3 : (now - t0) / 1000)); requestAnimationFrame(loop); };
+  g.innerHTML = figure(MOTION[motion](1.3)); requestAnimationFrame(loop);
+  return s;
+}
+
+const PLAY = {};
+/* ---------- 2. world trip: four sweets, four dances ---------- */
+PLAY.world = (area, done) => {
+  const SW = [
+    ['🍫', 'チョコレートの おどり', 'スペイン', 'spain', 28, 40],
+    ['☕', 'コーヒーの おどり', 'アラビア', 'arabia', 58, 52],
+    ['🍵', 'おちゃの おどり', 'ちゅうごく', 'china', 78, 42],
+    ['🍭', 'ぼうあめの おどり（トレパック）', 'ロシア', 'russia', 62, 22]
+  ];
+  const line = h('div', 'say', 'おかしの くにでは、せかいの おかしが おどるよ。おかしを タップしてね'); say(line.textContent);
+  const st = h('div', 'stage'); st.style.background = '#CFE8F7';
+  st.innerHTML = '<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%"><path d="M8 30 Q20 12 40 18 T70 14 Q92 20 94 40 Q90 60 72 66 Q60 80 40 74 Q18 76 10 58 Z" fill="#BFE3B0"/><text x="50" y="94" font-size="5" text-anchor="middle" fill="#5B7A55">せかいちず（だいたいの いち）</text></svg>';
+  const opts = h('div', 'grid'); let left = SW.length;
+  SW.forEach(([e, name, land, tune, x, y]) => {
+    const b = btn('tile', '', () => {
+      if (b.disabled) return; b.disabled = true; b.classList.add('done'); TUNES[tune]();
+      const t = name + 'は、' + land + 'の おどり！'; line.textContent = t; say(t);
+      const p = h('div', 'pin', e); p.style.left = x + '%'; p.style.top = y + '%'; st.appendChild(p);
+      const l = h('div', 'pin', land); l.style.cssText += `left:${x}%;top:${y + 9}%;font-size:12px;font-weight:900;background:#fff;color:#3B2620;padding:2px 6px;border-radius:8px;`; st.appendChild(l);
+      if (--left === 0) setTimeout(done, 2600);
+    });
+    b.appendChild(h('span', 'e', e)); b.appendChild(h('span', 't', name)); opts.appendChild(b);
+  });
+  area.append(line, st, opts);
+};
+
+/* ---------- 3. Christmas around the world ---------- */
+PLAY.xmas = (area, done) => {
+  const C = [
+    ['🇯🇵', 'にほん', 'ケーキや チキンを たべる いえが おおいよ。'],
+    ['🇪🇸', 'スペイン', '1がつ6にちに「3にんの はかせ」が プレゼントを くれるよ。'],
+    ['🇦🇺', 'オーストラリア', 'クリスマスは なつ！ うみで すごす ひとも いるよ。'],
+    ['🇫🇮', 'フィンランド', 'サンタクロースの むらが あるよ。'],
+    ['🇩🇪', 'ドイツ', 'アドベントカレンダーで、まいにち クリスマスを まつよ。']
+  ];
+  const line = h('div', 'say', 'ツリーの かざりを タップしてね。せかいの クリスマスが わかるよ'); say(line.textContent);
+  const st = h('div', 'stage'); st.style.background = '#E7F3EA';
+  const tree = h('div', 'big', '🎄'); tree.style.fontSize = '220px'; st.appendChild(tree);
+  const pos = [[50, 28], [36, 48], [64, 50], [30, 68], [70, 70]];
+  let left = C.length;
+  C.forEach((c, i) => {
+    const b = btn('tap', '🔴', () => {
+      if (b.dataset.on) return; b.dataset.on = 1; b.textContent = c[0]; b.style.animation = 'none'; sfx.bell(880 + i * 110);
+      const t = c[1] + '：' + c[2]; line.textContent = t; say(t);
+      if (--left === 0) setTimeout(done, 3500);
+    });
+    b.style.cssText = `position:absolute;left:${pos[i][0]}%;top:${pos[i][1]}%;transform:translate(-50%,-50%);font-size:34px;`;
+    st.appendChild(b);
+  });
+  area.append(line, st);
+};
+
+/* ---------- 4. instruments ---------- */
+PLAY.music = (area, done) => {
+  const I = [['celesta', '🔔', 'チェレスタ'], ['harp', '🎶', 'ハープ'], ['trumpet', '🎺', 'トランペット'], ['drum', '🥁', 'たいこ'], ['castanet', '👏', 'カスタネット']];
+  const line = h('div', 'say', 'がっきを タップして、おとを ならしてみよう！'); say(line.textContent);
+  const g = h('div', 'grid'); const tried = new Set();
+  I.forEach(([k, e, n]) => { const b = btn('tile', '', () => { INST[k](); tried.add(k); line.textContent = n + 'の おと！'; if (tried.size >= 3 && !quizShown) showQuiz(); }); b.appendChild(h('span', 'e', e)); b.appendChild(h('span', 't', n)); g.appendChild(b); });
+  area.append(line, g);
+  let quizShown = false;
+  function showQuiz() {
+    quizShown = true;
+    const q = h('div', 'say', 'もんだい！ こんぺいとうの せいの おどりで、キラキラ なる がっきは どれ？');
+    const replay = btn('small', '♪ キラキラの おとを きく', () => INST.celesta());
+    const o = h('div', 'opts');
+    [['harp', 'ハープ'], ['celesta', 'チェレスタ'], ['drum', 'たいこ']].forEach(([k, n]) => {
+      const b = btn('opt', n, () => {
+        if (k === 'celesta') { b.classList.add('right'); sfx.yay(); const t = 'せいかい！ チャイコフスキーは、この おどりに チェレスタを つかったんだ。'; q.textContent = t; say(t); setTimeout(done, 4200); }
+        else { b.classList.add('wrong'); sfx.no(); say('おしい！ もう いちど きいてみて'); }
+      });
+      o.appendChild(b);
+    });
+    area.append(q, replay, o); say(q.textContent); setTimeout(() => INST.celesta(), 2600);
+    q.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+};
+
+/* ---------- 6. copy the pose with your body ---------- */
+PLAY.move = async (area, done, only) => {
+  /* Each pose: first watch the model go into the pose and stop, then try it in front of the camera.
+     seg = target directions of body segments as the child sees them in the mirror
+     (0 = straight down, +90 = to the right of the screen, ±180 = straight up). */
+  const POSES = [
+    { m: 'haut', name: 'アン・オー', how: 'りょううでを あたまの うえで まるく しよう！',
+      seg: { lUp: -150, lFo: 150, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 0, rSh: 0 } },
+    { m: 'plie', name: 'プリエ', how: 'うでを よこに ひろげて、ひざを そとに まげたまま ストップ！',
+      seg: { lUp: -75, lFo: -85, rUp: 75, rFo: 85, lTh: -35, lSh: 35, rTh: 35, rSh: -35 } },
+    { m: 'passe', name: 'パッセ', how: 'かたあしの つまさきを、もう かたほうの ひざに つけて ストップ！',
+      seg: { lTh: 0, lSh: 0, rTh: 75, rSh: -60 }, mirror: true },
+    { m: 'arab', name: 'アラベスク', how: 'カメラに よこを むいて たってね。かたあしで たって、もう かたほうの あしを うしろに のばして ストップ！',
+      variants: [{ lTh: 0, lSh: 0, rTh: 95, rSh: 95 }, { lTh: 0, lSh: 0, rTh: -95, rSh: -95 }, { rTh: 0, rSh: 0, lTh: 95, lSh: 95 }, { rTh: 0, rSh: 0, lTh: -95, lSh: -95 }],
+      tol: 40, vis: .3 }
+  ].filter(p => !only || only.includes(p.m));
+  const line = h('div', 'say'), demo = h('div', 'stage demo'), cnt = h('div', 'count'), ctr = h('div', 'row');
+  demo.style.background = '#FFF8F2';
+  const camBox = h('div', 'cam'); const video = document.createElement('video'); video.playsInline = true; video.muted = true; video.autoplay = true;
+  camVideo = video;
+  const cv = document.createElement('canvas'); const camMsg = h('div', 'cam-msg'); const splash = h('div', 'cam-ok', 'できた！'); splash.hidden = true;
+  const thumb = h('div', 'cam-thumb');
+  camBox.append(video, cv, thumb, camMsg, splash);
+  const ring = h('div', 'hold'); ring.hidden = true;
+  const status = h('p', 'note', '');
+  area.append(line, demo, camBox, ring, ctr, cnt, status);
+  camBox.hidden = true;
+  let pose = null, tried = false;
+  for (const P of POSES) {
+    if (!cnt.isConnected) break;
+    /* 1) watch the model: it goes into the pose and holds it */
+    camBox.hidden = true; ring.hidden = true; splash.hidden = true; demo.hidden = false; cnt.textContent = '';
+    demo.innerHTML = ''; demo.appendChild(demoSvg(P.m));
+    const t = 'みてね！ ' + P.name + '。' + P.how; line.textContent = t; say(t);
+    ctr.innerHTML = '';
+    await new Promise(r => {
+      ctr.append(btn('small', '🔁 もういちど みる', () => { demo.innerHTML = ''; demo.appendChild(demoSvg(P.m)); say(P.how); }), btn('go', '📷 やってみる！', r));
+    });
+    if (!cnt.isConnected) break;
+    ctr.innerHTML = '';
+    if (!tried) {
+      tried = true; status.textContent = 'カメラを じゅんびしているよ…';
+      const res = await startPose(video); pose = res.lmk;
+      status.textContent = pose ? 'カメラの えいぞうは ほぞんしないよ。この スマホの なかだけで うごきを みています。' : 'カメラが つかえないので、10びょう キープで あそぶよ（' + res.why + '）';
+    }
+    if (!cnt.isConnected) break;
+    if (pose) {
+      /* 2) try it: the camera, the guide lines, and the model in the corner */
+      demo.hidden = true; camBox.hidden = false; thumb.innerHTML = ''; thumb.appendChild(demoSvg(P.m, true));
+      line.textContent = 'しろい せんに からだを あわせて、' + P.name + '！'; say(line.textContent);
+      const ok = await matchPose(pose, video, cv, ring, camMsg, splash, P);
+      ring.hidden = true;
+      if (!cnt.isConnected) break;
+      const praise = ok ? ['すごい！ できたね！', 'きれいな ポーズ！', 'ばっちり！ バレリーナみたい！'][Math.floor(Math.random() * 3)] : 'がんばったね！ つぎに いこう';
+      cnt.textContent = ok ? '⭐' : '👍'; line.textContent = praise; say(praise); if (ok) { sfx.yay(); confetti(); }
+      await wait(2400);
+    } else {
+      demo.innerHTML = ''; demo.appendChild(demoSvg(P.m, true));
+      say('10びょう キープ！');
+      for (let i = 10; i >= 1; i--) { cnt.textContent = i; sfx.beep(); await wait(1000); if (!cnt.isConnected) break; }
+      if (!cnt.isConnected) break;
+      cnt.textContent = '⭐'; sfx.yay(); confetti(); await wait(900);
+    }
+  }
+  stopPose(video);
+  if (cnt.isConnected) done();
+};
+/* the model for each pose: [start, end] poses of the figure */
+const DEMO = { haut: ['bas', 'haut'], plie: ['seconde', 'plie'], passe: ['avant', 'passe'], arab: ['sStand', 'arab'] };
+function demoSvg(m, still) {
+  const [a, b] = DEMO[m];
+  const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '-10 0 220 225'); s.style.width = '100%'; s.style.height = '100%';
+  s.innerHTML = '<line x1="10" y1="214" x2="190" y2="214" stroke="#D7B69C" stroke-width="2"/><g class="fig"></g>' + (still ? '' : '<text class="stop" x="100" y="24" text-anchor="middle" font-size="18" font-weight="900" fill="#D9476A" opacity="0">ストップ！</text>');
+  const g = s.querySelector('.fig'), stop = s.querySelector('.stop'), t0 = performance.now();
+  /* 1.2 s to go into the pose, then hold it (the cycle repeats every 4.5 s) */
+  const at = t => { const c = t % 4.5; return { p: Math.min(1, c / 1.2), hold: c > 1.3 }; };
+  const draw = t => { const { p, hold } = still ? { p: 1, hold: true } : at(t); g.innerHTML = figure(mix(P[a], P[b], ease(p))); if (stop) stop.setAttribute('opacity', hold ? 1 : 0); };
+  const loop = now => { if (!g.isConnected) return; draw(REDUCE ? 9 : (now - t0) / 1000); requestAnimationFrame(loop); };
+  draw(still ? 9 : 0); if (!still) requestAnimationFrame(loop);
+  return s;
+}
+let camVideo = null;
+
+/* ---------- camera pose recognition (MediaPipe Pose Landmarker, runs on the device) ---------- */
+let landmarker = null;
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+async function startPose(video) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return { lmk: null, why: 'この ページでは カメラが つかえない' };
+  let stream = null;
+  try {
+    stream = await Promise.race([navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }), wait(10000).then(() => null)]);
+  } catch (e) { return { lmk: null, why: 'カメラが きょかされなかった' }; }
+  if (!stream) return { lmk: null, why: 'カメラの へんじが なかった' };
+  video.srcObject = stream; await video.play().catch(() => {});
+  try {
+    if (!landmarker) {
+      let vision = null;
+      for (const u of [MP + '/vision_bundle.mjs', MP + '/+esm']) { try { vision = await import(u); break; } catch (e) {} }
+      if (!vision) throw new Error('lib');
+      const files = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
+      const opts = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate: d }, runningMode: 'VIDEO', numPoses: 1 });
+      landmarker = await Promise.race([vision.PoseLandmarker.createFromOptions(files, opts('GPU')).catch(() => vision.PoseLandmarker.createFromOptions(files, opts('CPU'))), wait(20000).then(() => null)]);
+    }
+  } catch (e) { landmarker = null; }
+  if (!landmarker) { stopPose(video); return { lmk: null, why: 'ポーズを みる しくみを よみこめなかった' }; }
+  return { lmk: landmarker };
+}
+function stopPose(video) { try { (video.srcObject && video.srcObject.getTracks() || []).forEach(t => t.stop()); video.srcObject = null; } catch (e) {} }
+
+/* segments: [from, to] landmarks for the child's own left/right (MediaPipe numbering) */
+const SEG = { lUp: [11, 13], lFo: [13, 15], rUp: [12, 14], rFo: [14, 16], lTh: [23, 25], lSh: [25, 27], rTh: [24, 26], rSh: [26, 28] };
+const SEG_LEN = { lUp: .55, lFo: .5, rUp: .55, rFo: .5, lTh: .8, lSh: .8, rTh: .8, rSh: .8 };
+const TOL = 32;
+const swapLR = seg => { const o = {}; for (const k in seg) o[(k[0] === 'l' ? 'r' : 'l') + k.slice(1)] = -seg[k]; return o; };
+const angOf = (a, b) => Math.atan2(b.x - a.x, b.y - a.y) * 180 / Math.PI;   /* 0 = down, +90 = right */
+const angDiff = (a, b) => { let d = a - b; while (d > 180) d -= 360; while (d < -180) d += 360; return d; };
+/* hint for the worst segment */
+function hintFor(k, mine, want) {
+  const leg = /Th|Sh/.test(k), raise = Math.abs(want) > Math.abs(mine);
+  if (leg && Math.abs(want) > 60) return raise ? 'もうちょっと あしを たかく あげよう！' : 'あしを すこし さげよう';
+  if (leg && Math.abs(want) > 10) return 'ひざを もっと そとに まげよう！';
+  if (leg) return 'たっている あしを まっすぐ しよう';
+  if (Math.abs(want) > 120) return raise ? 'うでを もっと うえに あげよう！' : 'うでを すこし さげて まるく しよう';
+  return raise ? 'うでを もうすこし あげよう' : 'うでを もうすこし さげよう';
+}
+function matchPose(lmk, video, cv, ring, msg, splash, P) {
+  return new Promise(res => {
+    const t0 = performance.now(); let held = 0, last = t0, lastHint = 0, lastSaid = '';
+    ring.hidden = false;
+    const variants = P.variants || (P.mirror ? [P.seg, swapLR(P.seg)] : [P.seg]);
+    const tol = P.tol || TOL, vmin = P.vis || .5;
+    const tick = now => {
+      if (!video.isConnected) return res(false);
+      const dt = now - last; last = now;
+      const W = cv.width = video.videoWidth || 640, H = cv.height = video.videoHeight || 480;
+      const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
+      let score = 0, seen = false, worst = null;
+      try {
+        const r = lmk.detectForVideo(video, now);
+        const raw = r && r.landmarks && r.landmarks[0];
+        if (raw) {
+          /* work in mirror space: what the child sees */
+          const lm = raw.map(p => ({ x: 1 - p.x, y: p.y, v: p.visibility === undefined ? 1 : p.visibility }));
+          const X = p => p.x * W, Y = p => p.y * H;
+          const need = new Set(); Object.keys(variants[0]).forEach(k => SEG[k].forEach(i => need.add(i)));
+          seen = [...need].every(i => lm[i].v > vmin);
+          /* pick the variant (left or right leg) that fits better */
+          let best = null;
+          variants.forEach(v => {
+            let good = 0, tot = 0, w = null;
+            Object.entries(v).forEach(([k, want]) => {
+              const [a, b] = SEG[k], mine = angOf(lm[a], lm[b]), d = Math.abs(angDiff(mine, want));
+              tot++; if (d <= tol) good++; else if (!w || d > w.d) w = { k, d, mine, want };
+            });
+            const sc = good / tot; if (!best || sc > best.sc) best = { sc, v, w };
+          });
+          score = best.sc; worst = best.w;
+          /* the guide: target lines growing from the child's own shoulders and hips */
+          const sh = { x: (lm[11].x + lm[12].x) / 2, y: (lm[11].y + lm[12].y) / 2 }, hp = { x: (lm[23].x + lm[24].x) / 2, y: (lm[23].y + lm[24].y) / 2 };
+          const T = Math.hypot((sh.x - hp.x) * W, (sh.y - hp.y) * H) || H * .25;
+          const tip = {};
+          g.setLineDash([14, 10]); g.lineCap = 'round'; g.lineWidth = 16; g.strokeStyle = 'rgba(255,255,255,.55)';
+          Object.entries(best.v).forEach(([k, want]) => {
+            const [a] = SEG[k]; const from = /Fo|Sh/.test(k) ? tip[k[0] + (k[1] === 'F' ? 'Up' : 'Th')] || { x: X(lm[a]), y: Y(lm[a]) } : { x: X(lm[a]), y: Y(lm[a]) };
+            const L = SEG_LEN[k] * T, to = { x: from.x + Math.sin(want * Math.PI / 180) * L, y: from.y + Math.cos(want * Math.PI / 180) * L };
+            tip[k] = to; g.beginPath(); g.moveTo(from.x, from.y); g.lineTo(to.x, to.y); g.stroke();
+          });
+          g.setLineDash([]);
+          /* the child's own body: green where it matches, pink where it does not */
+          g.lineWidth = 9;
+          [[11, 12], [11, 23], [12, 24], [23, 24]].forEach(([a, b]) => { g.strokeStyle = '#F2C46D'; g.beginPath(); g.moveTo(X(lm[a]), Y(lm[a])); g.lineTo(X(lm[b]), Y(lm[b])); g.stroke(); });
+          Object.entries(SEG).forEach(([k, [a, b]]) => {
+            const want = best.v[k];
+            g.strokeStyle = want === undefined ? '#F2C46D' : (Math.abs(angDiff(angOf(lm[a], lm[b]), want)) <= tol ? '#5BE39A' : '#FF6F9C');
+            g.beginPath(); g.moveTo(X(lm[a]), Y(lm[a])); g.lineTo(X(lm[b]), Y(lm[b])); g.stroke();
+          });
+          g.fillStyle = '#F2C46D'; g.beginPath(); g.arc(X(lm[0]), Y(lm[0]), 10, 0, 7); g.fill();
+        }
+      } catch (e) {}
+      const ok = seen && score >= .99 - (Object.keys(variants[0]).length > 4 ? .13 : 0);   /* all lines, or 7 of 8 */
+      held = ok ? held + dt : Math.max(0, held - dt * 1.5);
+      const p = Math.min(1, held / 1000);
+      ring.style.setProperty('--p', p);
+      let text;
+      if (!seen) text = 'あたまから あしまで うつるように はなれてね';
+      else if (ok) text = 'そのまま キープ！';
+      else text = worst ? hintFor(worst.k, worst.mine, worst.want) : 'しろい せんに からだを あわせよう';
+      ring.textContent = text; msg.textContent = seen ? 'みどり＝できてる　ピンク＝もうすこし' : '';
+      if (text !== lastSaid && now - lastHint > 3500 && now - t0 > 2500 && !ok) { lastHint = now; lastSaid = text; say(text); }
+      if (p >= 1) { splash.hidden = false; return res(true); }
+      if (now - t0 > 30000) return res(false);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/* ---------- 7. guessing quiz ---------- */
+PLAY.quiz = async (area, done, pick) => {
+  const Q = [
+    ['くるみわりにんぎょうは、なにを わる にんぎょう？', ['くるみ', 'たまご', 'いし'], 0, 'くるみの からを わる にんぎょうだよ。'],
+    ['クララに くるみわりにんぎょうを くれたのは だれ？', ['サンタクロース', 'ドロッセルマイヤーおじさん', 'ねずみの おうさま'], 1, 'ふしぎな ドロッセルマイヤーおじさんが くれたよ。'],
+    ['よなかに あらわれて、たたかったのは？', ['ねこ', 'いぬ', 'ねずみ'], 2, 'ねずみの おうさまと ねずみたちが あらわれたよ。'],
+    ['おかしの くにで まっていたのは？', ['こんぺいとうの せい', 'ゆきだるま', 'まほうつかい'], 0, 'こんぺいとうの せいが むかえて くれたよ。']
+  ];
+  const line = h('div', 'say'), o = h('div', 'opts'), mark = h('div', 'big'); area.append(mark, line, o);
+  for (const [q, opts, a, ex] of (pick ? pick.map(i => Q[i]) : Q)) {
+    mark.textContent = '❓'; line.textContent = q + ' どれだと おもう？'; say(line.textContent); o.innerHTML = '';
+    await new Promise(res => {
+      let tried = false;
+      opts.forEach((t, i) => { const b = btn('opt', t, () => {
+        if (i === a) { b.classList.add('right'); sfx.yay(); mark.textContent = '⭕'; line.textContent = (tried ? 'せいかい！ ' : 'あたり！ ') + ex; say(line.textContent); setTimeout(res, 3200); [...o.children].forEach(x => x.disabled = true); }
+        else { tried = true; b.classList.add('wrong'); b.disabled = true; sfx.no(); say('おしい！ もう いちど えらんでね'); }
+      }); o.appendChild(b); });
+    });
+    if (!o.isConnected) return;
+  }
+  done();
+};
+
+/* ================= RPG: くるみわりにんぎょうの ぼうけん ================= */
+/* saves: one per mark, kept only on this phone, no names */
+const SKEY = 'rpg-saves-v1', RPEND = 'rpg-pending-v1';
+const MARKS = ['⭐', '🌸', '🍬', '🎀'];
+let saves = {}; try { saves = JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) {}
+const persist = () => { try { localStorage.setItem(SKEY, JSON.stringify(saves)); } catch (e) {} };
+let S = null;
+const newSlot = mark => ({ mark, hero: null, pre: [], preNote: '', post: [], postNote: '', cleared: [], wear: { clara: 'party', prince: 'red' }, items: [], itemOn: null, ach: [], room: [], sets: {}, stages: {}, talks: 0, t0: Date.now(), tEnd: null });
+
+const STAGES = [
+  null,
+  { name: 'パーティー', e: '🎄', play: 'ひっぱりあい・にんぎょうを はこぶ', intro: 'クリスマス・イブの パーティー。ドロッセルマイヤーおじさんから、ふしぎな プレゼントが とどくよ。', mini: 'xmas', miniName: 'せかいの クリスマス' },
+  { name: 'たたかい', e: '🐭', play: 'ねずみたいじ・スリッパを なげる', intro: 'よなかの 12じ。ねずみの おうさまが あらわれる！', mini: 'quiz', miniName: 'ものがたり クイズ', arg: [0, 1, 2] },
+  { name: 'ゆきのくに', e: '❄️', play: 'ゆきを ふらせる・ゆきの せいに なりきる', intro: 'ゆきが ふる もりを とおって、ゆきの せいたちが おどるよ。', mini: 'move', miniName: 'ゆきの せいの ポーズ', arg: ['haut'] },
+  { name: 'おかしのくに', e: '🍬', play: 'クララの きせかえ・こんぺいとうの せいに なりきる', intro: 'こんぺいとうの せいが まつ、おかしの くにへ。', mini: 'world', miniName: 'おかしの せかい りょこう' },
+  { name: 'カーテンコール', e: '🎭', play: 'きょくあて・ものがたり クイズ', intro: 'さいごは みんなで おじぎ。ぶたいの おしまいだよ。', mini: 'music', miniName: 'がっきの おと' }
+];
+const HERO_NAME = { clara: 'クララ', prince: 'おうじさま' };
+/* costumes: "at" = the stage that unlocks it (0 = from the start) */
+const WEAR = {
+  clara: [
+    { id: 'party', name: 'パーティードレス', at: 0, dress: '#F29BB7', skirt: 'long', fact: 'だい1まくの パーティーでは、ながい ドレスで おどる ことが おおいよ。' },
+    { id: 'night', name: 'ネグリジェ', at: 1, dress: '#FFF4E6', skirt: 'long', fact: 'よなかの ばめんでは、ねまきの ネグリジェで でてくる ぶたいが おおいよ。' },
+    { id: 'velvet', name: 'あかい ドレス', at: 2, dress: '#C8384E', skirt: 'long', fact: 'いしょうの いろや かたちは、ぶたいに よって ちがうよ。' },
+    { id: 'snow', name: 'ゆきの しろい ドレス', at: 3, dress: '#EAF4FF', skirt: 'tutu', fact: 'ゆきの せいたちは、しろい いしょうで おどる ことが おおいよ。' },
+    { id: 'tutu', name: 'ピンクの チュチュ', at: 4, dress: '#F7A8C4', skirt: 'tutu', tiara: true, fact: 'よこに ひろがった みじかい スカートを「チュチュ」と いうよ。' },
+    { id: 'plum', name: 'こんぺいとうの せいの チュチュ', at: 5, dress: '#C9A0F2', skirt: 'tutu', tiara: true, fact: 'こんぺいとうの せいは、だい2まくで おどる だいじな やくだよ。' }
+  ],
+  prince: [
+    { id: 'red', name: 'へいたいの ふく', at: 0, coat: '#C8384E', hat: true, fact: 'くるみわりにんぎょうは、へいたいの すがたの にんぎょうだよ。' },
+    { id: 'green', name: 'みどりの へいたいふく', at: 1, coat: '#2F7A5B', hat: true, fact: 'へいたいの ふくにも、いろいろな いろが あるよ。' },
+    { id: 'white', name: 'おうじさまの しろい うわぎ', at: 2, coat: '#FFFFFF', fact: 'たたかいの あと、おうじさまの すがたに かわるよ（かわりかたは ぶたいに よって ちがうよ）。' },
+    { id: 'cape', name: 'ぎんの マント', at: 3, coat: '#FFFFFF', cape: true, fact: 'マントは、おうじさまらしさを だす いしょうの ひとつだよ。' },
+    { id: 'blue', name: 'あおい うわぎ', at: 4, coat: '#3D5A99', fact: 'いしょうの いろで、やくの ふんいきが かわるよ。' },
+    { id: 'gold', name: 'きんの うわぎ', at: 5, coat: '#F2C46D', cape: true, fact: 'キラキラの いしょうは、ぶたいの ライトで よく ひかるよ。' }
+  ]
+};
+/* hidden achievements and the special item each one gives */
+const ITEMS = {
+  snowcrown: { e: '❄️', name: () => 'ゆきの かんむり', ach: 'snow', achName: 'ゆきの まほうつかい', how: 'ゆきを たくさん ふらせた', hint: 'ゆきに ひみつが あるかも…' },
+  goldtiara: { e: '👑', name: () => S && S.hero === 'prince' ? 'きんの かんむり' : 'きんの ティアラ', ach: 'first', achName: 'いっぱつ クリア', how: 'ひっぱりあいか ねずみたいじを 1かいで クリアした', hint: 'たたかいに ひみつが あるかも…' },
+  bouquet: { e: '💐', name: () => 'ばらの はなたば', ach: 'deco', achName: 'ぶたいかんとく', how: '5つの ばめん ぜんぶの ぶたいを つくった', hint: 'ぶたいづくりに ひみつが あるかも…' },
+  brooch: { e: '🌰', name: () => 'くるみの ブローチ', ach: 'talk', achName: 'おしゃべり めいじん', how: 'キャラクターに たくさん はなしかけた', hint: 'ものがたりの なかで キャラクターに さわると…？' }
+};
+const ROOM = [['🛏️', 'ベッド', 0], ['🪑', 'いす', 0], ['🎄', 'ツリー', 1], ['🎁', 'プレゼント', 1], ['💂', 'くるみわりにんぎょう', 1],
+  ['🕰️', 'はしらどけい', 2], ['🕯️', 'ろうそく', 2], ['🐭', 'ねずみ', 2], ['❄️', 'ゆきの かざり', 3], ['⛄', 'ゆきだるま', 3],
+  ['🍬', 'キャンディ', 4], ['🧁', 'カップケーキ', 4], ['🍫', 'チョコ', 4], ['💐', 'はなたば', 5], ['⭐', 'ほし', 5]];
+const SETS = {
+  1: { bg: [['いえの ひろま', 'linear-gradient(#7A3B4E,#4A2236)', '🖼️'], ['まどの ある へや', 'linear-gradient(#3B4A7A,#22284A)', '🪟'], ['かいだんの ある ろうか', 'linear-gradient(#6B4A2E,#3B2A1C)', '🚪']], prop: [['🎄', 'ツリー'], ['🎁', 'プレゼント'], ['🕯️', 'ろうそく']] },
+  2: { bg: [['よるの ひろま', 'linear-gradient(#3A1A40,#120E26)', '🌙'], ['おおきく なった ツリー', 'linear-gradient(#1F4A34,#0E1E18)', '🎄'], ['ねずみの あな', 'linear-gradient(#4A3626,#1A120C)', '🕳️']], prop: [['🗡️', 'けん'], ['🥿', 'スリッパ'], ['🧀', 'チーズ']] },
+  3: { bg: [['ゆきの もり', 'linear-gradient(#16244A,#2E4A7A)', '🌲'], ['こおりの みずうみ', 'linear-gradient(#2B5A7A,#9FD0E8)', '🧊'], ['ゆきやま', 'linear-gradient(#3A4A7A,#D8E6F5)', '🏔️']], prop: [['⛄', 'ゆきだるま'], ['🌨️', 'ゆきぐも'], ['🦌', 'トナカイ']] },
+  4: { bg: [['おかしの おしろ', 'linear-gradient(#7A3B6E,#3A2452)', '🏰'], ['キャンディの もり', 'linear-gradient(#F29BB7,#B99BF2)', '🍭'], ['チョコの かわ', 'linear-gradient(#8A5A3B,#3B2214)', '🍫']], prop: [['🍬', 'キャンディ'], ['🧁', 'カップケーキ'], ['🍩', 'ドーナツ']] },
+  5: { bg: [['きんの まく', 'linear-gradient(#A3263D,#5A1422)', '✨'], ['ほしぞら', 'linear-gradient(#120E26,#3C3380)', '🌟'], ['はなの アーチ', 'linear-gradient(#5A2A44,#2A1A30)', '🌸']], prop: [['💐', 'はなたば'], ['🎊', 'かみふぶき'], ['🎀', 'リボン']] }
+};
+const LIGHTS = [['あさ', 'rgba(255,236,150,.38)', '#FFE27A', 'きいろい ひかりは、あさや ひるの かんじ。'], ['よる', 'rgba(40,70,190,.42)', '#5B7BE0', 'あおい ひかりは、よるや さむい ばしょの かんじ。'],
+  ['ゆめ', 'rgba(230,120,230,.36)', '#E68AE6', 'ピンクや むらさきの ひかりは、ゆめや まほうの かんじ。'], ['どきどき', 'rgba(230,40,60,.36)', '#E64A5A', 'あかい ひかりは、どきどきする ばめんで つかう ことが あるよ。']];
+const CARDS = [['music', '🎵', 'きょく・おんがく'], ['costume', '👗', 'いしょう'], ['chara', '💂', 'キャラクター'], ['scene', '🎬', 'ばめん・おはなし'], ['stage', '✨', 'ぶたい（セット・ひかり）'], ['none', '🤔', 'まだ わからない']];
+
+/* ---------- the hero picture (2D, for the map and the dress-up) ---------- */
+function avatarSvg(hero, wid, item, size) {
+  const W = WEAR[hero].find(w => w.id === wid) || WEAR[hero][0];
+  let s = '';
+  const face = '<circle cx="53" cy="37" r="2.3" fill="#2A1A10"/><circle cx="67" cy="37" r="2.3" fill="#2A1A10"/><circle cx="48" cy="44" r="3.6" fill="#F4A9B4" opacity=".75"/><circle cx="72" cy="44" r="3.6" fill="#F4A9B4" opacity=".75"/><path d="M56 46 Q60 49.5 64 46" stroke="#B05A5A" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
+  const crownPath = 'M45 21 L49 9 L55 17 L60 4 L65 17 L71 9 L75 21 Z';
+  const crown = item === 'snowcrown' ? 'snow' : item === 'goldtiara' ? 'gold' : (W.tiara ? 'gold' : null);
+  if (hero === 'clara') {
+    const d = W.dress, tutu = W.skirt === 'tutu', legTop = tutu ? 94 : 118;
+    s += `<rect x="51" y="${legTop}" width="8" height="${150 - legTop}" rx="4" fill="#FFE6EE"/><rect x="61" y="${legTop}" width="8" height="${150 - legTop}" rx="4" fill="#FFE6EE"/>`;
+    s += '<ellipse cx="54" cy="152" rx="7" ry="4" fill="#F5B7C8"/><ellipse cx="66" cy="152" rx="7" ry="4" fill="#F5B7C8"/>';
+    if (tutu) s += `<ellipse cx="60" cy="92" rx="40" ry="9" fill="${d}" stroke="#00000022"/><ellipse cx="60" cy="89" rx="33" ry="5.5" fill="#fff" opacity=".35"/>`;
+    else s += `<path d="M48 80 L27 124 Q60 133 93 124 L72 80 Z" fill="${d}" stroke="#00000022"/>` + (wid === 'night' ? '<path d="M29 121 Q35 128 41 123 Q47 130 53 124 Q60 131 67 124 Q73 130 79 123 Q85 128 91 121" fill="none" stroke="#E2C9B8" stroke-width="2.2"/>' : '');
+    s += `<rect x="47" y="55" width="26" height="32" rx="9" fill="${d}" stroke="#00000022"/>`;
+    if (wid === 'party') s += '<rect x="47" y="78" width="26" height="5" fill="#C8384E"/>';
+    if (wid === 'snow' || wid === 'plum') s += '<text x="60" y="76" text-anchor="middle" font-size="10">✨</text>';
+    s += '<path d="M49 61 L37 90" stroke="#F6D7B8" stroke-width="6" stroke-linecap="round"/><path d="M71 61 L83 90" stroke="#F6D7B8" stroke-width="6" stroke-linecap="round"/>';
+    s += '<rect x="56" y="50" width="8" height="8" fill="#F6D7B8"/><circle cx="60" cy="35" r="19" fill="#F6D7B8"/><path d="M41 34 Q41 14 60 14 Q79 14 79 34 Q72 22 60 24 Q48 22 41 34Z" fill="#6B3E26"/><circle cx="60" cy="13" r="7.5" fill="#6B3E26"/>' + face;
+    if (!crown) s += '<path d="M70 18 L80 13 L80 23 Z M70 18 L60 13 L60 23 Z" fill="#C8384E" transform="translate(8 2)"/>';
+  } else {
+    const c = W.coat, light = c === '#FFFFFF';
+    if (W.cape) s += '<path d="M44 58 L24 140 Q60 148 96 140 L76 58 Z" fill="#C9CED8" stroke="#9AA2B2"/>';
+    s += '<rect x="49" y="100" width="9" height="40" rx="3" fill="#F3EEE6"/><rect x="62" y="100" width="9" height="40" rx="3" fill="#F3EEE6"/>';
+    s += '<rect x="47" y="132" width="12" height="20" rx="3" fill="#1E1E2E"/><rect x="61" y="132" width="12" height="20" rx="3" fill="#1E1E2E"/>';
+    s += `<rect x="44" y="55" width="32" height="50" rx="8" fill="${c}" stroke="${light ? '#B8B2C8' : '#00000033'}"/>`;
+    s += '<rect x="44" y="92" width="32" height="5" fill="#1E1E2E"/>' + [64, 72, 80].map(y => `<circle cx="60" cy="${y}" r="2.4" fill="#F2C46D"/>`).join('');
+    s += `<path d="M46 60 L36 94" stroke="${c}" stroke-width="8" stroke-linecap="round"/><path d="M74 60 L84 94" stroke="${c}" stroke-width="8" stroke-linecap="round"/>`;
+    s += '<circle cx="36" cy="96" r="4" fill="#F6D7B8"/><circle cx="84" cy="96" r="4" fill="#F6D7B8"/>';
+    s += '<rect x="56" y="49" width="8" height="8" fill="#F6D7B8"/><circle cx="60" cy="35" r="19" fill="#F6D7B8"/><path d="M41 33 Q42 15 60 15 Q78 15 79 33 Q70 24 60 25 Q50 24 41 33Z" fill="#5A3A22"/>' + face;
+    if (W.hat && !crown) s += '<rect x="45" y="-2" width="30" height="22" rx="3" fill="#1E1E2E"/><rect x="45" y="14" width="30" height="4" fill="#F2C46D"/><ellipse cx="60" cy="-4" rx="4" ry="6" fill="#C8384E"/>';
+  }
+  if (crown) s += `<path d="${crownPath}" fill="${crown === 'snow' ? '#EAF4FF' : '#F2C46D'}" stroke="${crown === 'snow' ? '#8FB7F2' : '#B88A2E'}" stroke-width="1.5"/>` + (crown === 'snow' ? '<text x="60" y="19" text-anchor="middle" font-size="8">❄</text>' : '');
+  if (item === 'brooch') s += '<circle cx="60" cy="66" r="5" fill="#8A5A3B" stroke="#F2C46D" stroke-width="2"/>';
+  if (item === 'bouquet') s += '<g transform="translate(86 86)"><path d="M0 4 L-4 18 L4 18 Z" fill="#7BC8A4"/>' + [[-5, 0, '#E64A6A'], [5, 0, '#F29BB7'], [0, -6, '#C8384E'], [0, 3, '#F7C6D2']].map(([x, y, f]) => `<circle cx="${x}" cy="${y}" r="5" fill="${f}"/>`).join('') + '</g>';
+  return `<svg viewBox="0 -8 120 168" width="${size || 120}" height="${(size || 120) * 1.4}" role="img" aria-label="${HERO_NAME[hero]}">${s}</svg>`;
+}
+const wearOf = () => WEAR[S.hero].find(w => w.id === S.wear[S.hero]) || WEAR[S.hero][0];
+const myAvatar = size => avatarSvg(S.hero, S.wear[S.hero], S.itemOn, size);
+const unlocked = w => w.at === 0 || S.cleared.includes(w.at);
+
+function head(back, title) {
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (camVideo) stopPose(camVideo);
+  if (room3dStop) room3dStop();
+  app.innerHTML = '';
+  if (BGM.want !== 'march.mp3') bgm('march.mp3');
+  const top = h('div', 'top');
+  if (back) top.appendChild(btn('small', back[0], () => back[1]())); else top.appendChild(h('span'));
+  top.appendChild(h('div', 'ttl', title || ''));
+  const right = h('div', 'top-r');
+  const snd = btn('small snd', BGM.on ? '🔊' : '🔈', () => { BGM.on = !BGM.on; try { localStorage.setItem('rpg-bgm', BGM.on ? '1' : '0'); } catch (e) {} snd.textContent = BGM.on ? '🔊' : '🔈'; if (BGM.on) bgm(BGM.want || 'march.mp3'); else if (BGM.el) BGM.el.pause(); });
+  snd.setAttribute('aria-label', 'おんがく');
+  right.appendChild(snd);
+  if (S && S.hero) { const a = h('div', 'mini-av'); a.innerHTML = myAvatar(34); a.appendChild(h('span', '', S.mark)); right.appendChild(a); }
+  top.appendChild(right);
+  app.appendChild(top);
+}
+function toast(html) {
+  const t = h('div', 'toast'); t.innerHTML = html; document.body.appendChild(t);
+  sfx.yay(); confetti(); setTimeout(() => t.remove(), 3800);
+}
+
+/* ---------- title: choose a save mark ---------- */
+function title() {
+  S = null; head(null, '');
+  app.appendChild(h('h1', '', '🩰 くるみわりにんぎょうの ぼうけん'));
+  app.appendChild(h('p', 'sub', 'じぶんの マークを えらんでね'));
+  const g = h('div', 'grid');
+  MARKS.forEach(m => {
+    const s = saves[m];
+    const b = btn('tile', '', () => { audio(); sfx.pop(); if (s) { S = s; s.hero ? map() : heroSelect(); } else { S = saves[m] = newSlot(m); persist(); heroSelect(); } });
+    b.appendChild(h('span', 'e', m));
+    b.appendChild(h('span', 't', s && s.hero ? HERO_NAME[s.hero] + '　ステージ ' + s.cleared.length + '/5' : 'あたらしく はじめる'));
+    g.appendChild(b);
+  });
+  app.appendChild(g);
+  const r = h('div', 'row'); r.appendChild(btn('small', 'けっか（花用）', results)); app.appendChild(r);
+  app.appendChild(h('p', 'note', 'なまえは きろくしません。きろくは この スマホの なかだけに のこります。'));
+  app.appendChild(h('p', 'note', '音楽：チャイコフスキー「行進曲」演奏 CMSL クラシック名曲サウンドライブラリー（ANDO TOWA）CC BY 2.1 JP／「金平糖の精の踊り」Pixabay の音源（Pixabay Content License）'));
+}
+
+/* ---------- hero ---------- */
+function heroSelect() {
+  head(['← もどる', title], S.mark);
+  const line = h('div', 'say', 'だれに なって ぼうけん する？'); say(line.textContent);
+  const g = h('div', 'grid');
+  [['clara', 'クララ', 'くるみわりにんぎょうを もらう おんなのこ'], ['prince', 'くるみわり おうじ', 'にんぎょうに されて しまった おうじさま']].forEach(([k, n, d]) => {
+    const b = btn('tile hero', '', () => { audio(); sfx.pop(); S.hero = k; persist(); map(true); });
+    const a = h('div'); a.innerHTML = avatarSvg(k, WEAR[k][0].id, null, 96); b.appendChild(a);
+    b.appendChild(h('span', 't', n)); b.appendChild(h('span', 'd', d)); g.appendChild(b);
+  });
+  app.append(line, g);
+}
+
+/* ---------- the same cards at the start and at the end ---------- */
+function cardsScreen(kind) {
+  head(kind === 'pre' ? ['← もどる', heroSelect] : ['← ちず', map], kind === 'pre' ? 'はじめる まえに' : 'さいごの しつもん');
+  const q = kind === 'pre' ? 'くるみわりにんぎょうで、しってる ものは ある？' : 'くるみわりにんぎょうの、すきな ところは どこ？';
+  const line = h('div', 'say', q + '（いくつ えらんでも いいよ）'); say(q);
+  const sel = new Set(S[kind] || []);
+  const g = h('div', 'grid');
+  const go = btn('go', 'これで いい ▶', () => {
+    S[kind] = [...sel]; S[kind + 'Note'] = ta.value.trim(); if (kind === 'post') S.tEnd = Date.now(); persist();
+    kind === 'pre' ? map(true) : ending();
+  });
+  const sync = () => { [...g.children].forEach(b => b.classList.toggle('done', sel.has(b.dataset.k))); go.disabled = !sel.size; };
+  CARDS.forEach(([k, e, t]) => {
+    const b = btn('tile', '', () => {
+      sfx.pop();
+      if (sel.has(k)) sel.delete(k); else { if (k === 'none') sel.clear(); else sel.delete('none'); sel.add(k); }
+      sync();
+    });
+    b.dataset.k = k; b.appendChild(h('span', 'e', e)); b.appendChild(h('span', 't', t)); g.appendChild(b);
+  });
+  const o = h('div', 'obs'); o.appendChild(h('b', '', '花用：子どもが言ったこと（ひとこと・名前は書かない）'));
+  const ta = document.createElement('textarea'); ta.rows = 2; ta.value = S[kind + 'Note'] || ''; ta.placeholder = kind === 'pre' ? '例：「くるみ割り人形」は聞いたことがある' : '例：金平糖の曲がキラキラしてすき'; o.appendChild(ta);
+  app.append(line, g, o, go); sync();
+}
+
+/* ---------- the map ---------- */
+let map3dOK = true;
+const NODES = [null, [62, 298], [228, 244], [74, 180], [222, 116], [148, 44]];
+function map(first) {
+  head(['← マーク', title], S.mark + ' ' + HERO_NAME[S.hero] + 'の ぼうけん');
+  const next = [1, 2, 3, 4, 5].find(n => !S.cleared.includes(n));
+  const line = h('div', 'say', next ? (first ? 'ぼうけんの はじまり！ ' : '') + 'つぎは ステージ' + next + '「' + STAGES[next].name + '」。ひかっている ところを タップしてね' : 'ぜんぶの ステージを クリアしたよ！');
+  say(line.textContent);
+  const box = h('div', 'mapbox');
+  let svg = '<svg viewBox="0 0 300 360" width="100%" height="100%"><defs><radialGradient id="mg" cx="50%" cy="40%"><stop offset="0" stop-color="#3E3470"/><stop offset="1" stop-color="#1B1636"/></radialGradient></defs><rect width="300" height="360" fill="url(#mg)"/>';
+  svg += '<g fill="#FFF7EF" opacity=".5">' + [[30, 40], [270, 30], [200, 70], [40, 140], [280, 200], [20, 250], [260, 330], [130, 110]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6"/>`).join('') + '</g>';
+  svg += '<path d="M' + NODES.slice(1).map(p => p.join(' ')).join(' L') + '" fill="none" stroke="#F2C46D" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" opacity=".8"/>';
+  for (let n = 1; n <= 5; n++) {
+    const [x, y] = NODES[n], done = S.cleared.includes(n), cur = n === next, open = done || cur;
+    svg += `<g class="node${cur ? ' cur' : ''}" data-n="${n}" tabindex="0" role="button" aria-label="ステージ${n} ${STAGES[n].name}${done ? ' クリア' : open ? '' : ' まだ'}">`;
+    svg += `<circle cx="${x}" cy="${y}" r="30" fill="${done ? '#F2C46D' : open ? '#2A2152' : '#3A3456'}" stroke="${open ? '#F2C46D' : '#5A5478'}" stroke-width="3"/>`;
+    svg += `<text x="${x}" y="${y + 9}" text-anchor="middle" font-size="26">${open ? STAGES[n].e : '🔒'}</text>`;
+    svg += `<text x="${x}" y="${y + 47}" text-anchor="middle" font-size="12" font-weight="900" fill="#FFF7EF">${n}. ${STAGES[n].name}</text>`;
+    if (done) svg += `<text x="${x + 22}" y="${y - 18}" text-anchor="middle" font-size="16">✅</text>`;
+    svg += '</g>';
+  }
+  svg += '</svg>';
+  box.innerHTML = svg;
+  /* the hero stands next to the stage to play next */
+  const at = NODES[next || 5], av = h('div', 'map-av'); av.innerHTML = myAvatar(44);
+  av.style.left = ((at[0] + (at[0] > 150 ? -50 : 50)) / 300 * 100) + '%'; av.style.top = ((at[1] - 4) / 360 * 100) + '%';
+  box.appendChild(av);
+  const m3 = h('div', 'map3d');
+  let failed = false;
+  const use3d = map3dOK && map3d(m3, next, n => stageIntro(n), () => { failed = true; if (m3.isConnected) m3.replaceWith(box); });
+  map3d.say = t => { line.textContent = t; say(t); };
+  box.querySelectorAll('.node').forEach(g => {
+    const n = +g.dataset.n; const go = () => { audio(); if (S.cleared.includes(n) || n === next) stageIntro(n); else { sfx.no(); line.textContent = 'まだ ひらいて いないよ。じゅんばんに すすもう'; say(line.textContent); } };
+    g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+  });
+  if (use3d) { app.append(line, m3); if (next) app.appendChild(btn('go', '▶ ステージ' + next + 'へ すすむ', () => {
+    if (failed) { stageIntro(next); return; }
+    use3d.pick(next);
+    /* safety net: if the walk never finishes, open the stage anyway */
+    setTimeout(() => { if (box.isConnected || m3.isConnected) stageIntro(next); }, 6000);
+  })); app.appendChild(h('p', 'note', 'ステージを タップすると、そこまで あるいて いくよ')); }
+  else app.append(line, box);
+  if (!next) app.appendChild(btn('go', 'おしまいの がめんを みる ▶', () => ending()));
+  const g = h('div', 'grid3');
+  [['🏠', 'へやで きせかえ', () => room3d()], ['🎭', 'ぶたい づくり', () => stageSet()], ['🏆', 'アチーブ', () => achievements()]].forEach(([e, t, fn]) => {
+    const b = btn('tile sm', '', () => { audio(); sfx.pop(); fn(); }); b.appendChild(h('span', 'e', e)); b.appendChild(h('span', 't', t)); g.appendChild(b);
+  });
+  app.appendChild(g);
+}
+
+/* ---------- a stage: intro -> 3D chapter -> mini game -> rewards ---------- */
+function stageIntro(n) {
+  const st = STAGES[n];
+  head(['← ちず', map], 'ステージ ' + n);
+  const c = h('div', 'card'); c.appendChild(h('div', 'e', st.e)); c.appendChild(h('p', '', n + '. ' + st.name)); c.appendChild(h('p', 'small-p', st.intro));
+  const a = h('div'); a.innerHTML = myAvatar(80); c.appendChild(a);
+  say(st.name + '。' + st.intro);
+  app.append(c, btn('go', 'ものがたりに はいる ▶', () => goStory(n)));
+  app.appendChild(h('p', 'note', 'この ステージで あそぶ こと：' + st.play));
+}
+function lookFor() {
+  const w = wearOf(), crown = S.itemOn === 'snowcrown' ? 'snow' : S.itemOn === 'goldtiara' ? 'gold' : null;
+  return S.hero === 'clara' ? { dress: w.dress, skirt: w.skirt, crown: crown || (w.tiara ? 'gold' : null) } : { jacket: w.coat };
+}
+function goStory(n) {
+  audio(); sfx.pop();
+  try {
+    localStorage.setItem(RPEND, JSON.stringify({ mark: S.mark, n, t0: Date.now() }));
+    localStorage.setItem('rpg-look', JSON.stringify(lookFor()));
+    localStorage.removeItem('rpg-result');
+  } catch (e) {}
+  bgmStop();
+  location.href = 'story.html#rpg-c' + n + '-' + S.hero;
+}
+function afterStory(n, r, t0) {
+  const st = S.stages[n] = S.stages[n] || { plays: 0 };
+  st.plays++; st.storySecs = Math.round((Date.now() - t0) / 1000);
+  if (r) {
+    st.retries = r.retries; st.finished = !!r.finished || !!st.finished;
+    if (n === 1 || n === 2) st.firstTry = st.firstTry || (r.finished && r.retries === 0);
+    st.snow = Math.max(st.snow || 0, r.snowTaps || 0); S.talks += r.talks || 0;
+    st.poses = (st.poses || 0) + (r.poses || 0); st.camPoses = (st.camPoses || 0) + (r.camPoses || 0); if (n === 5) st.quizMiss = r.quizMiss || 0;
+  }
+  persist();
+  if (r && r.finished) stageClear(n); else { map(); }
+}
+function miniGame(n) {
+  const st = STAGES[n];
+  head(['← ちず', map], 'ミニあそび');
+  app.appendChild(h('div', 'mini-ttl', st.e + ' ' + st.miniName));
+  const area = h('div', 'wrap'); area.style.width = '100%'; app.appendChild(area);
+  const t0 = Date.now();
+  const fin = ok => { const s = S.stages[n]; s.miniSecs = Math.round((Date.now() - t0) / 1000); s.miniDone = ok; persist(); stageClear(n); };
+  PLAY[st.mini](area, () => fin(true), st.arg);
+  const sk = h('div', 'row'); sk.appendChild(btn('small', 'ミニあそびを とばす ▶', () => fin(false))); app.appendChild(sk);
+}
+function checkAch() {
+  const got = [];
+  const give = id => { const k = Object.keys(ITEMS).find(k => ITEMS[k].ach === id); if (!S.ach.includes(id)) { S.ach.push(id); S.items.push(k); got.push(k); } };
+  if ((S.stages[3] || {}).snow >= 20) give('snow');
+  if ([1, 2].some(k => S.stages[k] && S.stages[k].firstTry)) give('first');
+  if ([1, 2, 3, 4, 5].every(k => S.sets[k])) give('deco');
+  if (S.talks >= 8) give('talk');
+  persist(); return got;
+}
+function stageClear(n) {
+  const fresh = !S.cleared.includes(n);
+  if (fresh) S.cleared.push(n);
+  persist();
+  const got = checkAch();
+  head(null, 'ステージ ' + n + ' クリア');
+  sfx.yay(); confetti();
+  const c = h('div', 'card'); c.appendChild(h('div', 'e', '🎉')); c.appendChild(h('p', '', 'ステージ' + n + '「' + STAGES[n].name + '」 クリア！'));
+  app.appendChild(c);
+  app.appendChild(memo(n));
+  let talk = 'ステージ クリア！';
+  const w = fresh && WEAR[S.hero].find(x => x.at === n);
+  if (w) {
+    const r = h('div', 'card reward');
+    r.appendChild(h('p', '', '👗 あたらしい いしょう「' + w.name + '」を ゲット！'));
+    const a = h('div'); a.innerHTML = avatarSvg(S.hero, w.id, S.itemOn, 100); r.appendChild(a);
+    r.appendChild(h('p', 'small-p', w.fact));
+    const row = h('div', 'row');
+    row.appendChild(btn('go', '👗 へやで きせかえ ▶', () => room3d(w.id)));
+    r.appendChild(row); app.appendChild(r);
+    talk += ' あたらしい いしょう、' + w.name + 'を ゲット！';
+  }
+  const rooms = fresh ? ROOM.filter(x => x[2] === n) : [];
+  if (rooms.length) app.appendChild(h('p', 'sub', '🏠 へやに おける もの：' + rooms.map(x => x[0]).join(' ') + ' が ふえたよ'));
+  got.forEach(k => { const it = ITEMS[k]; const r = h('div', 'card ach'); r.appendChild(h('p', '', '🏆 かくれ アチーブ「' + it.achName + '」！')); r.appendChild(h('p', 'small-p', it.e + ' ' + it.name() + 'を ゲット！（' + it.how + '）')); app.appendChild(r); talk += ' かくれ アチーブ！ ' + it.name() + 'を ゲット！'; });
+  say(talk);
+  const all = [1, 2, 3, 4, 5].every(k => S.cleared.includes(k));
+  if (all && !S.tEnd) { S.tEnd = Date.now(); persist(); }
+  app.appendChild(btn('go', all ? 'おしまいの がめんへ ▶' : 'ちずへ ▶', () => all ? ending() : map()));
+}
+function memo(n) {
+  const st = S.stages[n];
+  const o = h('div', 'obs');
+  o.appendChild(h('b', '', '花用メモ：ステージ' + n + '（ものがたり ' + (st.storySecs || 0) + '秒・やりなおし ' + (st.retries || 0) + '回' + (n === 3 ? '・ゆきタップ ' + (st.snow || 0) + '回' : '') + (n === 3 || n === 4 ? '・なりきり ' + (st.camPoses ? 'カメラ' : 'カメラなし') : '') + (n === 5 ? '・クイズまちがい ' + (st.quizMiss || 0) + '回' : '') + '）'));
+  const moods = h('div', 'row');
+  [['😐 ふつう', 1], ['🙂 たのしそう', 2], ['🤩 すごく もりあがった', 3]].forEach(([t, v]) => {
+    const b = btn(st.mood === v ? 'sel' : '', t, () => { st.mood = v; persist(); [...moods.children].forEach(x => x.classList.remove('sel')); b.classList.add('sel'); });
+    moods.appendChild(b);
+  });
+  o.appendChild(moods);
+  const r2 = h('div', 'row'); const ab = btn(st.again ? 'sel' : '', '「もう1回」と言った', () => { st.again = !st.again; persist(); ab.classList.toggle('sel', st.again); }); r2.appendChild(ab); o.appendChild(r2);
+  return o;
+}
+
+/* ---------- dress-up ---------- */
+function dressUp() {
+  head(['← ちず', map], '👗 きせかえ');
+  const pv = h('div', 'card'); const av = h('div'); pv.appendChild(av);
+  const line = h('div', 'say', 'きたい いしょうを えらんでね。ステージを クリアすると ふえるよ'); say(line.textContent);
+  const draw = () => { av.innerHTML = myAvatar(130); };
+  const g = h('div', 'grid3');
+  WEAR[S.hero].forEach(w => {
+    const ok = unlocked(w);
+    const b = btn('tile wear' + (S.wear[S.hero] === w.id ? ' done' : '') + (ok ? '' : ' locked'), '', () => {
+      if (!ok) { sfx.no(); line.textContent = 'ステージ' + w.at + 'を クリアすると きられるよ'; say(line.textContent); return; }
+      S.wear[S.hero] = w.id; persist(); sfx.pop(); draw(); [...g.children].forEach(x => x.classList.toggle('done', x === b));
+      line.textContent = w.name + '。' + w.fact; say(line.textContent);
+    });
+    const a = h('div'); a.innerHTML = ok ? avatarSvg(S.hero, w.id, null, 54) : '<div class="lock">🔒</div>'; b.appendChild(a);
+    b.appendChild(h('span', 't', ok ? w.name : 'ステージ' + w.at + 'で ゲット')); g.appendChild(b);
+  });
+  const ig = h('div', 'row');
+  const items = [null].concat(Object.keys(ITEMS));
+  items.forEach(k => {
+    const has = !k || S.items.includes(k);
+    const b = btn('item' + (S.itemOn === k ? ' sel' : ''), k ? (has ? ITEMS[k].e + ' ' + ITEMS[k].name() : '❔ ？？？') : 'なし', () => {
+      if (!has) { sfx.no(); line.textContent = 'かくれ アチーブで もらえるよ。' + ITEMS[k].hint; say(line.textContent); return; }
+      S.itemOn = k; persist(); sfx.pop(); draw(); [...ig.children].forEach(x => x.classList.toggle('sel', x === b));
+    });
+    ig.appendChild(b);
+  });
+  draw();
+  app.append(pv, line, h('p', 'sub', 'いしょう'), g, h('p', 'sub', 'とくべつ アイテム'), ig);
+}
+
+/* ---------- Clara's room ---------- */
+function roomDeco() {
+  head(['← ちず', map], '🏠 へや づくり');
+  const line = h('div', 'say', 'クララの へやを かざろう！ したの ものを タップすると おけるよ。ゆびで うごかせるよ');
+  say(line.textContent);
+  const fact = h('p', 'note fact', 'バレエの ぶたいでは、クララの いえの へやも「ぶたいセット」として つくるよ。なにを どこに おくかで、どんな いえか つたわるんだ。');
+  const st = h('div', 'stage room');
+  st.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%"><rect width="100" height="70" fill="#F3D9C4"/>' +
+    Array.from({ length: 10 }, (_, i) => `<rect x="${i * 10 + 4}" width="2" height="70" fill="#E8C3AA"/>`).join('') +
+    '<rect y="70" width="100" height="30" fill="#B07A52"/><rect y="69" width="100" height="2" fill="#7A4E32"/><rect x="62" y="12" width="24" height="26" rx="2" fill="#2A2152" stroke="#FFF" stroke-width="1.5"/><line x1="74" y1="12" x2="74" y2="38" stroke="#FFF" stroke-width="1"/><circle cx="80" cy="18" r="2.5" fill="#FFF4C8"/></svg>';
+  const place = (it, fresh) => {
+    const s = h('div', 'sticker', it.e); s.style.left = it.x + '%'; s.style.top = it.y + '%'; st.appendChild(s);
+    s.addEventListener('pointerdown', ev => {
+      s.setPointerCapture(ev.pointerId); const r = st.getBoundingClientRect();
+      const mv = m => { it.x = Math.max(4, Math.min(96, (m.clientX - r.left) / r.width * 100)); it.y = Math.max(6, Math.min(94, (m.clientY - r.top) / r.height * 100)); s.style.left = it.x + '%'; s.style.top = it.y + '%'; };
+      const up = () => { s.removeEventListener('pointermove', mv); s.removeEventListener('pointerup', up); persist(); };
+      s.addEventListener('pointermove', mv); s.addEventListener('pointerup', up);
+    });
+    if (fresh) sfx.pop();
+  };
+  S.room.forEach(it => place(it));
+  const tray = h('div', 'row');
+  ROOM.forEach(([e, n, at]) => {
+    const ok = at === 0 || S.cleared.includes(at);
+    const b = btn('tile tray' + (ok ? '' : ' locked'), '', () => {
+      if (!ok) { sfx.no(); line.textContent = n + 'は、ステージ' + at + 'を クリアすると おけるよ'; say(line.textContent); return; }
+      if (S.room.length >= 30) return;
+      const it = { e, x: 25 + Math.random() * 50, y: 55 + Math.random() * 30 }; S.room.push(it); persist(); place(it, true);
+    });
+    b.appendChild(h('span', 'e', ok ? e : '🔒')); b.setAttribute('aria-label', n); tray.appendChild(b);
+  });
+  const r = h('div', 'row'); r.appendChild(btn('small', '🧹 ぜんぶ かたづける', () => { S.room = []; persist(); roomDeco(); }));
+  app.append(line, st, tray, fact, r);
+}
+
+/* ---------- stage-set building: backdrop, light, prop ---------- */
+function stageSet(sel) {
+  head(['← ちず', map], '🎭 ぶたい づくり');
+  const scenes = [1, 2, 3, 4, 5].filter(n => S.cleared.includes(n));
+  if (!scenes.length) {
+    const t = 'ステージを クリアすると、その ばめんの ぶたいが つくれるよ'; say(t); app.appendChild(h('div', 'say', t)); return;
+  }
+  let n = sel && scenes.includes(sel) ? sel : scenes[0];
+  const tabs = h('div', 'row');
+  [1, 2, 3, 4, 5].forEach(k => { const ok = scenes.includes(k); const b = btn('item' + (k === n ? ' sel' : ''), ok ? STAGES[k].e + ' ' + k : '🔒', () => { if (ok) stageSet(k); }); tabs.appendChild(b); });
+  const cfg = SETS[n], cur = Object.assign({}, S.sets[n] || {});
+  const line = h('div', 'say', '「' + STAGES[n].name + '」の ぶたいを つくろう！ はいけいまく・ひかり・こどうぐを えらんでね'); say(line.textContent);
+  const pv = h('div', 'stage setpv');
+  const bgE = h('div', 'set-bg'), light = h('div', 'set-light'), prop = h('div', 'set-prop'), hero = h('div', 'set-hero'); hero.innerHTML = myAvatar(56);
+  pv.append(bgE, light, hero, prop);
+  const draw = () => {
+    const b = cfg.bg[cur.bg === undefined ? 0 : cur.bg]; pv.style.background = b[1]; bgE.textContent = b[2];
+    light.style.background = cur.light === undefined ? 'transparent' : 'radial-gradient(60% 70% at 50% 35%, ' + LIGHTS[cur.light][1] + ', transparent 75%)';
+    prop.textContent = cur.prop === undefined ? '' : cfg.prop[cur.prop][0];
+  };
+  const fact = h('p', 'note fact', '');
+  const row = (label, list, key, render, factText) => {
+    const wrap = h('div', 'setrow'); wrap.appendChild(h('b', '', label)); const r = h('div', 'row');
+    list.forEach((x, i) => { const b = btn('item' + (cur[key] === i ? ' sel' : ''), '', () => { cur[key] = i; sfx.pop(); draw(); [...r.children].forEach(y => y.classList.toggle('sel', y === b)); fact.textContent = typeof factText === 'function' ? factText(i) : factText; say(fact.textContent); fin.disabled = !(cur.bg !== undefined && cur.light !== undefined && cur.prop !== undefined); }); render(b, x); r.appendChild(b); });
+    wrap.appendChild(r); return wrap;
+  };
+  const fin = btn('go', 'できた！ ▶', () => {
+    S.sets[n] = cur; persist(); const got = checkAch();
+    got.forEach(k => toast('🏆 かくれ アチーブ「' + ITEMS[k].achName + '」！<br>' + ITEMS[k].e + ' ' + ITEMS[k].name() + 'を ゲット！'));
+    if (!got.length) { sfx.yay(); confetti(); }
+    const left = scenes.find(k => !S.sets[k]);
+    const t = 'すてきな ぶたい！' + (left ? ' ほかの ばめんも つくってみてね' : ''); say(t); line.textContent = t;
+  });
+  fin.disabled = !(cur.bg !== undefined && cur.light !== undefined && cur.prop !== undefined);
+  app.append(tabs, line, pv,
+    row('はいけいまく（うしろの おおきな え）', cfg.bg, 'bg', (b, x) => { b.textContent = x[2] + ' ' + x[0]; }, 'ぶたいの うしろに さげる おおきな えを「はいけいまく」と いうよ。かえるだけで ばしょが かわるね。'),
+    row('ひかり（しょうめい）', LIGHTS, 'light', (b, x) => { b.innerHTML = ''; const d = h('span', 'dot'); d.style.background = x[2]; b.append(d, document.createTextNode(' ' + x[0])); }, i => 'ひかりの いろで、じかんや きもちを あらわすよ。' + LIGHTS[i][3]),
+    row('こどうぐ（ぶたいで つかう もの）', cfg.prop, 'prop', (b, x) => { b.textContent = x[0] + ' ' + x[1]; }, 'ぶたいで つかう ものを「こどうぐ」と いうよ。'),
+    fact, fin);
+  draw();
+}
+
+/* ---------- achievements ---------- */
+function achievements() {
+  head(['← ちず', map], '🏆 アチーブ');
+  const line = h('div', 'say', 'かくれ アチーブは ' + S.ach.length + ' / 4 こ'); say(line.textContent);
+  app.appendChild(line);
+  const cl = h('div', 'card'); cl.appendChild(h('p', '', 'クリアした ステージ：' + S.cleared.length + ' / 5')); cl.appendChild(h('p', 'small-p', [1, 2, 3, 4, 5].map(n => S.cleared.includes(n) ? STAGES[n].e : '・').join('　'))); app.appendChild(cl);
+  Object.keys(ITEMS).forEach(k => {
+    const it = ITEMS[k], has = S.ach.includes(it.ach);
+    const c = h('div', 'card ach' + (has ? '' : ' off'));
+    c.appendChild(h('p', '', has ? '🏆 ' + it.achName : '❔ ？？？'));
+    c.appendChild(h('p', 'small-p', has ? it.how + ' → ' + it.e + ' ' + it.name() : it.hint));
+    app.appendChild(c);
+  });
+}
+
+/* ---------- the 3D world map (like a game's stage select): a winding path of five little stages ---------- */
+let map3dStop = null;
+function map3d(box, next, onPick, onFail) {
+  try { return map3dInner(box, next, onPick, onFail); } catch (e) { try { console.warn('map3d', e); } catch (x) {} box.innerHTML = ''; return false; }
+}
+function map3dInner(box, next, onPick, onFail) {
+  if (map3dStop) map3dStop();
+  if (!window.THREE) return false;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false }); } catch (e) { return false; }
+  if (!renderer || !renderer.domElement) return false;
+  const T3 = THREE;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.shadowMap.enabled = true;
+  const cv = renderer.domElement; cv.className = 'map3d-cv'; box.appendChild(cv);
+  const scene = new T3.Scene(); scene.background = new T3.Color(0x2A2152); scene.fog = new T3.Fog(0x2A2152, 16, 34);
+  const camera = new T3.PerspectiveCamera(50, 1, .1, 80);
+  scene.add(new T3.HemisphereLight(0xFFF1DC, 0x2A2152, .9));
+  const sun = new T3.DirectionalLight(0xFFE7B0, .8); sun.position.set(4, 10, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 12, bottom: -12 }); sun.shadow.camera.updateProjectionMatrix(); scene.add(sun);
+  const M = c => new T3.MeshStandardMaterial({ color: c, roughness: .75 });
+  const mesh = (g, m, x, y, z) => { const o = new T3.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; o.receiveShadow = true; return o; };
+  /* the island */
+  const land = mesh(new T3.CylinderGeometry(7.5, 6.8, 1, 40), M(0x4E8F5A), 0, -.5, 0); land.scale.z = 1.75; scene.add(land);
+  const rock = mesh(new T3.ConeGeometry(6.8, 4, 40), M(0x5A4030), 0, -3, 0); rock.rotation.x = Math.PI; rock.scale.z = 1.75; scene.add(rock);
+  /* stage positions: from the front (1) winding back to the theatre (5) */
+  const P = [null, [0, 0, 8.4], [2.9, 0, 4.4], [-2.8, 0, .6], [2.6, 0, -3.4], [0, 0, -7.6]].map(p => p && new T3.Vector3(...p));
+  const SP = P.map(p => p && p.clone().add(new T3.Vector3(0, 0, .62)));   /* where the hero stands */
+  const curve = new T3.CatmullRomCurve3(SP.slice(1));
+  const pts = curve.getSpacedPoints(46);
+  const stone = M(0xF2D49B), stoneOff = M(0x9C93B5);
+  const stones = pts.map((p, k) => { const s = mesh(new T3.CylinderGeometry(.26, .3, .12, 14), stone, p.x, .06, p.z); s.userData.t = k / (pts.length - 1); scene.add(s); return s; });
+  /* scenery */
+  const treeM = M(0x2F7A5B), snowM = M(0xFFFFFF);
+  for (let k = 0; k < 26; k++) {
+    const a = k * 2.399, r = 4.2 + (k % 5) * .7, x = Math.cos(a) * r * .95, z = Math.sin(a) * r * 1.6;
+    if (P.slice(1).some(p => Math.hypot(p.x - x, p.z - z) < 1.6) || pts.some(p => Math.hypot(p.x - x, p.z - z) < .8)) continue;
+    const t = new T3.Group(); t.position.set(x, 0, z); const s = .5 + (k % 3) * .2;
+    t.add(mesh(new T3.CylinderGeometry(.08, .1, .3, 6), M(0x6B4A2E), 0, .15, 0));
+    t.add(mesh(new T3.ConeGeometry(.45, .9, 8), treeM, 0, .7, 0)); t.add(mesh(new T3.ConeGeometry(.3, .6, 8), z < -1 ? snowM : treeM, 0, 1.15, 0));
+    t.scale.setScalar(s); scene.add(t);
+  }
+  /* each stage: a round platform with a tiny diorama */
+  const label = (text, sub) => {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 96; const g = c.getContext('2d');
+    g.fillStyle = 'rgba(27,22,54,.85)'; const r = 40; g.beginPath(); g.moveTo(r, 4); g.arcTo(316, 4, 316, 92, r); g.arcTo(316, 92, 4, 92, r); g.arcTo(4, 92, 4, 4, r); g.arcTo(4, 4, 316, 4, r); g.fill();
+    g.fillStyle = '#FFF7EF'; g.textAlign = 'center'; g.font = '900 34px "Zen Maru Gothic", sans-serif'; g.fillText(text, 160, sub ? 46 : 62);
+    if (sub) { g.fillStyle = '#F2C46D'; g.font = '900 24px "Zen Maru Gothic", sans-serif'; g.fillText(sub, 160, 80); }
+    const sp = new T3.Sprite(new T3.SpriteMaterial({ map: new T3.CanvasTexture(c), depthTest: false, fog: false })); sp.scale.set(2.1, .63, 1); sp.renderOrder = 5; return sp;
+  };
+  const deco = n => {
+    const g = new T3.Group();
+    if (n === 1) { g.add(mesh(new T3.ConeGeometry(.5, .9, 10), treeM, 0, .75, 0)); g.add(mesh(new T3.ConeGeometry(.38, .7, 10), treeM, 0, 1.2, 0)); g.add(mesh(new T3.OctahedronGeometry(.13), M(0xF2C46D), 0, 1.62, 0));
+      [[.45, .2, .3, 0xC8384E], [-.45, .16, .25, 0x8FB7F2]].forEach(([x, y, s, c]) => g.add(mesh(new T3.BoxGeometry(s, s, s), M(c), x, y, .25))); }
+    if (n === 2) { const grey = M(0x8C8798); g.add(mesh(new T3.SphereGeometry(.38, 12, 10), grey, 0, .45, 0)); g.add(mesh(new T3.SphereGeometry(.24, 12, 10), grey, 0, .98, .05));
+      [-1, 1].forEach(s => { const e = mesh(new T3.CylinderGeometry(.13, .13, .03, 12), grey, .19 * s, 1.18, 0); e.rotation.x = Math.PI / 2; g.add(e); });
+      g.add(mesh(new T3.CylinderGeometry(.14, .17, .14, 8), M(0xF2C46D), 0, 1.24, 0)); const sw = mesh(new T3.BoxGeometry(.06, .7, .06), M(0xD8D4E0), .55, .6, .1); sw.rotation.z = -.5; g.add(sw); }
+    if (n === 3) { g.add(mesh(new T3.SphereGeometry(.36, 14, 12), snowM, 0, .36, 0)); g.add(mesh(new T3.SphereGeometry(.25, 14, 12), snowM, 0, .86, 0));
+      g.add(mesh(new T3.CylinderGeometry(.16, .16, .26, 12), M(0x1E1E2E), 0, 1.18, 0)); g.add(mesh(new T3.ConeGeometry(.04, .16, 8), M(0xF28C38), 0, .86, .26).rotateX(Math.PI / 2));
+      for (let k = 0; k < 6; k++) g.add(mesh(new T3.OctahedronGeometry(.07), M(0xEAF4FF), Math.cos(k) * .65, .9 + (k % 3) * .3, Math.sin(k) * .5)); }
+    if (n === 4) { g.add(mesh(new T3.CylinderGeometry(.04, .04, 1, 8), M(0xFFFFFF), 0, .5, 0)); const c = mesh(new T3.CylinderGeometry(.36, .36, .1, 20), M(0xF29BB7), 0, 1.1, 0); c.rotation.x = Math.PI / 2; g.add(c);
+      const sw = mesh(new T3.TorusGeometry(.2, .04, 8, 20), M(0xFFFFFF), 0, 1.1, .06); g.add(sw);
+      [[.5, 0xB99BF2], [-.5, 0x7BC8A4]].forEach(([x, col]) => { g.add(mesh(new T3.CylinderGeometry(.18, .22, .3, 14), M(col), x, .15, .2)); g.add(mesh(new T3.SphereGeometry(.17, 10, 8), M(0xFFF4E0), x, .38, .2)); }); }
+    if (n === 5) { const gold = M(0xD9A84E), red = M(0xA3263D);
+      [-1, 1].forEach(s => g.add(mesh(new T3.BoxGeometry(.14, 1.3, .14), gold, .62 * s, .65, 0))); g.add(mesh(new T3.BoxGeometry(1.38, .18, .16), gold, 0, 1.32, 0));
+      [-1, 1].forEach(s => g.add(mesh(new T3.BoxGeometry(.5, 1.12, .06), red, .3 * s, .62, .02))); g.add(mesh(new T3.BoxGeometry(1.2, .08, .7), M(0x8A5A3B), 0, .04, .2)); }
+    return g;
+  };
+  const nodes = [];
+  for (let n = 1; n <= 5; n++) {
+    const done = S.cleared.includes(n), open = done || n === next;
+    const g = new T3.Group(); g.position.copy(P[n]); g.userData.n = n;
+    g.add(mesh(new T3.CylinderGeometry(1.05, 1.15, .28, 32), M(done ? 0xF2C46D : open ? 0xFFF4E0 : 0x6E6890), 0, .14, 0));
+    g.add(mesh(new T3.CylinderGeometry(1.12, 1.12, .06, 32), M(open ? 0xC8963B : 0x4B4570), 0, .03, 0));
+    const d = deco(n); d.position.set(0, .28, -.32); d.scale.setScalar(.8); g.add(d);
+    g.add(mesh(new T3.CylinderGeometry(.34, .34, .04, 20), M(open ? 0xF2C46D : 0x8A84A8), 0, .3, .62));
+    if (!open) d.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.color.lerp(new T3.Color(0x6E6890), .75); } });
+    const hit = new T3.Mesh(new T3.CylinderGeometry(1.25, 1.25, 2.4, 12), new T3.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.y = 1.2; g.add(hit);
+    const lb = label((open ? '' : '🔒 ') + n + '. ' + STAGES[n].name, done ? 'クリア！' : n === next ? 'つぎは ここ！' : ''); lb.position.set(0, 2.25, -.3); g.add(lb);
+    if (done) { const f = new T3.Group(); f.add(mesh(new T3.CylinderGeometry(.03, .03, 1, 6), M(0xFFFFFF), 0, .5, 0)); const fl = mesh(new T3.BoxGeometry(.4, .26, .02), M(0xC8384E), .2, .86, 0); f.add(fl); f.position.set(.8, .28, -.4); g.add(f); g.userData.flag = fl; }
+    scene.add(g); nodes.push(g);
+  }
+  /* the glowing ring and the arrow on the next stage */
+  const ring = new T3.Mesh(new T3.TorusGeometry(1.3, .07, 8, 48), new T3.MeshBasicMaterial({ color: 0xFFE7A0 })); ring.rotation.x = Math.PI / 2;
+  const arrow = new T3.Mesh(new T3.ConeGeometry(.22, .45, 12), new T3.MeshBasicMaterial({ color: 0xF2C46D })); arrow.rotation.x = Math.PI;
+  if (next) { ring.position.copy(P[next]).setY(.32); ring.scale.setScalar(1); scene.add(ring, arrow); }
+  /* the hero: a little figure in the costume being worn */
+  const hero = buildHero3D(T3, M, mesh);
+  hero.scale.setScalar(1.3); scene.add(hero);
+  /* the hero waits on the last stage cleared (or in front of stage 1) */
+  const here = S.mapAt && S.cleared.includes(S.mapAt) ? S.mapAt : Math.max(0, ...S.cleared.filter(n => n < (next || 6)));
+  const tOf = n => n <= 0 ? 0 : (n - 1) / 4;
+  let heroT = here ? tOf(here) : 0, heroOff = here ? .75 : -.9;
+  const place = () => { const p = curve.getPoint(heroT), q = curve.getTangent(heroT); hero.position.set(p.x + heroOff * q.z * 0, .28, p.z - heroOff * (here || heroT ? 0 : 1)); };
+  hero.position.copy(curve.getPoint(heroT)); if (!here) hero.position.z += .7; hero.position.y = .32;
+  hero.rotation.y = 0;
+  /* camera: looks down the path from in front, following the hero */
+  const look = new T3.Vector3(), camAt = new T3.Vector3(); look.copy(hero.position); camAt.copy(look).add(new T3.Vector3(0, 7.2, 8.6));
+  const resize = () => { const r = box.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix(); };
+  resize(); const ro = new ResizeObserver(resize); ro.observe(box);
+  /* sparkles in the sky */
+  const sg = new T3.BufferGeometry(), sp = new Float32Array(240 * 3);
+  for (let i = 0; i < 240; i++) { sp[i * 3] = (Math.random() - .5) * 26; sp[i * 3 + 1] = 2 + Math.random() * 10; sp[i * 3 + 2] = (Math.random() - .5) * 30; }
+  sg.setAttribute('position', new T3.BufferAttribute(sp, 3)); scene.add(new T3.Points(sg, new T3.PointsMaterial({ color: 0xFFF7EF, size: .06, transparent: true, opacity: .8 })));
+  /* walking: hop from stone to stone along the path to stage n */
+  let walking = null, clock = 0, alive = true, focus = null;
+  const baseY = () => (heroT > 0 || here ? .32 : .28);
+  function walkTo(n) {
+    if (walking) return;
+    const t1 = tOf(n), t0 = heroT, steps = Math.max(1, Math.round(Math.abs(t1 - t0) * 12)), dur = steps * 300 + 200;
+    const start = performance.now(); focus = n;
+    walking = now => {
+      const k = Math.min(1, (now - start) / dur), t = t0 + (t1 - t0) * k;
+      const p = curve.getPoint(t), p2 = curve.getPoint(Math.min(1, Math.max(0, t + (t1 > t0 ? .01 : -.01))));
+      const hop = Math.abs(Math.sin(k * steps * Math.PI)) * .45;
+      hero.position.set(p.x,  .32 + hop, p.z); if (p2.distanceTo(p) > 1e-4) hero.rotation.y = Math.atan2(p2.x - p.x, p2.z - p.z);
+      const s = Math.floor(k * steps); if (s !== walking.s) { walking.s = s; try { tone(880 + s * 30, 0, .08, 'triangle', .07); } catch (e) {} }
+      if (k >= 1) { heroT = t1; hero.position.y = .32; walking = null; S.mapAt = n; persist(); setTimeout(() => alive && onPick(n), 350); }
+    };
+    if (t1 === t0) { walking = null; S.mapAt = n; persist(); hero.rotation.y = 0; const j = performance.now(); walking = now => { const k = Math.min(1, (now - j) / 500); hero.position.y = .32 + Math.sin(k * Math.PI) * .5; if (k >= 1) { walking = null; onPick(n); } }; }
+  }
+  const loop = now => {
+    if (!alive) return;
+    if (!cv.isConnected) { stop(); return; }
+    try { frame(now); } catch (e) { try { console.warn('map3d frame', e); } catch (x) {} stop(); if (onFail) onFail(); return; }
+    requestAnimationFrame(loop);
+  };
+  const frame = now => {
+    clock += 1 / 60;
+    if (walking) walking(now);
+    else hero.position.y = .32 + Math.abs(Math.sin(clock * 3)) * .06;
+    if (next) { const s = 1 + Math.sin(clock * 4) * .06; ring.scale.setScalar(s); arrow.position.set(SP[next].x, 2.6 + Math.abs(Math.sin(clock * 3)) * .25, SP[next].z); arrow.rotation.y += .03; }
+    nodes.forEach(g => { if (g.userData.flag) g.userData.flag.rotation.y = Math.sin(clock * 3 + g.userData.n) * .3; });
+    const tgt = hero.position.clone(); tgt.y = 0; tgt.z -= 2.2;
+    look.lerp(tgt, .06); camAt.lerp(look.clone().add(new T3.Vector3(0, 8.2, 10.2)), .06);
+    camera.position.copy(camAt); camera.lookAt(look);
+    renderer.render(scene, camera);
+  };
+  /* taps */
+  const ray = new T3.Raycaster(), v2 = new T3.Vector2();
+  let down = null;
+  cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; audio(); });
+  cv.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 12) return; down = null;
+    const r = cv.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(v2, camera);
+    const hits = ray.intersectObjects(nodes, true);
+    for (const h of hits) { let o = h.object; while (o && !o.userData.n) o = o.parent; if (o) { pick(o.userData.n); return; } }
+  });
+  function pick(n) {
+    if (walking) return;
+    if (S.cleared.includes(n) || n === next) { sfx.pop(); walkTo(n); }
+    else { sfx.no(); map3d.say && map3d.say('まだ ひらいて いないよ。じゅんばんに すすもう'); }
+  }
+  function stop() { alive = false; ro.disconnect(); try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} map3dStop = null; }
+  map3dStop = stop;
+  requestAnimationFrame(loop);
+  return { pick };
+}
+
+
+/* ---------- the hero in 3D (map and room) ---------- */
+function buildHero3D(T3, M, mesh) {
+  const w = wearOf(), hero = new T3.Group(), skin = M(0xF6D7B8);
+  const arm = (x, col, ang) => { const a = new T3.Group(); a.position.set(x, .78, 0); a.add(mesh(new T3.CylinderGeometry(.035, .03, .32, 8), col, 0, -.16, 0)); a.rotation.z = ang; hero.add(a); return a; };
+  if (S.hero === 'clara') {
+    const dress = M(w.dress), tutu = w.skirt === 'tutu';
+    [-1, 1].forEach(s => hero.add(mesh(new T3.CylinderGeometry(.045, .04, tutu ? .5 : .3, 8), M(0xFFE6EE), .06 * s, tutu ? .25 : .15, 0)));
+    [-1, 1].forEach(s => { const sh = mesh(new T3.SphereGeometry(.05, 8, 6), M(0xF5B7C8), .06 * s, .01, .03); sh.scale.set(1, .6, 1.5); hero.add(sh); });
+    if (tutu) { hero.add(mesh(new T3.CylinderGeometry(.36, .38, .05, 18), dress, 0, .52, 0)); hero.add(mesh(new T3.CylinderGeometry(.3, .33, .03, 18), M(0xFFFFFF), 0, .555, 0)); }
+    else hero.add(mesh(new T3.ConeGeometry(.32, .5, 16, 1, true), dress, 0, .4, 0));
+    hero.add(mesh(new T3.CylinderGeometry(.1, .13, .3, 10), dress, 0, .66, 0));
+    if (w.id === 'party') hero.add(mesh(new T3.CylinderGeometry(.125, .125, .05, 12), M(0xC8384E), 0, .55, 0));
+    arm(-.13, skin, -.28); arm(.13, skin, .28);
+    hero.add(mesh(new T3.SphereGeometry(.17, 16, 12), skin, 0, .98, 0));
+    const hair = mesh(new T3.SphereGeometry(.18, 16, 12, 0, Math.PI * 2, 0, Math.PI * .55), M(0x6B3E26), 0, 1.0, -.01); hair.rotation.x = -.3; hero.add(hair);
+    hero.add(mesh(new T3.SphereGeometry(.07, 8, 6), M(0x6B3E26), 0, 1.12, -.13));
+  } else {
+    const coat = M(w.coat);
+    [-1, 1].forEach(s => hero.add(mesh(new T3.CylinderGeometry(.06, .06, .4, 8), M(0xF3EEE6), .07 * s, .2, 0)));
+    [-1, 1].forEach(s => hero.add(mesh(new T3.CylinderGeometry(.065, .065, .16, 8), M(0x1E1E2E), .07 * s, .08, 0)));
+    hero.add(mesh(new T3.CylinderGeometry(.16, .17, .42, 12), coat, 0, .6, 0));
+    hero.add(mesh(new T3.CylinderGeometry(.172, .172, .05, 12), M(0x1E1E2E), 0, .45, 0));
+    [.55, .65, .75].forEach(y => hero.add(mesh(new T3.SphereGeometry(.022, 6, 4), M(0xF2C46D), 0, y, .165)));
+    if (w.cape) { const c = mesh(new T3.ConeGeometry(.3, .62, 14, 1, true), M(0xC9CED8), 0, .55, -.05); hero.add(c); }
+    arm(-.2, coat, -.18); arm(.2, coat, .18);
+    hero.add(mesh(new T3.SphereGeometry(.17, 16, 12), skin, 0, .98, 0));
+    hero.add(mesh(new T3.SphereGeometry(.18, 16, 12, 0, Math.PI * 2, 0, Math.PI * .45), M(0x5A3A22), 0, 1.0, 0));
+    if (w.hat && !S.itemOn) { hero.add(mesh(new T3.CylinderGeometry(.15, .15, .3, 12), M(0x1E1E2E), 0, 1.22, 0)); hero.add(mesh(new T3.CylinderGeometry(.152, .152, .04, 12), M(0xF2C46D), 0, 1.12, 0)); hero.add(mesh(new T3.SphereGeometry(.05, 8, 6), M(0xC8384E), 0, 1.4, .02)); }
+  }
+  [-1, 1].forEach(s => { hero.add(mesh(new T3.SphereGeometry(.025, 6, 4), M(0x2A1A10), .06 * s, 1.0, .155)); const ch = mesh(new T3.SphereGeometry(.03, 6, 4), M(0xF4A9B4), .1 * s, .95, .135); ch.scale.z = .4; hero.add(ch); });
+  const crown = S.itemOn === 'snowcrown' ? 0xEAF4FF : (S.itemOn === 'goldtiara' || w.tiara) ? 0xF2C46D : null;
+  if (crown) { hero.add(mesh(new T3.CylinderGeometry(.12, .1, .08, 10, 1, true), M(crown), 0, 1.16, 0)); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; hero.add(mesh(new T3.ConeGeometry(.025, .07, 6), M(crown), Math.sin(a) * .11, 1.23, Math.cos(a) * .11)); } }
+  if (S.itemOn === 'brooch') hero.add(mesh(new T3.SphereGeometry(.035, 8, 6), M(0x8A5A3B), 0, .72, S.hero === 'clara' ? .12 : .17));
+  if (S.itemOn === 'bouquet') { const b = new T3.Group(); b.position.set(.24, .5, .12); [[0, 0, 0xE64A6A], [.05, .03, 0xF29BB7], [-.05, .03, 0xC8384E], [0, .06, 0xF7C6D2]].forEach(([x, y, c]) => b.add(mesh(new T3.SphereGeometry(.045, 8, 6), M(c), x, y, 0))); b.add(mesh(new T3.ConeGeometry(.04, .14, 8), M(0x7BC8A4), 0, -.08, 0).rotateX(Math.PI)); hero.add(b); }
+  return hero;
+}
+
+/* ---------- Clara's room in 3D: change clothes and decorate ---------- */
+let room3dStop = null;
+function emojiSprite(T3, e, size) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.font = '100px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 70);
+  const sp = new T3.Sprite(new T3.SpriteMaterial({ map: new T3.CanvasTexture(c), transparent: true })); sp.scale.set(size, size, 1); sp.center.set(.5, .05); return sp;
+}
+function room3d(fresh) {
+  head(['← ちず', () => map()], '🏠 ' + (S.hero === 'clara' ? 'クララの へや' : 'おうじさまの へや'));
+  bgm('sugarplum.mp3');
+  const line = h('div', 'say', fresh ? 'あたらしい いしょうが とどいたよ！ したの いしょうを タップして きがえてみよう' : 'すきな いしょうに きがえたり、へやを かざったり しよう');
+  say(line.textContent);
+  const box = h('div', 'room3d');
+  app.append(line, box);
+  const api = room3dScene(box);
+  if (!api) { box.remove(); dressUp(); return; }
+  const tabs = h('div', 'row tabs'), body = h('div', 'tabbody');
+  const fact = h('p', 'note fact', '');
+  app.append(tabs, body, fact);
+  const T = [['wear', '👗 いしょう'], ['item', '✨ アイテム'], ['deco', '🏠 かざる']];
+  let tab = 'wear';
+  const show = k => { tab = k; [...tabs.children].forEach(b => b.classList.toggle('sel', b.dataset.k === k)); body.innerHTML = ''; fact.textContent = ''; ({ wear: tabWear, item: tabItem, deco: tabDeco })[k](); };
+  T.forEach(([k, t]) => { const b = btn('item', t, () => { sfx.pop(); show(k); }); b.dataset.k = k; tabs.appendChild(b); });
+  function tabWear() {
+    const g = h('div', 'grid3');
+    WEAR[S.hero].forEach(w => {
+      const ok = unlocked(w);
+      const b = btn('tile wear' + (S.wear[S.hero] === w.id ? ' done' : '') + (ok ? '' : ' locked') + (fresh === w.id ? ' new' : ''), '', () => {
+        if (!ok) { sfx.no(); line.textContent = 'ステージ' + w.at + 'を クリアすると きられるよ'; say(line.textContent); return; }
+        S.wear[S.hero] = w.id; persist(); api.dress(); [...g.children].forEach(x => x.classList.toggle('done', x === b));
+        line.textContent = w.name + 'に きがえたよ！'; fact.textContent = w.fact; say(w.name + '。' + w.fact);
+      });
+      const a = h('div'); a.innerHTML = ok ? avatarSvg(S.hero, w.id, null, 50) : '<div class="lock">🔒</div>'; b.appendChild(a);
+      b.appendChild(h('span', 't', ok ? w.name : 'ステージ' + w.at + 'で ゲット')); g.appendChild(b);
+    });
+    body.appendChild(g);
+  }
+  function tabItem() {
+    const ig = h('div', 'row');
+    [null].concat(Object.keys(ITEMS)).forEach(k => {
+      const has = !k || S.items.includes(k);
+      const b = btn('item' + (S.itemOn === k ? ' sel' : ''), k ? (has ? ITEMS[k].e + ' ' + ITEMS[k].name() : '❔ ？？？') : 'なし', () => {
+        if (!has) { sfx.no(); line.textContent = 'かくれ アチーブで もらえるよ。' + ITEMS[k].hint; say(line.textContent); return; }
+        S.itemOn = k; persist(); api.dress(); [...ig.children].forEach(x => x.classList.toggle('sel', x === b));
+      });
+      ig.appendChild(b);
+    });
+    body.appendChild(ig);
+    body.appendChild(h('p', 'note', 'とくべつ アイテムは、かくれ アチーブで もらえるよ'));
+  }
+  function tabDeco() {
+    const tray = h('div', 'row');
+    ROOM.forEach(([e, n, at]) => {
+      const ok = at === 0 || S.cleared.includes(at);
+      const b = btn('tile tray' + (ok ? '' : ' locked'), '', () => {
+        if (!ok) { sfx.no(); line.textContent = n + 'は、ステージ' + at + 'を クリアすると おけるよ'; say(line.textContent); return; }
+        if (S.room3d.length >= 24) { line.textContent = 'もう いっぱい！ かたづけてから おいてね'; return; }
+        api.add(e); line.textContent = n + 'を おいたよ。ゆびで うごかせるよ';
+      });
+      b.appendChild(h('span', 'e', ok ? e : '🔒')); b.setAttribute('aria-label', n); tray.appendChild(b);
+    });
+    body.appendChild(tray);
+    const r = h('div', 'row'); r.appendChild(btn('small', '🧹 ぜんぶ かたづける', () => { api.clear(); })); body.appendChild(r);
+    fact.textContent = 'バレエの ぶたいでは、クララの いえの へやも「ぶたいセット」として つくるよ。なにを どこに おくかで、どんな いえか つたわるんだ。';
+  }
+  show('wear');
+  if (fresh) { const w = WEAR[S.hero].find(x => x.id === fresh); if (w) fact.textContent = w.fact; }
+}
+function room3dScene(box) {
+  try { return room3dInner(box); } catch (e) { try { console.warn('room3d', e); } catch (x) {} box.innerHTML = ''; return null; }
+}
+function room3dInner(box) {
+  if (room3dStop) room3dStop();
+  if (!window.THREE) return null;
+  const T3 = THREE;
+  const renderer = new T3.WebGLRenderer({ antialias: true });
+  if (!renderer || !renderer.domElement) return null;
+  if (!S.room3d) S.room3d = [];
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); renderer.shadowMap.enabled = true;
+  const cv = renderer.domElement; cv.className = 'map3d-cv'; box.appendChild(cv);
+  const scene = new T3.Scene(); scene.background = new T3.Color(0x2A2152);
+  const camera = new T3.PerspectiveCamera(46, 1, .1, 50); camera.position.set(0, 2.3, 6.2); camera.lookAt(0, 1.0, 0);
+  scene.add(new T3.HemisphereLight(0xFFF1DC, 0x5A4A6A, .85));
+  const lamp = new T3.PointLight(0xFFD9A0, .8, 12); lamp.position.set(1.5, 3, 2); lamp.castShadow = true; scene.add(lamp);
+  const M = c => new T3.MeshStandardMaterial({ color: c, roughness: .8 });
+  const mesh = (g, m, x, y, z) => { const o = new T3.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); o.castShadow = true; o.receiveShadow = true; return o; };
+  /* the room */
+  const W = 6, D = 4.4, H = 3.2;
+  const floor = mesh(new T3.BoxGeometry(W, .1, D), M(0xB07A52), 0, -.05, 0); scene.add(floor);
+  for (let k = -2; k <= 2; k++) scene.add(mesh(new T3.BoxGeometry(.02, .101, D), M(0x9A6A46), k * 1.2, -.049, 0));
+  const paper = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#F3D9C4'; g.fillRect(0, 0, 256, 128); g.fillStyle = '#E8C3AA'; for (let x = 8; x < 256; x += 32) g.fillRect(x, 0, 6, 128); g.fillStyle = '#F2C46D'; for (let x = 24; x < 256; x += 32) for (let y = 20; y < 128; y += 40) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } const t = new T3.CanvasTexture(c); t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(3, 2); return t; })();
+  const wallM = new T3.MeshStandardMaterial({ map: paper, roughness: .9 });
+  const back = mesh(new T3.BoxGeometry(W, H, .1), wallM, 0, H / 2, -D / 2); scene.add(back);
+  const left = mesh(new T3.BoxGeometry(.1, H, D), wallM, -W / 2, H / 2, 0); scene.add(left);
+  scene.add(mesh(new T3.BoxGeometry(W, .16, .14), M(0xFFF4E0), 0, .08, -D / 2 + .08));
+  /* window with the night outside */
+  scene.add(mesh(new T3.BoxGeometry(1.3, 1.3, .06), M(0xFFFFFF), 1.3, 1.9, -D / 2 + .07));
+  scene.add(mesh(new T3.BoxGeometry(1.14, 1.14, .07), new T3.MeshBasicMaterial({ color: 0x1B2450 }), 1.3, 1.9, -D / 2 + .08));
+  scene.add(mesh(new T3.BoxGeometry(.05, 1.14, .08), M(0xFFFFFF), 1.3, 1.9, -D / 2 + .09));
+  scene.add(mesh(new T3.SphereGeometry(.1, 12, 10), new T3.MeshBasicMaterial({ color: 0xFFF4C8 }), 1.6, 2.2, -D / 2 + .1));
+  [-1, 1].forEach(s => scene.add(mesh(new T3.BoxGeometry(.35, 1.5, .05), M(0xC8384E), 1.3 + .78 * s, 1.85, -D / 2 + .12)));
+  /* rug and a little stage to stand on */
+  const rug = mesh(new T3.CylinderGeometry(1.1, 1.1, .02, 36), M(0xC8384E), 0, .01, .5); scene.add(rug);
+  scene.add(mesh(new T3.CylinderGeometry(.62, .66, .14, 32), M(0xF2C46D), 0, .07, .5));
+  /* the hero */
+  let hero = null;
+  const holder = new T3.Group(); holder.position.set(0, .14, .5); holder.scale.setScalar(1.7); scene.add(holder);
+  let spinV = 0;
+  function dress() {
+    if (hero) holder.remove(hero);
+    hero = buildHero3D(T3, M, mesh); holder.add(hero);
+    sfx.bell(1568); pop = 1;
+  }
+  let pop = 0;
+  dress(); pop = 0;
+  /* decorations: emoji pictures standing on the floor */
+  const decos = [];
+  const place = it => { const sp = emojiSprite(T3, it.e, .62); sp.position.set(it.x, 0, it.z); sp.userData.it = it; scene.add(sp); decos.push(sp); return sp; };
+  S.room3d.forEach(place);
+  const free = () => {
+    for (let k = 0; k < 40; k++) { const x = -2.5 + Math.random() * 5, z = -1.7 + Math.random() * 3.3; if (Math.hypot(x, z - .5) < 1.0) continue; if (decos.some(d => Math.hypot(d.position.x - x, d.position.z - z) < .5)) continue; return [x, z]; }
+    return [-2 + Math.random() * 4, -1.5];
+  };
+  function add(e) { const [x, z] = free(); const it = { e, x: +x.toFixed(2), z: +z.toFixed(2) }; S.room3d.push(it); persist(); const sp = place(it); sp.scale.set(.01, .01, 1); grow.push(sp); sfx.pop(); }
+  function clear() { decos.forEach(d => scene.remove(d)); decos.length = 0; S.room3d = []; persist(); sfx.pop(); }
+  const grow = [];
+  /* pointer: drag a decoration along the floor, or spin the hero */
+  const ray = new T3.Raycaster(), v2 = new T3.Vector2(), floorPlane = new T3.Plane(new T3.Vector3(0, 1, 0), 0), hit = new T3.Vector3();
+  let drag = null, spin = null;
+  const aim = e => { const r = cv.getBoundingClientRect(); v2.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(v2, camera); };
+  cv.addEventListener('pointerdown', e => {
+    audio(); aim(e);
+    const hs = ray.intersectObjects(decos, false);
+    if (hs.length) { drag = hs[0].object; cv.setPointerCapture(e.pointerId); return; }
+    spin = { x: e.clientX, r: holder.rotation.y }; cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (drag) { aim(e); if (ray.ray.intersectPlane(floorPlane, hit)) { const x = Math.max(-2.7, Math.min(2.7, hit.x)), z = Math.max(-1.9, Math.min(2.0, hit.z)); drag.position.set(x, 0, z); } return; }
+    if (spin) { holder.rotation.y = spin.r + (e.clientX - spin.x) * .012; }
+  });
+  const up = () => { if (drag) { const it = drag.userData.it; it.x = +drag.position.x.toFixed(2); it.z = +drag.position.z.toFixed(2); persist(); drag = null; } spin = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  const resize = () => { const r = box.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.fov = camera.aspect < .8 ? 56 : 46; camera.updateProjectionMatrix(); };
+  resize(); const ro = new ResizeObserver(resize); ro.observe(box);
+  let alive = true, clock = 0;
+  const loop = () => {
+    if (!alive) return;
+    if (!cv.isConnected) { stop(); return; }
+    try {
+      clock += 1 / 60;
+      if (!spin) holder.rotation.y += (0 - holder.rotation.y) * .02;
+      if (hero) hero.position.y = Math.abs(Math.sin(clock * 2.2)) * .03;
+      if (pop > 0) { pop = Math.max(0, pop - .04); holder.scale.setScalar(1.7 * (1 + Math.sin(pop * Math.PI) * .15)); }
+      for (let i = grow.length - 1; i >= 0; i--) { const sp = grow[i]; const s = Math.min(.62, sp.scale.x + .05); sp.scale.set(s, s, 1); if (s >= .62) grow.splice(i, 1); }
+      renderer.render(scene, camera);
+    } catch (e) { try { console.warn('room3d frame', e); } catch (x) {} stop(); return; }
+    requestAnimationFrame(loop);
+  };
+  function stop() { alive = false; ro.disconnect(); try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {} room3dStop = null; }
+  room3dStop = stop;
+  requestAnimationFrame(loop);
+  return { dress, add, clear };
+}
+
+/* ---------- background music (starts with the first tap; the phone does not allow it before) ---------- */
+const BGM = { el: null, file: null, want: null, on: true };
+try { BGM.on = localStorage.getItem('rpg-bgm') !== '0'; } catch (e) {}
+function bgm(file) {
+  BGM.want = file;
+  if (!BGM.on) return;
+  if (BGM.el && BGM.file === file) { if (BGM.el.paused) BGM.el.play().catch(() => {}); return; }
+  if (BGM.el) BGM.el.pause();
+  try { BGM.el = new Audio(file); BGM.el.loop = true; BGM.el.volume = .3; BGM.file = file; BGM.el.play().catch(() => {}); } catch (e) {}
+}
+function bgmStop() { BGM.want = null; if (BGM.el) { BGM.el.pause(); BGM.el = null; BGM.file = null; } }
+document.addEventListener('pointerdown', () => { if (BGM.want && BGM.on && (!BGM.el || BGM.el.paused)) bgm(BGM.want); }, true);
+
+/* ---------- the end ---------- */
+function ending() {
+  head(['← ちず', map], 'ぼうけん クリア');
+  sfx.yay(); confetti();
+  const c = h('div', 'card'); c.appendChild(h('div', 'e', '🎭'));
+  const a = h('div'); a.innerHTML = avatarSvg(S.hero, S.wear[S.hero], S.itemOn || 'bouquet', 120); c.appendChild(a);
+  c.appendChild(h('p', '', 'ぼうけん クリア！ さいごまで あそんで くれて ありがとう！'));
+  c.appendChild(h('p', 'small-p', 'ほんものの くるみわりにんぎょうの ぶたいも、いつか みてみてね。'));
+  app.appendChild(c); say('ぼうけん クリア！ さいごまで あそんで くれて ありがとう！');
+  const r = h('div', 'row'); r.append(btn('small', 'ちずへ', () => map()), btn('small', 'マークを えらぶ がめんへ', title)); app.appendChild(r);
+}
+
+/* ---------- results for Hana ---------- */
+function results() {
+  S = null; head(['← もどる', title], 'けっか（花用）');
+  const list = MARKS.map(m => saves[m]).filter(s => s && s.hero);
+  app.appendChild(h('p', 'sub', 'あそんだ マーク：' + list.length + '人ぶん'));
+  list.forEach(s => {
+    const c = h('div', 'obs');
+    const mins = Math.round(((s.tEnd || Date.now()) - s.t0) / 60000);
+    const sum = k => [1, 2, 3, 4, 5].reduce((a, n) => a + ((s.stages[n] || {})[k] || 0), 0);
+    c.appendChild(h('b', '', s.mark + '　' + HERO_NAME[s.hero] + '　クリア ' + s.cleared.length + '/5　' + mins + '分'));
+    [['ようす（ステージ1〜5）', [1, 2, 3, 4, 5].map(n => { const st = s.stages[n]; return st && st.mood ? ['', '😐', '🙂', '🤩'][st.mood] + (st.again ? '🔁' : '') : '・'; }).join(' ')],
+     ['やりなおし／はなしかけ／ゆき', sum('retries') + '回／' + s.talks + '回／' + ((s.stages[3] || {}).snow || 0) + '回'],
+     ['なりきり（ゆき／こんぺいとう）', [3, 4].map(n => { const st = s.stages[n] || {}; return st.poses ? (st.camPoses ? '📷できた' : '⏱キープ') : '・'; }).join('／')],
+     ['クイズまちがい', ((s.stages[5] || {}).quizMiss || 0) + '回'],
+     ['アチーブ', s.ach.map(a => ITEMS[Object.keys(ITEMS).find(k => ITEMS[k].ach === a)].e).join(' ') || '—']]
+      .forEach(([k, v]) => { const p = h('div', 'kv'); p.appendChild(h('span', 'k', k)); p.appendChild(h('span', '', v)); c.appendChild(p); });
+    const del = btn('small', 'この マークを けす', () => { if (del.dataset.sure) { delete saves[s.mark]; persist(); results(); } else { del.dataset.sure = '1'; del.textContent = 'ほんとうに けす？（もう一度おす）'; } });
+    c.appendChild(del); app.appendChild(c);
+  });
+  app.appendChild(h('p', 'note', 'もりあがり：😐ふつう 🙂たのしそう 🤩すごく、🔁＝「もう1回」と言った。名前は記録していません。記録はこのスマホの中だけです。'));
+}
+
+/* back from the 3D story? */
+let pend = null;
+try { pend = JSON.parse(localStorage.getItem(RPEND)); localStorage.removeItem(RPEND); } catch (e) {}
+if (pend && saves[pend.mark] && saves[pend.mark].hero) {
+  S = saves[pend.mark];
+  let r = null; try { r = JSON.parse(localStorage.getItem('rpg-result')); localStorage.removeItem('rpg-result'); } catch (e) {}
+  afterStory(pend.n, r, pend.t0);
+} else title();
+})();
+</script>
+
+</body></html>
