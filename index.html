@@ -144,6 +144,14 @@ input[type=range] { width: 50%; accent-color: #F2C46D; }
 <div class="page" id="page" hidden></div>
 <div class="modal" id="modal" hidden></div>
 
+<script>
+/* if anything breaks, show the reason on the screen (so it can be sent as a screenshot) */
+(function () {
+  const box = () => { let b = document.getElementById('errbox'); if (!b) { b = document.createElement('div'); b.id = 'errbox'; b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#fff;color:#900;font:12px/1.5 monospace;padding:8px;border:2px solid #900;border-radius:8px;max-height:40vh;overflow:auto;white-space:pre-wrap'; (document.body || document.documentElement).appendChild(b); } return b; };
+  window.addEventListener('error', e => { box().textContent += 'エラー: ' + (e.message || e) + ' (' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ')\n'; });
+  window.addEventListener('unhandledrejection', e => { box().textContent += 'エラー: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason) + '\n'; });
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function () {
@@ -569,7 +577,7 @@ function mapScene(box, onWalked) {
 function mapMsg(t) { $('mapSay').textContent = t; say(t); }
 function showMap(first) {
   $('page').hidden = true; $('room').hidden = true; $('modal').hidden = true; $('mapwrap').hidden = false;
-  $('peek').innerHTML = heroSvg();
+  try { $('peek').innerHTML = heroSvg(); } catch (e) {}
   bgm('march.mp3');
   if (mapApi) mapApi.stop();
   [...$('mapwrap').querySelectorAll('.cv3d')].forEach(c => c.remove());
@@ -957,7 +965,7 @@ function start() {
   goIntro();
 }
 if (!T3) { $('loading').textContent = '3Dを よみこめませんでした。もういちど ひらいてね'; return; }
-start();
+try { start(); } catch (e) { const l = $('loading'); if (l) l.textContent = 'うまく ひらけませんでした'; throw e; }
 })();
 </script>
 
