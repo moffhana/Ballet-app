@@ -221,7 +221,7 @@ function say(t) {
   if (!id || voiceFailed) { speakTTS(t); return; }
   const a = audio(); if (!a) { speakTTS(t); return; }
   const tok = voiceTok;
-  loadBuf('voice/' + id + '.mp3').then(b => {
+  loadVoice(id).then(b => {
     if (tok !== voiceTok) return;
     const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; g.gain.value = 1;
     src.connect(g).connect(a.destination); src.start(); voiceSrc = src; duck(true);
@@ -234,10 +234,17 @@ function duck(on) {
   if (!sceneGain || !actx) return;
   try { sceneGain.gain.setTargetAtTime(sceneVol * (on ? .45 : 1), actx.currentTime, .12); } catch (e) {}
 }
-window.__voiceDbg = () => ({ n: Object.keys(VOICE).length, failed: voiceFailed, cached: Object.keys(bufCache).filter(k => k.startsWith('voice')).length, playing: !!voiceSrc, miss: [...voiceMiss] });
+window.__voiceDbg = () => ({ n: Object.keys(VOICE).length, failed: voiceFailed, cached: Object.keys(bufCache).filter(k => /n\d\d\d\.mp3$/.test(k)).length, base: voiceBase, playing: !!voiceSrc, miss: [...voiceMiss] });
+/* the files may sit in a "voice" folder or right next to this page: try the folder first, then next to the page */
+let voiceBase = null;
+function loadVoice(id) {
+  if (voiceBase !== null) return loadBuf(voiceBase + id + '.mp3');
+  return loadBuf('voice/' + id + '.mp3').then(b => { voiceBase = 'voice/'; return b; },
+    () => loadBuf(id + '.mp3').then(b => { voiceBase = ''; return b; }));
+}
 function preloadVoices() {
   const ids = Object.values(VOICE); let k = 0;
-  const next = () => { if (k >= ids.length) return; loadBuf('voice/' + ids[k++] + '.mp3').catch(() => {}).then(() => setTimeout(next, 30)); };
+  const next = () => { if (k >= ids.length) return; loadVoice(ids[k++]).catch(() => {}).then(() => setTimeout(next, 30)); };
   next(); next();
 }
 
