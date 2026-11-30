@@ -136,7 +136,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 <canvas id="c" aria-label="くるみわりにんぎょうの 3Dの ぶたい"></canvas>
 <div class="loading" id="loading">じゅんびちゅう…</div>
 <div class="hud">
-  <div class="lefthud"><button class="sound" id="toLand" type="button" hidden>← あそびランド</button><div class="tag">試作 v0.11・仮の絵</div></div>
+  <div class="lefthud"><button class="sound" id="toLand" type="button" hidden>← あそびランド</button><div class="tag">試作 v0.12・仮の絵</div></div>
   <div class="stamps" id="stamps" aria-label="ものがたりの すすみぐあい"></div>
   <button class="sound" id="sound" type="button" aria-pressed="true">🔊 こえ</button>
 </div>
@@ -180,6 +180,14 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   <div class="actions" id="actions"></div>
 </section>
 
+<script>
+/* if anything breaks, show the reason on the screen (so it can be sent as a screenshot) */
+(function () {
+  const box = () => { let b = document.getElementById('errbox'); if (!b) { b = document.createElement('div'); b.id = 'errbox'; b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#fff;color:#900;font:12px/1.5 monospace;padding:8px;border:2px solid #900;border-radius:8px;max-height:40vh;overflow:auto;white-space:pre-wrap'; (document.body || document.documentElement).appendChild(b); } return b; };
+  window.addEventListener('error', e => { box().textContent += 'エラー: ' + (e.message || e) + ' (' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ')\n'; });
+  window.addEventListener('unhandledrejection', e => { box().textContent += 'エラー: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason) + '\n'; });
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (async function () {
@@ -191,9 +199,26 @@ try { await document.fonts.ready; } catch (e) {}
 /* ---------- voice & sound ---------- */
 let voiceOn = true, actx = null;
 function say(t) {
+  lastSaid = t;
   if (!voiceOn) return;
   try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[（(].*?[）)]/g, '')); u.lang = 'ja-JP'; u.rate = 0.92; u.pitch = 1.15; s.speak(u); } catch (e) {}
 }
+
+/* phones only allow speech that starts from a tap: the first tap on the page speaks whatever was waiting */
+let speechReady = false, lastSaid = '';
+document.addEventListener('pointerdown', () => {
+  if (speechReady) return; speechReady = true;
+  try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(lastSaid || '　'); u.lang = 'ja-JP'; u.rate = 0.95; u.pitch = 1.15; if (!lastSaid) u.volume = 0; s.speak(u); } catch (e) {}
+}, true);
+
+/* iPhone: when the side switch is on silent, sounds made with Web Audio are muted unless the page asks to play
+   like a music player. Ask for that (newer iPhones), and keep a silent sound looping (older iPhones). */
+function playbackSession() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  try { if (!window.__silentEl) { const el = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); el.loop = true; el.volume = 0.01; el.setAttribute('playsinline', ''); window.__silentEl = el; } window.__silentEl.play().catch(() => {}); } catch (e) {}
+}
+document.addEventListener('pointerdown', playbackSession, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && window.__silentEl) window.__silentEl.play().catch(() => {}); });
 function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} return actx; }
 function tone(freq, start, dur, type, vol) {
   const a = audio(); if (!a) return;
@@ -220,18 +245,45 @@ cues.party = () => { [[262, 330, 392], [294, 349, 440], [262, 330, 392], [247, 2
 /* put real public-domain recordings here later (file names published with the page) */
 const AUDIO_FILES = { party: 'march.mp3', battle: 'battle.mp3', snow: 'snow.mp3', sweets: 'sugarplum.mp3' };
 const CUE_LEN = { party: 2.8, battle: 1.7, snow: 3.2, sweets: 2.0 };
-let loopTimer = null, loopEl = null;
+let loopTimer = null, loopEl = null, sceneSrc = null, sceneTok = 0;
+/* settings from the RPG map page (music on/off, volume, voice) */
+let MUSIC_ON = true, MUSIC_VOL = 1;
+try { MUSIC_ON = localStorage.getItem('rpg-music') !== '0'; const v = parseFloat(localStorage.getItem('rpg-vol')); if (v >= 0 && v <= 1) MUSIC_VOL = v; if (localStorage.getItem('rpg-voice') === '0') voiceOn = false; } catch (e) {}
+const bufCache = {};
+function loadBuf(f) {
+  if (!bufCache[f]) bufCache[f] = fetch(f).then(r => { if (!r.ok) throw new Error('fetch'); return r.arrayBuffer(); })
+    .then(ab => new Promise((res, rej) => audio().decodeAudioData(ab, res, rej)));
+  return bufCache[f];
+}
+function playFile(f, loop, vol, tok) {
+  const a = audio(); if (!a) return;
+  loadBuf(f).then(b => {
+    if (tok !== sceneTok) return;
+    const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; src.loop = loop; g.gain.value = vol;
+    src.connect(g).connect(a.destination); src.start(); sceneSrc = src;
+  }).catch(() => {
+    if (tok !== sceneTok) return;
+    try { loopEl = new Audio(f); loopEl.loop = loop; loopEl.volume = vol; loopEl.play().catch(() => {}); } catch (e) {}
+  });
+}
 function playScene(name) {
-  stopScene(); if (!name) return;
-  if (AUDIO_FILES[name]) { try { loopEl = new Audio(AUDIO_FILES[name]); loopEl.loop = true; loopEl.volume = .6; loopEl.play().catch(() => {}); } catch (e) {} return; }
+  stopScene(); if (!name || !MUSIC_ON) return;
+  const tok = sceneTok;
+  if (AUDIO_FILES[name]) { playFile(AUDIO_FILES[name], true, .6 * MUSIC_VOL, tok); return; }
   cues[name](); loopTimer = setInterval(() => cues[name](), CUE_LEN[name] * 1000);
 }
-function stopScene() { clearInterval(loopTimer); loopTimer = null; if (loopEl) { loopEl.pause(); loopEl = null; } }
+function stopScene() {
+  sceneTok++; clearInterval(loopTimer); loopTimer = null;
+  if (loopEl) { loopEl.pause(); loopEl = null; }
+  if (sceneSrc) { try { sceneSrc.stop(); } catch (e) {} sceneSrc = null; }
+}
 function playOnce(name) {
-  stopScene();
-  if (AUDIO_FILES[name]) { try { loopEl = new Audio(AUDIO_FILES[name]); loopEl.volume = .7; loopEl.play().catch(() => {}); setTimeout(stopScene, 8000); } catch (e) {} return; }
+  stopScene(); const tok = sceneTok;
+  if (AUDIO_FILES[name]) { playFile(AUDIO_FILES[name], false, .7, tok); setTimeout(() => { if (tok === sceneTok) stopScene(); }, 8000); return; }
   cues[name](); setTimeout(() => cues[name](), CUE_LEN[name] * 1000);
 }
+/* coming back with the browser's back button can restore a frozen page: start it fresh instead */
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 const FROM_LAND = location.hash === '#land';
 function backToLand(finished) {
   try { localStorage.setItem('nc-finished', finished ? '1' : '0'); } catch (e) {}
@@ -242,6 +294,7 @@ if (FROM_LAND) { $('toLand').hidden = false; $('toLand').addEventListener('click
 /* RPG mode: the map page opens one chapter at a time, e.g. #rpg-c3-prince */
 const RPG_M = /^#rpg-c([1-5])-(clara|prince)$/.exec(location.hash);
 const RPG = RPG_M ? { ch: +RPG_M[1], hero: RPG_M[2] } : null;
+const RPG_INTRO = location.hash === '#rpg-intro';
 const HERO = RPG ? RPG.hero : 'clara';
 const T = (claraText, princeText) => HERO === 'prince' ? princeText : claraText;
 let LOOK = {}; try { LOOK = JSON.parse(localStorage.getItem('rpg-look')) || {}; } catch (e) {}
@@ -252,6 +305,8 @@ function backToMap(finished) {
   if (history.length > 1) history.back(); else location.hash = '';
 }
 if (RPG) { $('toLand').hidden = false; $('toLand').textContent = '← ちずへ'; $('toLand').addEventListener('click', () => backToMap(false)); }
+if (!voiceOn) { $('sound').setAttribute('aria-pressed', 'false'); $('sound').textContent = '🔈 こえ'; }
+if (RPG || RPG_INTRO) $('stamps').style.visibility = RPG_INTRO ? 'hidden' : '';
 $('sound').addEventListener('click', () => {
   voiceOn = !voiceOn; $('sound').setAttribute('aria-pressed', voiceOn); $('sound').textContent = voiceOn ? '🔊 こえ' : '🔈 こえ';
   if (!voiceOn) { try { speechSynthesis.cancel(); } catch (e) {} }
@@ -700,8 +755,9 @@ async function onBookTap() {
   $('titleCard').hidden = false;
   await wait(500);
   say('くるみわりにんぎょう。ものがたりに はいる？');
-  await show('', 'ものがたりに はいる？', [{ text: 'うん！' }]);
+  await show('', 'ものがたりに はいる？', [{ text: 'はいる！' }]);
   $('titleCard').hidden = true; hidePanel();
+  if (RPG_INTRO) { rpgIntro(); return; }
   enterStage();
 }
 
@@ -1312,14 +1368,15 @@ async function runRpg() {
   $('titleCard').hidden = false;
   $('titleCard').querySelector('.en').textContent = 'Stage ' + RPG.ch;
   $('titleCard').querySelector('.ja').textContent = STEPS[RPG.ch - 1];
-  await show('ステージ ' + RPG.ch, 'ステージ' + RPG.ch + '「' + STEPS[RPG.ch - 1] + '」。じゅんびが できたら はじめよう！', [{ text: 'はじめる ▶' }]);
+  say('ステージ' + RPG.ch + '、' + STEPS[RPG.ch - 1]);
+  await show('ステージ ' + RPG.ch, STEPS[RPG.ch - 1], [{ text: 'はじめる！', onClick: () => { audio(); speechReady = true; say('ステージ' + RPG.ch + '、' + STEPS[RPG.ch - 1] + '。はじまるよ！'); } }]);
   audio(); $('titleCard').hidden = true; hidePanel();
   if (RPG.ch === 1) { camBase.set(0, 2.3, 10.5); camLook.set(0, 1.6, 0); await moveCam([0, 2.1, 8.2], [0, 1.4, 0], 1400); }
   await [null, ch1, ch2, ch3, ch4, ch5][RPG.ch]();
   stopScene(); sfx.right(); burst(new THREE.Vector3(0, 2.6, 1.5)); burst(new THREE.Vector3(-1.5, 2.6, 1.5), 0xF29BB7); burst(new THREE.Vector3(1.5, 2.6, 1.5), 0x8FB7F2);
-  const line = 'ステージ クリア！ ちずに もどって、ごほうびを もらおう！';
+  const line = 'ステージ クリア！';
   say(line);
-  await show('ステージ ' + RPG.ch + '　' + STEPS[RPG.ch - 1], line, [{ text: 'ちずに もどる ▶', value: 'map' }]);
+  await show('ステージ ' + RPG.ch + '　' + STEPS[RPG.ch - 1], line, [{ text: 'ちずへ ▶', value: 'map' }]);
   backToMap(true);
 }
 /* ---------- なりきり: copy the pose with your body — the same camera screen as あそびランドの まねっこ ---------- */
@@ -1623,6 +1680,152 @@ async function storyQuiz() {
     }
   }
   sfx.stamp(); await narrate(4, 'ぜんもん クリア！ ものがたりを よく おぼえて いたね！');
+}
+
+
+/* ---------- RPG: the beginning (after the gift and the title) ----------
+   choose a save mark -> the curtain opens -> meet Clara and the nutcracker -> choose the hero
+   -> families walking through the snowy town to Clara's party -> the map */
+function introLine(text, act, ms) {
+  say(text);
+  const p = show('はじまり', text, [{ text: 'つぎへ ▶' }]);
+  if (act) act();
+  return Promise.race([p, wait(ms || Math.max(4000, text.replace(/\s/g, '').length * 260 + 1400))]);
+}
+function makeWalker(adult, dress, cloak) {
+  const w = makeClara(adult), u = w.userData;
+  u.dress.color.set(dress);
+  const cl = M(cloak);
+  u.body.add(mesh(new THREE.ConeGeometry(adult ? .44 : .38, adult ? 1.05 : .82, 14, 1, true), cl, 0, adult ? .86 : .74, -.05));
+  const r = adult ? .15 : .19;
+  const hood = mesh(new THREE.SphereGeometry(r * 1.22, 14, 10, 0, Math.PI * 2, 0, Math.PI * .62), cl, 0, .02, -.03); hood.rotation.x = -.55; u.head.add(hood);
+  u.ribbon.visible = false;
+  return w;
+}
+let street = null;
+function buildStreet() {
+  const g = new THREE.Group(); stage.add(g);
+  g.add(mesh(new THREE.BoxGeometry(8.6, .06, 4.6), M(0xEEF3FA), 0, .03, 0));
+  const lit = new THREE.MeshBasicMaterial({ color: 0xFFD98A });
+  /* the painted flats ("kakiwari") at the back: flat houses */
+  [[-0.6, 1.3, 1.7, 0x3B3A6E], [.8, 1.0, 1.3, 0x4A3A6A], [2.0, 1.2, 1.9, 0x2F3F6E], [3.3, 1.1, 1.5, 0x4B3F86]].forEach(([x, w, hgt, col]) => {
+    const f = new THREE.Group(); f.position.set(x, 0, -1.95);
+    f.add(mesh(new THREE.BoxGeometry(w, hgt, .05), M(col), 0, hgt / 2, 0));
+    const roof = mesh(new THREE.ConeGeometry(w * .74, w * .55, 4), M(0x2A2152), 0, hgt + w * .27, 0); roof.rotation.y = Math.PI / 4; roof.scale.z = .05; f.add(roof);
+    const sn = mesh(new THREE.ConeGeometry(w * .5, w * .3, 4), M(0xFFFFFF), 0, hgt + w * .42, .01); sn.rotation.y = Math.PI / 4; sn.scale.z = .05; f.add(sn);
+    for (let k = 0; k < 2; k++) f.add(mesh(new THREE.BoxGeometry(.18, .22, .02), lit, (k - .5) * w * .45, hgt * .62, .04));
+    g.add(f);
+  });
+  /* Clara's house: a real 3D house on the left, with lit windows, a door and a gate */
+  const house = new THREE.Group(); house.position.set(-2.75, 0, -.55);
+  house.add(mesh(new THREE.BoxGeometry(2.0, 1.9, 1.4), M(0xB5775A), 0, .95, 0));
+  const roof = mesh(new THREE.ConeGeometry(1.6, .9, 4), M(0x8E2A3A), 0, 2.35, 0); roof.rotation.y = Math.PI / 4; roof.scale.z = .75; house.add(roof);
+  const roofSnow = mesh(new THREE.ConeGeometry(1.3, .5, 4), M(0xFFFFFF), 0, 2.62, 0); roofSnow.rotation.y = Math.PI / 4; roofSnow.scale.z = .75; house.add(roofSnow);
+  house.add(mesh(new THREE.BoxGeometry(.5, .9, .06), M(0x5A3520), .45, .45, .72));
+  house.add(mesh(new THREE.SphereGeometry(.04, 8, 6), M(0xF2C46D), .62, .45, .76));
+  [[-.5, 1.25], [.45, 1.4], [-.5, .55]].forEach(([x, y]) => { house.add(mesh(new THREE.BoxGeometry(.38, .42, .04), lit, x, y, .72)); house.add(mesh(new THREE.BoxGeometry(.02, .42, .05), M(0xFFFFFF), x, y, .73)); });
+  house.add(mesh(new THREE.BoxGeometry(.9, .12, .4), M(0xD8D4E0), .45, .06, .95));
+  [-1, 1].forEach(s2 => { house.add(mesh(new THREE.BoxGeometry(.12, .75, .12), M(0x3B3A4A), .45 + s2 * .62, .37, 1.35)); house.add(mesh(new THREE.SphereGeometry(.09, 10, 8), lit, .45 + s2 * .62, .82, 1.35)); });
+  g.add(house);
+  /* moon and stars on the night sky */
+  g.add(mesh(new THREE.SphereGeometry(.3, 16, 12), new THREE.MeshBasicMaterial({ color: 0xFFF4C8 }), 2.9, 3.3, -2.3));
+  for (let k = 0; k < 14; k++) g.add(mesh(new THREE.OctahedronGeometry(.04), new THREE.MeshBasicMaterial({ color: 0xFFFFFF }), -3.8 + k * .6, 2.6 + (k * 37 % 10) / 10 * 1.2, -2.35));
+  /* the families */
+  const walkers = [
+    makeWalker(true, 0x8FB7F2, 0x2F4A7A), makeWalker(false, 0xF2C46D, 0xC8384E), makeWalker(false, 0xFFFFFF, 0x2F7A5B),
+    makeWalker(true, 0xF29BB7, 0x6B3E8A), makeWalker(false, 0x8FD3A8, 0xA3263D)
+  ];
+  walkers.forEach((w, k) => { w.position.set(4.6 + k * .75, 0, .55 + (k % 2) * .45); w.rotation.y = -Math.PI / 2; g.add(w); });
+  return { g, walkers, house };
+}
+async function walkFamilies(st) {
+  const door = new THREE.Vector3(-2.3, 0, .75);
+  st.walkers.forEach((w, k) => {
+    const delay = k * .9, sp = w.userData.adult ? .9 : 1.05;
+    let t = -delay, inside = false;
+    const step = dt => {
+      t += dt; if (t < 0) return;
+      const u = w.userData;
+      if (!inside) {
+        const d = door.clone().sub(w.position); d.y = 0;
+        if (d.lengthSq() < .01) { inside = true; return; }
+        d.normalize(); w.position.addScaledVector(d, Math.min(sp * dt, w.position.distanceTo(door)));
+        w.rotation.y = Math.atan2(d.x, d.z);
+        w.position.y = Math.abs(Math.sin(t * 8)) * .05;
+        u.legL.rotation.x = Math.sin(t * 8) * .4; u.legR.rotation.x = -Math.sin(t * 8) * .4;
+        u.armL.rotation.x = -Math.sin(t * 8) * .3; u.armR.rotation.x = Math.sin(t * 8) * .3;
+      } else {
+        const s2 = Math.max(0, w.scale.x - dt * 2.2); w.scale.setScalar(s2);
+        if (s2 <= 0) { w.visible = false; movers.delete(step); }
+      }
+    };
+    movers.add(step);
+  });
+}
+async function rpgIntro() {
+  const MARKS = ['⭐', '🌸', '🍬', '🎀'];
+  let saves = {}; try { saves = JSON.parse(localStorage.getItem('rpg-saves-v1')) || {}; } catch (e) {}
+  const hname = { clara: 'クララ', prince: 'くるみわりにんぎょう' };
+  say('きみの マークを えらんでね');
+  const mark = await show('', 'きみの マークを えらんでね', MARKS.map(m => {
+    const s2 = saves[m], cont = s2 && s2.hero;
+    return { text: m + ' ' + (cont ? 'つづきから（' + hname[s2.hero] + '）' : 'はじめから'), cls: 'chip' + (cont ? ' ghost' : ''), value: m };
+  }));
+  const finish = () => {
+    try { localStorage.setItem('rpg-saves-v1', JSON.stringify(saves)); localStorage.setItem('rpg-current', mark); localStorage.setItem('rpg-started-at', String(Date.now())); } catch (e) {}
+    try { sessionStorage.setItem('rpg-started', '1'); } catch (e) {}
+    stopScene(); try { speechSynthesis.cancel(); } catch (e) {}
+    /* go (not back) to the map page: the map page replaced itself with this one, so there is no page behind us */
+    let to = null; try { to = localStorage.getItem('rpg-index-url'); } catch (e) {}
+    if (to) location.replace(to); else if (history.length > 1) history.back();
+  };
+  if (saves[mark] && saves[mark].hero) { finish(); return; }
+  saves[mark] = { mark, hero: null, t0: Date.now() };
+  /* the curtain opens */
+  room.visible = false; introNut.visible = false; stage.visible = true; glow.intensity = 0;
+  clara.position.set(-.9, 0, .5); nut.scale.setScalar(1); nut.position.set(.9, 0, .5); nut.rotation.set(0, 0, 0);
+  camBase.set(0, 2.3, 10.5); camLook.set(0, 1.6, 0);
+  playScene('party');
+  await Promise.all([moveCam([0, 1.8, 6.6], [0, 1.0, 0], 1500), pos(curtL, [-5.6, 1.8, 1.9], 1600), pos(curtR, [5.6, 1.8, 1.9], 1600)]);
+  const hop = o => pos(o, [o.position.x, .35, o.position.z], 220).then(() => pos(o, [o.position.x, 0, o.position.z], 300, easeOutBack));
+  await introLine('この おはなしの しゅじんこうは クララ。クリスマスに ふしぎな にんぎょうを もらう おんなのこだよ。', () => { hop(clara); burst(new THREE.Vector3(-.9, 1.6, .5), 0xF29BB7); });
+  await introLine('こっちは くるみわりにんぎょう。ほんとうは、まほうで にんぎょうに されて しまった おうじさまなんだ。', () => { hop(nut); burst(new THREE.Vector3(.9, 2.0, .5), 0xFFFFFF); });
+  /* choose: tap a character or a button */
+  const hero = await new Promise(res => {
+    let done = false;
+    const fin = v => { if (done) return; done = true; clara.userData.tap = nut.userData.tap = null; tapEnabled = false; sfx.pop(); res(v); };
+    clara.userData.tap = () => fin('clara'); nut.userData.tap = () => fin('prince'); tapEnabled = true;
+    say('どっちに なって ぼうけん する？ さわって えらんでね');
+    show('しゅじんこうを えらぼう', 'どっちに なって ぼうけん する？ さわって えらんでね', [{ text: '👧 クララ', value: 'clara', cls: 'chip' }, { text: '💂 くるみわりにんぎょう', value: 'prince', cls: 'chip' }]).then(fin);
+  });
+  saves[mark].hero = hero;
+  try { localStorage.setItem('rpg-saves-v1', JSON.stringify(saves)); } catch (e) {}
+  const chosen = hero === 'clara' ? clara : nut;
+  sfx.right(); burst(chosen.position.clone().add(new THREE.Vector3(0, 1.8, 0)));
+  await Promise.all([hop(chosen), rot(chosen, [0, Math.PI * 2, 0], 900)]); chosen.rotation.set(0, 0, 0);
+  await introLine(hero === 'clara' ? 'クララに なって ぼうけんだ！' : 'くるみわりにんぎょうに なって ぼうけんだ！');
+  /* the curtain closes and opens again on a new set: the snowy town */
+  hidePanel();
+  await Promise.all([pos(curtL, [-1.95, 1.8, 1.9], 1100), pos(curtR, [1.95, 1.8, 1.9], 1100)]);
+  street = street || buildStreet();
+  tree.visible = false; treeGifts.forEach(t2 => t2.visible = false);
+  nut.visible = false;
+  if (hero === 'clara') { clara.position.set(-1.75, 0, .95); clara.rotation.set(0, .5, 0); }
+  else { clara.visible = false; miniGift.visible = true; miniGift.scale.setScalar(1); miniGift.position.set(-1.5, 0, 1.0); }
+  scene.background.set(0x16244A); snowRate = .8;
+  camBase.set(0, 1.8, 6.6); camLook.set(0, 1.0, 0);
+  await Promise.all([pos(curtL, [-5.6, 1.8, 1.9], 1500), pos(curtR, [5.6, 1.8, 1.9], 1500)]);
+  await introLine('クリスマス・イブの よる。ゆきが ふる まちだよ。');
+  walkFamilies(street);
+  await introLine('みんな、クララの いえの パーティーに あつまって くるよ。わいわい、たのしそう！', null, 6500);
+  await introLine('うしろの いえは「かきわり」。ぶたいでは、えに かいた いたで まちを あらわすんだよ。', () => moveCam([1.2, 1.7, 5.2], [1.4, 1.2, -1.9], 1400));
+  await moveCam([0, 1.8, 6.6], [0, 1.0, 0], 900);
+  if (hero === 'clara') { await setPose(clara, 'fifth', 500); await introLine('クララが いえの まえで みんなを まって いるよ。'); await setPose(clara, 'rest', 400); }
+  else await introLine('きみ（くるみわりにんぎょう）は、もうすぐ クララに わたされる プレゼントの なかに いるよ。');
+  sfx.stamp();
+  say('さあ、ぼうけんの はじまり！');
+  await show('はじまり', 'さあ、ぼうけんの はじまり！', [{ text: 'ちずへ ▶' }]);
+  finish();
 }
 
 if (RPG) runRpg();
