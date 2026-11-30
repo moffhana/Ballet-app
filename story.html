@@ -198,25 +198,56 @@ try { await document.fonts.ready; } catch (e) {}
 
 /* ---------- voice & sound ---------- */
 let voiceOn = true, actx = null;
+/* narration: recorded voice files (音読さん) played in the page's own audio, so the music keeps going underneath.
+   lines without a file fall back to the phone's reading voice */
+const VOICE = {"なにがはいっているかな？": "n001", "ほんがでてきたよ。くるみわりにんぎょう。": "n002", "ぱらぱらぱら": "n003", "くるみわりにんぎょう。ものがたりにはいる？": "n004", "クリスマス・イブのよる。クララのいえでパーティーがはじまったよ！": "n005", "だれかきたよ！さわってみて": "n006", "ドロッセルマイヤーおじさん。クララのなづけおやで、からくりにんぎょうをつくるのがとくいな、ふしぎなおじさんだよ。": "n007", "おじさんからクララへプレゼント！タップしてあけてみよう": "n008", "くるみわりにんぎょう！さわってみて": "n009", "くるみをわるにんぎょうだよ。クララはとってもきにいったね。": "n010", "あっ！おとうとのフリッツがはしってきた！": "n011", "ひっぱりあいだ！がめんのどこでもいいから、どんどんタップしてクララをおうえんしよう！": "n012", "スタート！": "n013", "フリッツにとられちゃった……もういちどチャレンジしよう！": "n014", "やった！クララがひっぱりかえした！でも……": "n015", "ひっぱりあいのけんかになって……にんぎょうがこわれちゃった。": "n016", "にんぎょうをゆびでつかんで、ドロッセルマイヤーおじさんのところまではこぼう！": "n017", "もうすこし！おじさんのところまではこんでね": "n018", "おじさんがハンカチをまいて、なおしてくれたよ。よかったね！": "n019", "パーティーがおわって、クララはにんぎょうをツリーのそばにおいて、ねむりにつきました。": "n020", "よなかの12じ。クララはにんぎょうがしんぱいで、ようすをみにきたよ。": "n021", "にんぎょうにさわってみて": "n022", "わあ！くるみわりにんぎょうが、おおきなへいたいになった！": "n023", "…あれ？なにかきこえる？": "n024", "ねずみのおうさまとねずみたちがあらわれた！": "n025", "ねずみがはしりまわってるよ！ねずみにちゃんとタップして、ぜんぶおいはらおう！": "n026", "ねずみににげられちゃった……もういちどチャレンジしよう！": "n027", "やった！ねずみをぜんぶおいはらったよ！": "n028", "くるみわりにんぎょうがあぶない！ねずみのおうさまをタップして、クララのスリッパをなげよう！": "n029", "やった！スリッパがあたって、ねずみのおうさまはにげていったよ。": "n030", "あれ？くるみわりにんぎょうのようすが…？さわってみて": "n031", "くるみわりにんぎょうは、すてきなおうじさまにかわったよ！": "n032", "ゆびでさわったところにゆきがふるよ！クララのあたまやツリーのうえにもつもるよ。すきなだけふらせよう": "n033", "ゆきのせいたちがおどりだしたよ！くるくるまわるダンスだね。": "n034", "みてね！きみもゆきのせいになろう！アン・オー。りょううでをあたまのうえでまるくして、あしはそろえてまっすぐ！": "n035", "りょううでをあたまのうえでまるくして、あしはそろえてまっすぐ！": "n036", "しろいせんにからだをあわせて、アン・オー！": "n037", "アン・オー、5びょうキープ！": "n038", "なりきった！ゆきのせいみたい！": "n039", "がんばったね！アン・オー、かっこよかったよ！": "n040", "ゆきのなかをとおって、ふたりはたびをつづけるよ。": "n041", "おかしのくにについたよ！こんぺいとうのせいにさわってみて": "n042", "こんぺいとうのせいのおどり。キラキラしたおとがきこえるね。": "n043", "クララもチュチュにきがえたよ！いろとポーズをえらんでおどらせてみよう": "n044", "ピンク": "n045", "しろ": "n046", "みずいろ": "n047", "あか": "n048", "むらさき": "n049", "1ばん。かかとをくっつけて、つまさきをそとにひらくよ": "n050", "5ばんのうで。りょううでをあたまのうえでまるくするよ": "n051", "アラベスク。かたあしをうしろにのばすよ": "n052", "みてね！こんぺいとうのせいになろう！ア・ラ・スゴンド。りょううでをよこにひろげて、あしはそろえてまっすぐ！": "n053", "りょううでをよこにひろげて、あしはそろえてまっすぐ！": "n054", "しろいせんにからだをあわせて、ア・ラ・スゴンド！": "n055", "ア・ラ・スゴンド、5びょうキープ！": "n056", "なりきった！こんぺいとうのせいみたい！": "n057", "がんばったね！ア・ラ・スゴンド、かっこよかったよ！": "n058", "あたまからあしまでうつるようにはなれてね": "n059", "しろいせんにからだをあわせよう": "n060", "そのままキープ！": "n061", "うでをもっとうえにあげよう！": "n062", "うでをすこしさげてまるくしよう": "n063", "うでをもうすこしあげよう": "n064", "うでをもうすこしさげよう": "n065", "たっているあしをまっすぐしよう": "n066", "さいごにクイズ！このきょくは、どのばめんでながれていた？": "n067", "せいかい！パーティーのきょく、「こうしんきょく」だよ": "n068", "おしい！ヒント：クララがプレゼントをもらったときのきょくだよ": "n069", "みんなでおじぎ。カーテンコールだよ！ほんもののぶたいでも、さいごにこうしておじぎをするんだ。": "n070", "さいごに、ものがたりクイズ！ぜんぶで4もんだよ。": "n071", "1もんめ。くるみわりにんぎょうは、なにをわるにんぎょう？": "n072", "せいかい！くるみのからをわるにんぎょうだよ。": "n073", "2もんめ。クララにくるみわりにんぎょうをくれたのはだれ？": "n074", "せいかい！ふしぎなドロッセルマイヤーおじさんがくれたよ。": "n075", "3もんめ。よなかにあらわれて、たたかったのは？": "n076", "せいかい！ねずみのおうさまとねずみたちだったね。": "n077", "4もんめ。おかしのくにでまっていたのは？": "n078", "せいかい！こんぺいとうのせいがむかえてくれたよ。": "n079", "おしい！もういちどえらんでね": "n080", "ぜんもんクリア！ものがたりをよくおぼえていたね！": "n081", "これでおしまい。まくがしまるよ。さいごにもういちどおじぎ！": "n082", "おしまい！ほんもののくるみわりにんぎょうも、みてみたくなった？": "n083"};
+const voiceKey = t => String(t).replace(/[\s　]/g, '');
+let voiceSrc = null, voiceTok = 0, voiceFailed = false; const voiceMiss = new Set();
+function speakTTS(t) {
+  try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[（(].*?[）)]/g, '')); u.lang = 'ja-JP'; u.rate = 0.92; u.pitch = 1.15; s.speak(u); } catch (e) {}
+}
+function stopVoice() {
+  voiceTok++;
+  if (voiceSrc) { try { voiceSrc.stop(); } catch (e) {} voiceSrc = null; }
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  duck(false);
+}
 function say(t) {
   lastSaid = t;
   if (!voiceOn) return;
-  try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[（(].*?[）)]/g, '')); u.lang = 'ja-JP'; u.rate = 0.92; u.pitch = 1.15; u.onend = wakeAudio; u.onerror = wakeAudio; s.speak(u); } catch (e) {}
+  stopVoice();
+  const id = VOICE[voiceKey(t)];
+  if (!id) voiceMiss.add(t);
+  if (!id || voiceFailed) { speakTTS(t); return; }
+  const a = audio(); if (!a) { speakTTS(t); return; }
+  const tok = voiceTok;
+  loadBuf('voice/' + id + '.mp3').then(b => {
+    if (tok !== voiceTok) return;
+    const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; g.gain.value = 1;
+    src.connect(g).connect(a.destination); src.start(); voiceSrc = src; duck(true);
+    src.onended = () => { if (tok === voiceTok) { voiceSrc = null; duck(false); } };
+  }).catch(() => { if (tok === voiceTok) { voiceFailed = true; speakTTS(t); } });
 }
-/* iPhone: the voice can pause the page's music (the audio player gets "interrupted"). Start it again right away. */
-function wakeAudio() {
-  /* never touch the audio while the voice is speaking: on iPhone that can cut the voice off */
-  try { if (window.speechSynthesis && speechSynthesis.speaking) return; } catch (e) {}
-  try { if (actx && actx.state !== 'running' && actx.state !== 'closed') actx.resume(); } catch (e) {}
-  try { if (loopEl && loopEl.paused) loopEl.play().catch(() => {}); } catch (e) {}
+/* the music gets a little quieter while the voice speaks */
+let sceneGain = null, sceneVol = 1;
+function duck(on) {
+  if (!sceneGain || !actx) return;
+  try { sceneGain.gain.setTargetAtTime(sceneVol * (on ? .45 : 1), actx.currentTime, .12); } catch (e) {}
 }
-setInterval(wakeAudio, 1000);
+window.__voiceDbg = () => ({ n: Object.keys(VOICE).length, failed: voiceFailed, cached: Object.keys(bufCache).filter(k => k.startsWith('voice')).length, playing: !!voiceSrc, miss: [...voiceMiss] });
+function preloadVoices() {
+  const ids = Object.values(VOICE); let k = 0;
+  const next = () => { if (k >= ids.length) return; loadBuf('voice/' + ids[k++] + '.mp3').catch(() => {}).then(() => setTimeout(next, 30)); };
+  next(); next();
+}
 
 /* phones only allow speech that starts from a tap: the first tap on the page speaks whatever was waiting */
 let speechReady = false, lastSaid = '';
 document.addEventListener('pointerdown', () => {
   if (speechReady) return; speechReady = true;
-  try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(lastSaid || '　'); u.lang = 'ja-JP'; u.rate = 0.95; u.pitch = 1.15; if (!lastSaid) u.volume = 0; s.speak(u); } catch (e) {}
+  audio(); preloadVoices();
+  if (lastSaid) say(lastSaid);
+  else { try { const s = window.speechSynthesis; if (s) { const u = new SpeechSynthesisUtterance('　'); u.volume = 0; s.speak(u); } } catch (e) {} }
 }, true);
 
 function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} return actx; }
@@ -260,7 +291,7 @@ function playFile(f, loop, vol, tok) {
   loadBuf(f).then(b => {
     if (tok !== sceneTok) return;
     const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; src.loop = loop; g.gain.value = vol;
-    src.connect(g).connect(a.destination); src.start(); sceneSrc = src;
+    src.connect(g).connect(a.destination); src.start(); sceneSrc = src; sceneGain = g; sceneVol = vol; if (voiceSrc) duck(true);
   }).catch(() => {
     if (tok !== sceneTok) return;
     try { loopEl = new Audio(f); loopEl.loop = loop; loopEl.volume = vol; loopEl.play().catch(() => {}); } catch (e) {}
@@ -275,7 +306,7 @@ function playScene(name) {
 function stopScene() {
   sceneTok++; clearInterval(loopTimer); loopTimer = null;
   if (loopEl) { loopEl.pause(); loopEl = null; }
-  if (sceneSrc) { try { sceneSrc.stop(); } catch (e) {} sceneSrc = null; }
+  if (sceneSrc) { try { sceneSrc.stop(); } catch (e) {} sceneSrc = null; } sceneGain = null;
 }
 function playOnce(name) {
   stopScene(); const tok = sceneTok;
@@ -287,7 +318,7 @@ window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); }
 const FROM_LAND = location.hash === '#land';
 function backToLand(finished) {
   try { localStorage.setItem('nc-finished', finished ? '1' : '0'); } catch (e) {}
-  stopScene(); try { speechSynthesis.cancel(); } catch (e) {}
+  stopScene(); stopVoice();
   if (history.length > 1) history.back(); else location.hash = '';
 }
 if (FROM_LAND) { $('toLand').hidden = false; $('toLand').addEventListener('click', () => backToLand(false)); }
@@ -301,7 +332,7 @@ let LOOK = {}; try { LOOK = JSON.parse(localStorage.getItem('rpg-look')) || {}; 
 const STATS = { retries: 0, snowTaps: 0, talks: 0, poses: 0, camPoses: 0, quizMiss: 0 };
 function backToMap(finished) {
   try { localStorage.setItem('rpg-result', JSON.stringify(Object.assign({ ch: RPG.ch, finished: !!finished, at: Date.now() }, STATS))); } catch (e) {}
-  stopScene(); try { speechSynthesis.cancel(); } catch (e) {}
+  stopScene(); stopVoice();
   if (history.length > 1) history.back(); else location.hash = '';
 }
 if (RPG) { $('toLand').hidden = false; $('toLand').textContent = '← ちずへ'; $('toLand').addEventListener('click', () => backToMap(false)); }
@@ -309,7 +340,7 @@ if (!voiceOn) { $('sound').setAttribute('aria-pressed', 'false'); $('sound').tex
 if (RPG || RPG_INTRO) $('stamps').style.visibility = RPG_INTRO ? 'hidden' : '';
 $('sound').addEventListener('click', () => {
   voiceOn = !voiceOn; $('sound').setAttribute('aria-pressed', voiceOn); $('sound').textContent = voiceOn ? '🔊 こえ' : '🔈 こえ';
-  if (!voiceOn) { try { speechSynthesis.cancel(); } catch (e) {} }
+  if (!voiceOn) { stopVoice(); }
 });
 
 /* ---------- stamps ---------- */
@@ -1304,7 +1335,7 @@ async function ch5() {
   stampOn(4); stampNow(-1);
   say('おしまい！ ほんものの くるみわりにんぎょうも、みてみたく なった？');
   if (RPG) return;
-  const endChoice = await show('おしまい', 'おしまい！ ほんものの くるみわりにんぎょうも、みてみたく なった？', FROM_LAND ? [{ text: 'あそびランドへ もどる ▶', value: 'land' }, { text: 'さいしょから あそぶ', cls: 'ghost' }] : [{ text: 'さいしょから あそぶ', cls: 'ghost' }], '音楽：チャイコフスキー「行進曲」（『くるみ割り人形』より）演奏：CMSL クラシック名曲サウンドライブラリー（ANDO TOWA）、CC BY 2.1 JP。最初の42秒を切り出して使用。「金平糖の精の踊り」は Pixabay の音源（Pixabay Content License）を最初の40秒切り出して使用。「雪の国」と「たたかい」の音楽は、試作用に作ったオリジナルの曲です（チャイコフスキーの曲ではありません）。');
+  const endChoice = await show('おしまい', 'おしまい！ ほんものの くるみわりにんぎょうも、みてみたく なった？', FROM_LAND ? [{ text: 'あそびランドへ もどる ▶', value: 'land' }, { text: 'さいしょから あそぶ', cls: 'ghost' }] : [{ text: 'さいしょから あそぶ', cls: 'ghost' }], '音楽：チャイコフスキー「行進曲」（『くるみ割り人形』より）演奏：CMSL クラシック名曲サウンドライブラリー（ANDO TOWA）、CC BY 2.1 JP。最初の42秒を切り出して使用。ナレーション音声：音読さん（ondoku3.com）。「金平糖の精の踊り」は Pixabay の音源（Pixabay Content License）を最初の40秒切り出して使用。「雪の国」と「たたかい」の音楽は、試作用に作ったオリジナルの曲です（チャイコフスキーの曲ではありません）。');
   if (endChoice === 'land') { backToLand(true); return; }
   location.reload();
 }
@@ -1675,7 +1706,7 @@ async function storyQuiz() {
     let tried = false;
     for (;;) {
       const ans = await bigChoice((k + 1) + 'もんめ。' + q, opts.map(([e, t], j) => ({ e, t, value: j })), null, 'ものがたり クイズ ' + (k + 1) + ' / ' + Q.length);
-      if (ans === a) { sfx.right(); await pickResult(true, (tried ? 'せいかい！ ' : 'あたり！ ') + ex); break; }
+      if (ans === a) { sfx.right(); await pickResult(true, 'せいかい！ ' + ex); break; }
       tried = true; STATS.quizMiss++; sfx.wrong(); await pickResult(false, 'おしい！ もう いちど えらんでね');
     }
   }
@@ -1774,7 +1805,7 @@ async function rpgIntro() {
   const finish = () => {
     try { localStorage.setItem('rpg-saves-v1', JSON.stringify(saves)); localStorage.setItem('rpg-current', mark); localStorage.setItem('rpg-started-at', String(Date.now())); } catch (e) {}
     try { sessionStorage.setItem('rpg-started', '1'); } catch (e) {}
-    stopScene(); try { speechSynthesis.cancel(); } catch (e) {}
+    stopScene(); stopVoice();
     /* go (not back) to the map page: the map page replaced itself with this one, so there is no page behind us */
     let to = null; try { to = localStorage.getItem('rpg-index-url'); } catch (e) {}
     if (to) location.replace(to); else if (history.length > 1) history.back();
