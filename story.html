@@ -281,6 +281,7 @@ const cues = {
 };
 cues.party = () => { [[262, 330, 392], [294, 349, 440], [262, 330, 392], [247, 294, 392]].forEach((ch, i) => { tone(ch[0] / 2, i * .66, .5, 'triangle', .08); tone(ch[1], i * .66 + .22, .2, 'sine', .05); tone(ch[2], i * .66 + .44, .2, 'sine', .05); }); };
 /* put real public-domain recordings here later (file names published with the page) */
+const LOOP_START = { 'snow.mp3': 10.0 };  /* seconds: where a track loops back to */
 const AUDIO_FILES = { party: 'march.mp3', battle: 'battle.mp3', snow: 'snow.mp3', sweets: 'sugarplum.mp3' };
 const CUE_LEN = { party: 2.8, battle: 1.7, snow: 3.2, sweets: 2.0 };
 let loopTimer = null, loopEl = null, sceneSrc = null, sceneTok = 0;
@@ -298,6 +299,7 @@ function playFile(f, loop, vol, tok) {
   loadBuf(f).then(b => {
     if (tok !== sceneTok) return;
     const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; src.loop = loop; g.gain.value = vol;
+    if (loop && LOOP_START[f] && LOOP_START[f] < b.duration) { src.loopStart = LOOP_START[f]; src.loopEnd = b.duration; }
     src.connect(g).connect(a.destination); src.start(); sceneSrc = src; sceneGain = g; sceneVol = vol; if (voiceSrc) duck(true);
   }).catch(() => {
     if (tok !== sceneTok) return;
@@ -1342,7 +1344,7 @@ async function ch5() {
   stampOn(4); stampNow(-1);
   say('おしまい！ ほんものの くるみわりにんぎょうも、みてみたく なった？');
   if (RPG) return;
-  const endChoice = await show('おしまい', 'おしまい！ ほんものの くるみわりにんぎょうも、みてみたく なった？', FROM_LAND ? [{ text: 'あそびランドへ もどる ▶', value: 'land' }, { text: 'さいしょから あそぶ', cls: 'ghost' }] : [{ text: 'さいしょから あそぶ', cls: 'ghost' }], '音楽：チャイコフスキー「行進曲」（『くるみ割り人形』より）演奏：CMSL クラシック名曲サウンドライブラリー（ANDO TOWA）、CC BY 2.1 JP。最初の42秒を切り出して使用。ナレーション音声：音読さん（ondoku3.com）。「金平糖の精の踊り」は Pixabay の音源（Pixabay Content License）を最初の40秒切り出して使用。「雪の国」と「たたかい」の音楽は、試作用に作ったオリジナルの曲です（チャイコフスキーの曲ではありません）。');
+  const endChoice = await show('おしまい', 'おしまい！ ほんものの くるみわりにんぎょうも、みてみたく なった？', FROM_LAND ? [{ text: 'あそびランドへ もどる ▶', value: 'land' }, { text: 'さいしょから あそぶ', cls: 'ghost' }] : [{ text: 'さいしょから あそぶ', cls: 'ghost' }], '音楽：チャイコフスキー「行進曲」（『くるみ割り人形』より）演奏：CMSL クラシック名曲サウンドライブラリー（ANDO TOWA）、CC BY 2.1 JP。最初の42秒を切り出して使用。「たたかい」「雪のワルツ」は、チャイコフスキーの楽譜（タネーエフ編ピアノ譜、ユルゲンソン社 1892年、パブリックドメイン、IMSLP）をもとに、この試作のために打ち込んで作った音源です。「金平糖の精の踊り」は Pixabay の音源（Pixabay Content License）を最初の40秒切り出して使用。ナレーション音声：音読さん（ondoku3.com）。');
   if (endChoice === 'land') { backToLand(true); return; }
   location.reload();
 }
