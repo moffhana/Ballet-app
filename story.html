@@ -113,6 +113,7 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .pick-card:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--gold-dark); }
 .pick-card .pe { font-size: 58px; line-height: 1; }
 .pick-card .pt { font-size: 16px; font-weight: 900; line-height: 1.35; text-align: center; word-break: keep-all; }
+.pick-card .pt.long { font-size: 13px; overflow-wrap: anywhere; }
 .pick-res { font-size: 18px; font-weight: 900; text-align: center; padding: 10px; border-radius: 14px; line-height: 1.5; }
 .pick-res[hidden] { display: none !important; }
 .pick-res.ok { background: #1F5A3E; color: #fff; } .pick-res.ng { background: #5A1F33; color: #fff; }
@@ -200,17 +201,31 @@ try { await document.fonts.ready; } catch (e) {}
 let voiceOn = true, actx = null;
 /* narration: recorded voice files (音読さん) played in the page's own audio, so the music keeps going underneath.
    lines without a file fall back to the phone's reading voice */
-const VOICE = {"なにがはいっているかな？": "n001", "ほんがでてきたよ。くるみわりにんぎょう。": "n002", "ぱらぱらぱら": "n003", "くるみわりにんぎょう。ものがたりにはいる？": "n004", "クリスマス・イブのよる。クララのいえでパーティーがはじまったよ！": "n005", "だれかきたよ！さわってみて": "n006", "ドロッセルマイヤーおじさん。クララのなづけおやで、からくりにんぎょうをつくるのがとくいな、ふしぎなおじさんだよ。": "n007", "おじさんからクララへプレゼント！タップしてあけてみよう": "n008", "くるみわりにんぎょう！さわってみて": "n009", "くるみをわるにんぎょうだよ。クララはとってもきにいったね。": "n010", "あっ！おとうとのフリッツがはしってきた！": "n011", "ひっぱりあいだ！がめんのどこでもいいから、どんどんタップしてクララをおうえんしよう！": "n012", "スタート！": "n013", "フリッツにとられちゃった……もういちどチャレンジしよう！": "n014", "やった！クララがひっぱりかえした！でも……": "n015", "ひっぱりあいのけんかになって……にんぎょうがこわれちゃった。": "n016", "にんぎょうをゆびでつかんで、ドロッセルマイヤーおじさんのところまではこぼう！": "n017", "もうすこし！おじさんのところまではこんでね": "n018", "おじさんがハンカチをまいて、なおしてくれたよ。よかったね！": "n019", "パーティーがおわって、クララはにんぎょうをツリーのそばにおいて、ねむりにつきました。": "n020", "よなかの12じ。クララはにんぎょうがしんぱいで、ようすをみにきたよ。": "n021", "にんぎょうにさわってみて": "n022", "わあ！くるみわりにんぎょうが、おおきなへいたいになった！": "n023", "…あれ？なにかきこえる？": "n024", "ねずみのおうさまとねずみたちがあらわれた！": "n025", "ねずみがはしりまわってるよ！ねずみにちゃんとタップして、ぜんぶおいはらおう！": "n026", "ねずみににげられちゃった……もういちどチャレンジしよう！": "n027", "やった！ねずみをぜんぶおいはらったよ！": "n028", "くるみわりにんぎょうがあぶない！ねずみのおうさまをタップして、クララのスリッパをなげよう！": "n029", "やった！スリッパがあたって、ねずみのおうさまはにげていったよ。": "n030", "あれ？くるみわりにんぎょうのようすが…？さわってみて": "n031", "くるみわりにんぎょうは、すてきなおうじさまにかわったよ！": "n032", "ゆびでさわったところにゆきがふるよ！クララのあたまやツリーのうえにもつもるよ。すきなだけふらせよう": "n033", "ゆきのせいたちがおどりだしたよ！くるくるまわるダンスだね。": "n034", "みてね！きみもゆきのせいになろう！アン・オー。りょううでをあたまのうえでまるくして、あしはそろえてまっすぐ！": "n035", "りょううでをあたまのうえでまるくして、あしはそろえてまっすぐ！": "n036", "しろいせんにからだをあわせて、アン・オー！": "n037", "アン・オー、5びょうキープ！": "n038", "なりきった！ゆきのせいみたい！": "n039", "がんばったね！アン・オー、かっこよかったよ！": "n040", "ゆきのなかをとおって、ふたりはたびをつづけるよ。": "n041", "おかしのくにについたよ！こんぺいとうのせいにさわってみて": "n042", "こんぺいとうのせいのおどり。キラキラしたおとがきこえるね。": "n043", "クララもチュチュにきがえたよ！いろとポーズをえらんでおどらせてみよう": "n044", "ピンク": "n045", "しろ": "n046", "みずいろ": "n047", "あか": "n048", "むらさき": "n049", "1ばん。かかとをくっつけて、つまさきをそとにひらくよ": "n050", "5ばんのうで。りょううでをあたまのうえでまるくするよ": "n051", "アラベスク。かたあしをうしろにのばすよ": "n052", "みてね！こんぺいとうのせいになろう！ア・ラ・スゴンド。りょううでをよこにひろげて、あしはそろえてまっすぐ！": "n053", "りょううでをよこにひろげて、あしはそろえてまっすぐ！": "n054", "しろいせんにからだをあわせて、ア・ラ・スゴンド！": "n055", "ア・ラ・スゴンド、5びょうキープ！": "n056", "なりきった！こんぺいとうのせいみたい！": "n057", "がんばったね！ア・ラ・スゴンド、かっこよかったよ！": "n058", "あたまからあしまでうつるようにはなれてね": "n059", "しろいせんにからだをあわせよう": "n060", "そのままキープ！": "n061", "うでをもっとうえにあげよう！": "n062", "うでをすこしさげてまるくしよう": "n063", "うでをもうすこしあげよう": "n064", "うでをもうすこしさげよう": "n065", "たっているあしをまっすぐしよう": "n066", "さいごにクイズ！このきょくは、どのばめんでながれていた？": "n067", "せいかい！パーティーのきょく、「こうしんきょく」だよ": "n068", "おしい！ヒント：クララがプレゼントをもらったときのきょくだよ": "n069", "みんなでおじぎ。カーテンコールだよ！ほんもののぶたいでも、さいごにこうしておじぎをするんだ。": "n070", "さいごに、ものがたりクイズ！ぜんぶで4もんだよ。": "n071", "1もんめ。くるみわりにんぎょうは、なにをわるにんぎょう？": "n072", "せいかい！くるみのからをわるにんぎょうだよ。": "n073", "2もんめ。クララにくるみわりにんぎょうをくれたのはだれ？": "n074", "せいかい！ふしぎなドロッセルマイヤーおじさんがくれたよ。": "n075", "3もんめ。よなかにあらわれて、たたかったのは？": "n076", "せいかい！ねずみのおうさまとねずみたちだったね。": "n077", "4もんめ。おかしのくにでまっていたのは？": "n078", "せいかい！こんぺいとうのせいがむかえてくれたよ。": "n079", "おしい！もういちどえらんでね": "n080", "ぜんもんクリア！ものがたりをよくおぼえていたね！": "n081", "これでおしまい。まくがしまるよ。さいごにもういちどおじぎ！": "n082", "おしまい！ほんもののくるみわりにんぎょうも、みてみたくなった？": "n083"};
+const VOICE = {"なにがはいっているかな？": "n001", "ほんがでてきたよ。くるみわりにんぎょう。": "n002", "ぱらぱらぱら": "n003", "くるみわりにんぎょう。ものがたりにはいる？": "n004", "クリスマス・イブのよる。クララのいえでパーティーがはじまったよ！": "n005", "だれかきたよ！さわってみて": "n006", "ドロッセルマイヤーおじさん。クララのなづけおやで、からくりにんぎょうをつくるのがとくいな、ふしぎなおじさんだよ。": "n007", "おじさんからクララへプレゼント！タップしてあけてみよう": "n008", "くるみわりにんぎょう！さわってみて": "n009", "くるみをわるにんぎょうだよ。クララはとってもきにいったね。": "n010", "あっ！おとうとのフリッツがはしってきた！": "n011", "ひっぱりあいだ！がめんのどこでもいいから、どんどんタップしてクララをおうえんしよう！": "n012", "スタート！": "n013", "フリッツにとられちゃった……もういちどチャレンジしよう！": "n014", "やった！クララがひっぱりかえした！でも……": "n015", "ひっぱりあいのけんかになって……にんぎょうがこわれちゃった。": "n016", "にんぎょうをゆびでつかんで、ドロッセルマイヤーおじさんのところまではこぼう！": "n017", "もうすこし！おじさんのところまではこんでね": "n018", "おじさんがハンカチをまいて、なおしてくれたよ。よかったね！": "n019", "パーティーがおわって、クララはにんぎょうをツリーのそばにおいて、ねむりにつきました。": "n020", "よなかの12じ。クララはにんぎょうがしんぱいで、ようすをみにきたよ。": "n021", "にんぎょうにさわってみて": "n022", "わあ！くるみわりにんぎょうが、おおきなへいたいになった！": "n023", "…あれ？なにかきこえる？": "n024", "ねずみのおうさまとねずみたちがあらわれた！": "n025", "ねずみがはしりまわってるよ！ねずみにちゃんとタップして、ぜんぶおいはらおう！": "n026", "ねずみににげられちゃった……もういちどチャレンジしよう！": "n027", "やった！ねずみをぜんぶおいはらったよ！": "n028", "くるみわりにんぎょうがあぶない！ねずみのおうさまをタップして、クララのスリッパをなげよう！": "n029", "やった！スリッパがあたって、ねずみのおうさまはにげていったよ。": "n030", "あれ？くるみわりにんぎょうのようすが…？さわってみて": "n031", "くるみわりにんぎょうは、すてきなおうじさまにかわったよ！": "n032", "ゆびでさわったところにゆきがふるよ！クララのあたまやツリーのうえにもつもるよ。すきなだけふらせよう": "n033", "ゆきのせいたちがおどりだしたよ！くるくるまわるダンスだね。": "n034", "みてね！きみもゆきのせいになろう！アン・オー。りょううでをあたまのうえでまるくして、あしはそろえてまっすぐ！": "n035", "りょううでをあたまのうえでまるくして、あしはそろえてまっすぐ！": "n036", "しろいせんにからだをあわせて、アン・オー！": "n037", "アン・オー、5びょうキープ！": "n038", "なりきった！ゆきのせいみたい！": "n039", "がんばったね！アン・オー、かっこよかったよ！": "n040", "ゆきのなかをとおって、ふたりはたびをつづけるよ。": "n041", "おかしのくにについたよ！こんぺいとうのせいにさわってみて": "n042", "こんぺいとうのせいのおどり。キラキラしたおとがきこえるね。": "n043", "クララもチュチュにきがえたよ！いろとポーズをえらんでおどらせてみよう": "n044", "ピンク": "n045", "しろ": "n046", "みずいろ": "n047", "あか": "n048", "むらさき": "n049", "1ばん。かかとをくっつけて、つまさきをそとにひらくよ": "n050", "5ばんのうで。りょううでをあたまのうえでまるくするよ": "n051", "アラベスク。かたあしをうしろにのばすよ": "n052", "みてね！こんぺいとうのせいになろう！ア・ラ・スゴンド。りょううでをよこにひろげて、あしはそろえてまっすぐ！": "n053", "りょううでをよこにひろげて、あしはそろえてまっすぐ！": "n054", "しろいせんにからだをあわせて、ア・ラ・スゴンド！": "n055", "ア・ラ・スゴンド、5びょうキープ！": "n056", "なりきった！こんぺいとうのせいみたい！": "n057", "がんばったね！ア・ラ・スゴンド、かっこよかったよ！": "n058", "あたまからあしまでうつるようにはなれてね": "n059", "しろいせんにからだをあわせよう": "n060", "そのままキープ！": "n061", "うでをもっとうえにあげよう！": "n062", "うでをすこしさげてまるくしよう": "n063", "うでをもうすこしあげよう": "n064", "うでをもうすこしさげよう": "n065", "たっているあしをまっすぐしよう": "n066", "さいごにクイズ！このきょくは、どのばめんでながれていた？": "n067", "せいかい！パーティーのきょく、「こうしんきょく」だよ": "n068", "おしい！ヒント：クララがプレゼントをもらったときのきょくだよ": "n069", "みんなでおじぎ。カーテンコールだよ！ほんもののぶたいでも、さいごにこうしておじぎをするんだ。": "n070", "さいごに、ものがたりクイズ！ぜんぶで4もんだよ。": "n071", "1もんめ。くるみわりにんぎょうは、なにをわるにんぎょう？": "n072", "せいかい！くるみのからをわるにんぎょうだよ。": "n073", "2もんめ。クララにくるみわりにんぎょうをくれたのはだれ？": "n074", "せいかい！ふしぎなドロッセルマイヤーおじさんがくれたよ。": "n075", "3もんめ。よなかにあらわれて、たたかったのは？": "n076", "せいかい！ねずみのおうさまとねずみたちだったね。": "n077", "4もんめ。おかしのくにでまっていたのは？": "n078", "せいかい！こんぺいとうのせいがむかえてくれたよ。": "n079", "おしい！もういちどえらんでね": "n080", "ぜんもんクリア！ものがたりをよくおぼえていたね！": "n081", "これでおしまい。まくがしまるよ。さいごにもういちどおじぎ！": "n082", "おしまい！ほんもののくるみわりにんぎょうも、みてみたくなった？": "n083", "クリスマス・イブのよる。ゆきがふるまちだよ。": "n084", "みんな、クララのいえのパーティーにあつまってくるよ。わいわい、たのしそう！": "n085", "クララもいえのまえでみんなをまっているよ。さあ、パーティーにいこう！": "n086", "みてね！きみもゆきのせいになろう！ゆきのせいのポーズ。かたうではうえ、かたうではよこ。かたあしのつまさきをよこにのばしてね！": "n087", "かたうではうえ、かたうではよこ。かたあしのつまさきをよこにのばしてね！": "n088", "しろいせんにからだをあわせて、ゆきのせいのポーズ！": "n089", "ゆきのせいのポーズ、5びょうキープ！": "n090", "がんばったね！ゆきのせいのポーズ、かっこよかったよ！": "n091", "みてね！こんぺいとうのせいになろう！パッセ。りょううでをあたまのうえでまるくして、かたあしのつまさきをひざにつけてね！": "n092", "りょううでをあたまのうえでまるくして、かたあしのつまさきをひざにつけてね！": "n093", "しろいせんにからだをあわせて、パッセ！": "n094", "パッセ、5びょうキープ！": "n095", "がんばったね！パッセ、かっこよかったよ！": "n096", "もうちょっとあしをたかくあげよう！": "n097", "あしをすこしさげよう": "n098", "ひざをもっとそとにまげよう！": "n099"};
 const voiceKey = t => String(t).replace(/[\s　]/g, '');
 let voiceSrc = null, voiceTok = 0, voiceFailed = false; const voiceMiss = new Set();
+/* the phone's reading voice (for lines without a recording). On iPhone it cannot sound together with the page's music,
+   so the music pauses while it reads and goes on from the same spot afterwards */
+let ttsHold = false, ttsT = 0;
+function ttsDone() { if (!ttsHold) return; ttsHold = false; clearTimeout(ttsT); try { if (actx && actx.state === 'suspended') actx.resume(); } catch (e) {} }
 function speakTTS(t) {
-  try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[（(].*?[）)]/g, '')); u.lang = 'ja-JP'; u.rate = 0.92; u.pitch = 1.15; s.speak(u); } catch (e) {}
+  try {
+    const s = window.speechSynthesis; if (!s) return; s.cancel();
+    const txt = t.replace(/[（(].*?[）)]/g, '');
+    const u = new SpeechSynthesisUtterance(txt); u.lang = 'ja-JP'; u.rate = 0.92; u.pitch = 1.15;
+    u.onend = ttsDone; u.onerror = ttsDone;
+    const go = () => { try { s.speak(u); } catch (e) {} };
+    if (actx && actx.state === 'running' && sceneSrc) {
+      ttsHold = true; clearTimeout(ttsT); ttsT = setTimeout(ttsDone, 1500 + txt.length * 260);
+      actx.suspend().then(go, go);
+    } else go();
+  } catch (e) {}
 }
 function stopVoice() {
   voiceTok++;
   if (voiceSrc) { try { voiceSrc.stop(); } catch (e) {} voiceSrc = null; }
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
-  duck(false);
+  ttsDone(); duck(false);
 }
 function say(t) {
   lastSaid = t;
@@ -257,7 +272,7 @@ document.addEventListener('pointerdown', () => {
   else { try { const s = window.speechSynthesis; if (s) { const u = new SpeechSynthesisUtterance('　'); u.volume = 0; s.speak(u); } } catch (e) {} }
 }, true);
 
-function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {} return actx; }
+function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended' && !ttsHold) actx.resume(); } catch (e) {} return actx; }
 function tone(freq, start, dur, type, vol) {
   const a = audio(); if (!a) return;
   const o = a.createOscillator(), g = a.createGain();
@@ -471,9 +486,9 @@ function makeClara(adult) {
   const dress = M(0xF29BB7); g.userData.dress = dress;
   function limb(x, y, len, r, mat) { const p = new THREE.Group(); p.position.set(x, y, 0); const m = mesh(new THREE.CylinderGeometry(r, r * .85, len, 8), mat, 0, -len / 2, 0); p.add(m); body.add(p); return p; }
   const legL = limb(-.07, P.hip, P.leg, .055, tights), legR = limb(.07, P.hip, P.leg, .055, tights);
-  [legL, legR].forEach(l => { const s = mesh(new THREE.SphereGeometry(.06, 8, 6), shoe, 0, -P.leg - .01, .03); s.scale.set(1, .6, 1.6); l.add(s); });
+  [legL, legR].forEach(l => { const s = mesh(new THREE.SphereGeometry(.06, 8, 6), shoe, 0, -P.leg - .01, .03); s.scale.set(1, .6, 1.6); l.add(s); l.userData.shoe = s; l.userData.len = P.leg; });
   body.add(mesh(new THREE.CylinderGeometry(.11, .14, P.bodH, 10), dress, 0, P.bodY, 0));
-  const longSkirt = mesh(new THREE.ConeGeometry(.4, P.skH, 14, 1, true), dress, 0, P.skY, 0); longSkirt.material = dress; body.add(longSkirt);
+  const longSkirt = mesh(new THREE.CylinderGeometry(.13, .4, P.skH, 14, 1, true), dress, 0, P.skY, 0); longSkirt.material = dress; body.add(longSkirt);
   const tutu = mesh(new THREE.CylinderGeometry(.46, .48, .07, 16), dress, 0, P.tutuY, 0); tutu.visible = false; body.add(tutu);
   const armL = limb(-.14, P.sh, P.arm, .032, skin), armR = limb(.14, P.sh, P.arm, .032, skin);
   body.add(mesh(new THREE.CylinderGeometry(.04, .045, .08, 8), skin, 0, P.sh + .03, 0));
@@ -496,11 +511,24 @@ const POSES = {
   rest:      { armL: [0, 0, -.25], armR: [0, 0, .25], legL: [0, 0, 0], legR: [0, 0, 0], body: [0, 0, 0] },
   first:     { armL: [-.35, 0, -.12], armR: [-.35, 0, .12], legL: [0, -.5, 0], legR: [0, .5, 0], body: [0, 0, 0] },
   fifth:     { armL: [0, 0, -(Math.PI - .45)], armR: [0, 0, Math.PI - .45], legL: [0, 0, 0], legR: [0, 0, 0], body: [0, 0, 0] },
-  arabesque: { armL: [-2.0, 0, 0], armR: [0, 0, 1.45], legL: [0, 0, 0], legR: [1.35, 0, 0], body: [.12, 0, 0] },
+  arabesque: { armL: [-2.0, 0, 0], armR: [0, 0, 1.45], legL: [0, 0, 0], legR: [1.35, 0, 0], body: [.12, 0, 0], point: ['legR'] },
+  /* snowflake: one arm up, one to the side, the foot pointed out to the side (tendu a la seconde) */
+  snowP:     { armL: [0, 0, -1.4], armR: [0, 0, Math.PI - .45], legL: [0, 0, 0], legR: [0, 0, .38], body: [0, 0, -.06], point: ['legR'] },
+  /* Sugar Plum: arms in 5th above the head, one foot drawn up to the knee (passe) */
+  sugarP:    { armL: [0, 0, -(Math.PI - .45)], armR: [0, 0, Math.PI - .45], legL: [0, 0, 0], legR: [-.35, 0, 1.15], body: [0, 0, 0], point: ['legR'], thigh: ['legR'] },
   second:    { armL: [0, 0, -1.4], armR: [0, 0, 1.4], legL: [0, 0, 0], legR: [0, 0, 0], body: [0, 0, 0] }
 };
 function setPose(c, name, dur) {
   const d = c.userData, P = POSES[name];
+  /* feet: pointed along the leg for a stretched working leg, flat otherwise; passe shows only the bent-up thigh */
+  [['legL', d.legL], ['legR', d.legR]].forEach(([k, l]) => {
+    if (!l) return; const sh = l.userData.shoe, len = l.userData.len || .6;
+    const pt = P.point && P.point.includes(k), th = P.thigh && P.thigh.includes(k);
+    l.scale.y = th ? .55 : 1;
+    if (!sh) return;
+    if (pt) { sh.scale.set(.8, 1.7, .7); sh.position.set(0, -len - .05, 0); }
+    else { sh.scale.set(1, .6, 1.6); sh.position.set(0, -len - .01, .03); }
+  });
   const parts = [['armL', d.armL], ['armR', d.armR], ['legL', d.legL], ['legR', d.legR], ['body', d.body]];
   if (!dur) { parts.forEach(([k, o]) => o.rotation.set(...P[k])); return Promise.resolve(); }
   return Promise.all(parts.map(([k, o]) => rot(o, P[k], dur)));
@@ -707,7 +735,7 @@ markArrow.rotation.x = Math.PI;
 markRing.visible = markArrow.visible = false; scene.add(markRing, markArrow);
 let mark = null;
 const markV = new THREE.Vector3();
-function setMark(obj, h, r) { mark = obj ? { obj, h: h || 1.8, r: r === undefined ? .55 : r } : null; markArrow.visible = !!obj; markRing.visible = !!obj && !!(mark && mark.r); }
+function setMark(obj, h, r, as, col) { mark = obj ? { obj, h: h || 1.8, r: r === undefined ? .55 : r, as: as || 1 } : null; markArrow.scale.setScalar(mark ? mark.as : 1); markArrow.material.color.setHex(col || 0xF2C46D); markRing.material.color.setHex(col || 0xF2C46D); markArrow.visible = !!obj; markRing.visible = !!obj && !!(mark && mark.r); }
 function isVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
 /* a larger invisible area around each character so small fingers can hit it */
 function addHitArea(g, r, h) {
@@ -737,7 +765,7 @@ function loop(now) {
   if (mark) {
     mark.obj.getWorldPosition(markV); const s = 1 + Math.sin(clock * 5) * .12;
     markRing.position.set(markV.x, markV.y + .04, markV.z); markRing.scale.setScalar(s * (mark.r || .55) / .55);
-    markArrow.position.set(markV.x, markV.y + mark.h + .25 + Math.abs(Math.sin(clock * 4)) * .18, markV.z);
+    markArrow.position.set(markV.x, markV.y + mark.h + .25 * mark.as + Math.abs(Math.sin(clock * 4)) * .18 * mark.as, markV.z);
   }
   if (dancersSpin && !REDUCE) snowDancers.forEach((d, k) => d.rotation.y += .04 + k * .01);
   /* camera = base position, turned by the viewer's drag and pinch */
@@ -1011,7 +1039,8 @@ function addSkip(fn) {
   $('actions').appendChild(b);
 }
 /* wait until the child taps one of objs (the first one glows). resolves with the tapped object */
-function waitTap(i, text, objs, h, cy) {
+function waitTap(i, text, objs, h, cy, opt) {
+  opt = opt || {};
   return new Promise(res => {
     let done = false, ft;
     const finish = o => {
@@ -1021,8 +1050,8 @@ function waitTap(i, text, objs, h, cy) {
     };
     objs.forEach(o => o.userData.tap = () => finish(o));
     targetInfo = { obj: objs[0], at: objs[0], cy: cy === undefined ? .8 : cy };
-    setMark(objs[0], h || 1.8, .55); tapEnabled = true;
-    say(text); show(chap(i), text, []);
+    setMark(opt.mark || objs[0], h || 1.8, opt.r === undefined ? .55 : opt.r, opt.as, opt.color); tapEnabled = true;
+    say(text); show(typeof i === 'string' ? i : chap(i), text, []);
     ft = setTimeout(() => { if (!done) addSkip(() => finish(objs[0])); }, 7000);
   });
 }
@@ -1070,8 +1099,45 @@ function waitTaps(i, text, n, onTap) {
 function bow(o, body) { const t = body || o; return rot(t, [.45, t.rotation.y, 0], 450).then(() => rot(t, [0, t.rotation.y, 0], 450)); }
 
 /* ---------- stage ---------- */
+async function guestsArrive() {
+  room.visible = false; introNut.visible = false; stage.visible = true; glow.intensity = 0;
+  const keep = { cp: clara.position.clone(), cr: clara.rotation.clone(), bg: scene.background.getHex(), snow: snowRate, nut: nut.visible };
+  street = street || buildStreet(); street.g.visible = true;
+  tree.visible = false; treeGifts.forEach(t2 => t2.visible = false); nut.visible = false;
+  clara.position.set(-1.6, 0, 1.0); clara.rotation.set(0, .5, 0);
+  scene.background.set(0x16244A); snowRate = .8;
+  /* frame Clara, her house and the street: on a narrow phone screen the camera steps back so nobody is cut off */
+  const halfW = Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+  const camZ = Math.min(11, Math.max(6.6, 1.0 + 1.9 / halfW));
+  camBase.set(-.9, 1.6 + (camZ - 6.6) * .08, camZ); camLook.set(-.9, 1.0, 0);
+  /* the guests start close by and set off as soon as the curtain opens */
+  street.walkers.forEach((w, k) => { w.visible = true; w.scale.setScalar(1); w.position.set(1.0 + k * .7, 0, .55 + (k % 2) * .45); w.rotation.y = -Math.PI / 2; });
+  walkFamilies(street, .45);
+  await Promise.all([pos(curtL, [-5.6, 1.8, 1.9], 1500), pos(curtR, [5.6, 1.8, 1.9], 1500)]);
+  await introLine('クリスマス・イブの よる。ゆきが ふる まちだよ。');
+  await introLine('みんな、クララの いえの パーティーに あつまって くるよ。わいわい、たのしそう！', null, 5000);
+  /* the last guests are inside: tap the door to go in with Clara */
+  street.door.rotation.set(0, 0, 0);
+  await setPose(clara, 'fifth', 500);
+  await waitTap('はじまり', 'クララも いえの まえで みんなを まって いるよ。さあ、パーティーに いこう！', [street.door, street.house], .02, undefined, { mark: street.doorMark, r: 0, as: .6, color: 0xFF5C8A });
+  await setPose(clara, 'rest', 300);
+  sfx.sparkle(); hidePanel();
+  await rot(street.door, [0, -1.4, 0], 600);
+  const inDoor = new THREE.Vector3(-2.3, 0, .75);
+  clara.rotation.set(0, Math.atan2(inDoor.x - clara.position.x, inDoor.z - clara.position.z), 0);
+  await pos(clara, [inDoor.x, 0, inDoor.z], 900);
+  await scl(clara, .01, 450);
+  await rot(street.door, [0, 0, 0], 450);
+  await Promise.all([pos(curtL, [-1.95, 1.8, 1.9], 1100), pos(curtR, [1.95, 1.8, 1.9], 1100)]);
+  /* back to the party room behind the closed curtain */
+  street.g.visible = false;
+  tree.visible = true; treeGifts.forEach(t2 => t2.visible = true); nut.visible = keep.nut;
+  clara.position.copy(keep.cp); clara.rotation.copy(keep.cr); clara.scale.setScalar(1);
+  scene.background.setHex(keep.bg); snowRate = keep.snow;
+}
 async function enterStage() {
   room.visible = false; introNut.visible = false; stage.visible = true; glow.intensity = 0;
+  await guestsArrive();
   camBase.set(0, 2.3, 10.5); camLook.set(0, 1.6, 0);
   await moveCam([0, 2.1, 8.2], [0, 1.4, 0], 1400);
   await ch1(); await ch2(); await ch3(); await ch4(); await ch5();
@@ -1472,6 +1538,8 @@ const P = {
   sStand: { side: 1, lF: 90, rF: 90, lU: -8, lA: 10, rU: 8, rA: 20, lT: 0, rT: 0 },
   tendu: { side: 1, lF: 90, rT: 25, rS: 25, rF: 42, lU: -80, lA: -88, rU: 60, rA: 80 },
   passe: { y: -4, lT: 0, lS: 0, lF: -30, rT: 60, rS: -66, rF: -66, lU: -60, lA: 95, rU: 60, rA: -95 },
+  snowP: { lU: -76, lA: -86, rU: 150, rA: -150, rT: 25, rS: 25, rF: 45 },
+  sugarP: { y: -10, lT: 0, lS: 0, lF: -14, rT: 60, rS: -66, rF: -66, lU: -150, lA: 150, rU: 150, rA: -150 },
   arab: { side: 1, lean: -12, lF: 90, rT: -92, rS: -92, rF: -96, lU: 122, lA: 112, rU: -98, rA: -96 },
   att: { side: 1, lean: -8, lF: 90, rT: -128, rS: -72, rF: -66, lU: -96, lA: -90, rU: 168, rA: 150 },
   jeteUp: { side: 1, y: -46, lean: -8, lT: -86, lS: -88, lF: -92, rT: 86, rS: 88, rF: 92, lU: -110, lA: -106, rU: 128, rA: 120 },
@@ -1480,7 +1548,7 @@ const P = {
 const mix = (a, b, t) => { const o = {}; const A = Object.assign({}, BASE, a), B = Object.assign({}, BASE, b); for (const k in BASE) o[k] = A[k] + (B[k] - A[k]) * t; o.side = B.side || A.side; return o; };
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 /* the model for each pose: [start, end] poses of the figure */
-const DEMO = { haut: ['bas', 'haut'], seconde: ['bas', 'seconde'], plie: ['seconde', 'plie'], passe: ['avant', 'passe'], arab: ['sStand', 'arab'] };
+const DEMO = { snowP: ['bas', 'snowP'], sugarP: ['bas', 'sugarP'], haut: ['bas', 'haut'], seconde: ['bas', 'seconde'], plie: ['seconde', 'plie'], passe: ['avant', 'passe'], arab: ['sStand', 'arab'] };
 function demoSvg(m, still) {
   const [a, b] = DEMO[m];
   const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '-10 0 220 225'); s.style.width = '100%'; s.style.height = '100%';
@@ -1609,12 +1677,12 @@ function matchPose(lmk, video, cv, ring, msg, splash, P) {
 return { demoSvg, startPose, stopPose, matchPose };
 })();
 const NARI = {
-  haut: { m: 'haut', name: 'アン・オー', pose3d: 'fifth', how: 'りょううでを あたまの うえで まるく して、あしは そろえて まっすぐ！',
+  haut: { m: 'snowP', name: 'ゆきの せいの ポーズ', pose3d: 'snowP', how: 'かたうでは うえ、かたうでは よこ。かたあしの つまさきを よこに のばしてね！',
     title: T('きみも ゆきの せいに なろう！', 'おうじさまも ゆきの せいに なろう！'),
-    seg: { lUp: -150, lFo: 150, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 0, rSh: 0 }, done: 'なりきった！ ゆきの せいみたい！' },
-  second: { m: 'seconde', name: 'ア・ラ・スゴンド', pose3d: 'second', how: 'りょううでを よこに ひろげて、あしは そろえて まっすぐ！',
+    seg: { lUp: -76, lFo: -86, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 25, rSh: 25 }, mirror: true, done: 'なりきった！ ゆきの せいみたい！' },
+  second: { m: 'sugarP', name: 'パッセ', pose3d: 'sugarP', how: 'りょううでを あたまの うえで まるく して、かたあしの つまさきを ひざに つけてね！',
     title: 'こんぺいとうの せいに なろう！',
-    seg: { lUp: -75, lFo: -85, rUp: 75, rFo: 85, lTh: 0, lSh: 0, rTh: 0, rSh: 0 }, done: 'なりきった！ こんぺいとうの せいみたい！' }
+    seg: { lUp: -150, lFo: 150, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 75, rSh: -60 }, mirror: true, done: 'なりきった！ こんぺいとうの せいみたい！' }
 };
 let poseLmk = null;
 /* the 3D models strike the pose; the child watches the model, then copies it in front of the camera
@@ -1650,7 +1718,7 @@ async function becomePose(i, N, models) {
       $('poseTitle').textContent = 'しろい せんに からだを あわせて、' + N.name + '！'; say($('poseTitle').textContent);
       let skip; const skipP = new Promise(r => { skip = r; });
       const sk = mk('つぎへ すすむ', 'ghost', () => skip(false));
-      ok = await Promise.race([PoseKit.matchPose(poseLmk, $('poseVideo'), $('poseCv'), ring, $('poseMsg'), $('poseSplash'), { seg: N.seg }), skipP]);
+      ok = await Promise.race([PoseKit.matchPose(poseLmk, $('poseVideo'), $('poseCv'), ring, $('poseMsg'), $('poseSplash'), { seg: N.seg, mirror: N.mirror }), skipP]);
       sk.remove(); PoseKit.stopPose($('poseVideo'));
       await wait(ok ? 900 : 0);
       cam.hidden = true; ring.hidden = true; $('poseSplash').hidden = true;
@@ -1685,7 +1753,7 @@ function bigChoice(q, opts, extra, foot) {
   return new Promise(res => {
     opts.forEach(o => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pick-card';
-      const e = document.createElement('span'); e.className = 'pe'; e.textContent = o.e; const t = document.createElement('span'); t.className = 'pt'; t.textContent = o.t;
+      const e = document.createElement('span'); e.className = 'pe'; e.textContent = o.e; const t = document.createElement('span'); t.className = 'pt'; t.textContent = o.t; if (String(o.t).replace(/\s/g, '').length > 7) t.classList.add('long');
       b.append(e, t); b.addEventListener('click', () => { audio(); sfx.pop(); res(o.value); });
       g.appendChild(b);
     });
@@ -1736,9 +1804,10 @@ function makeWalker(adult, dress, cloak) {
   const w = makeClara(adult), u = w.userData;
   u.dress.color.set(dress);
   const cl = M(cloak);
-  u.body.add(mesh(new THREE.ConeGeometry(adult ? .44 : .38, adult ? 1.05 : .82, 14, 1, true), cl, 0, adult ? .86 : .74, -.05));
+  /* a slim cape from the shoulders to the middle of the skirt, so the walkers keep the same shape as the other dancers */
+  u.body.add(mesh(new THREE.CylinderGeometry(.12, adult ? .3 : .27, adult ? .55 : .45, 14, 1, true), cl, 0, adult ? .84 : .7, -.02));
   const r = adult ? .15 : .19;
-  const hood = mesh(new THREE.SphereGeometry(r * 1.22, 14, 10, 0, Math.PI * 2, 0, Math.PI * .62), cl, 0, .02, -.03); hood.rotation.x = -.55; u.head.add(hood);
+  const hood = mesh(new THREE.SphereGeometry(r * 1.08, 14, 10, 0, Math.PI * 2, 0, Math.PI * .58), cl, 0, .015, -.025); hood.rotation.x = -.5; u.head.add(hood);
   u.ribbon.visible = false;
   return w;
 }
@@ -1748,10 +1817,11 @@ function buildStreet() {
   g.add(mesh(new THREE.BoxGeometry(8.6, .06, 4.6), M(0xEEF3FA), 0, .03, 0));
   const lit = new THREE.MeshBasicMaterial({ color: 0xFFD98A });
   /* the painted flats ("kakiwari") at the back: flat houses */
-  [[-0.6, 1.3, 1.7, 0x3B3A6E], [.8, 1.0, 1.3, 0x4A3A6A], [2.0, 1.2, 1.9, 0x2F3F6E], [3.3, 1.1, 1.5, 0x4B3F86]].forEach(([x, w, hgt, col]) => {
+  [[-0.6, 1.3, 1.7, 0x3B3A6E, 0xA0524E], [.8, 1.0, 1.3, 0x4A3A6A, 0x7E5A8E], [2.0, 1.2, 1.9, 0x2F3F6E, 0x9A6A4A], [3.3, 1.1, 1.5, 0x4B3F86, 0x8E4A6A]].forEach(([x, w, hgt, col, rc]) => {
     const f = new THREE.Group(); f.position.set(x, 0, -1.95);
     f.add(mesh(new THREE.BoxGeometry(w, hgt, .05), M(col), 0, hgt / 2, 0));
-    const roof = mesh(new THREE.ConeGeometry(w * .74, w * .55, 4), M(0x2A2152), 0, hgt + w * .27, 0); roof.rotation.y = Math.PI / 4; roof.scale.z = .05; f.add(roof);
+    const roof = mesh(new THREE.ConeGeometry(w * .74, w * .55, 4), M(rc), 0, hgt + w * .27, 0); roof.rotation.y = Math.PI / 4; roof.scale.z = .05; f.add(roof);
+    f.add(mesh(new THREE.BoxGeometry(w * 1.06, .05, .06), M(0xFFFFFF), 0, hgt + .01, .01));
     const sn = mesh(new THREE.ConeGeometry(w * .5, w * .3, 4), M(0xFFFFFF), 0, hgt + w * .42, .01); sn.rotation.y = Math.PI / 4; sn.scale.z = .05; f.add(sn);
     for (let k = 0; k < 2; k++) f.add(mesh(new THREE.BoxGeometry(.18, .22, .02), lit, (k - .5) * w * .45, hgt * .62, .04));
     g.add(f);
@@ -1761,9 +1831,13 @@ function buildStreet() {
   house.add(mesh(new THREE.BoxGeometry(2.0, 1.9, 1.4), M(0xB5775A), 0, .95, 0));
   const roof = mesh(new THREE.ConeGeometry(1.6, .9, 4), M(0x8E2A3A), 0, 2.35, 0); roof.rotation.y = Math.PI / 4; roof.scale.z = .75; house.add(roof);
   const roofSnow = mesh(new THREE.ConeGeometry(1.3, .5, 4), M(0xFFFFFF), 0, 2.62, 0); roofSnow.rotation.y = Math.PI / 4; roofSnow.scale.z = .75; house.add(roofSnow);
-  house.add(mesh(new THREE.BoxGeometry(.5, .9, .06), M(0x5A3520), .45, .45, .72));
+  /* the front door swings on its hinge (left edge) */
+  const door = new THREE.Group(); door.position.set(.2, .45, .72); house.add(door);
+  door.add(mesh(new THREE.BoxGeometry(.5, .9, .06), M(0x5A3520), .25, 0, 0));
+  door.add(mesh(new THREE.SphereGeometry(.035, 8, 6), M(0xF2C46D), .42, 0, .05));
+  const doorMark = new THREE.Object3D(); doorMark.position.set(.45, .9, .8); house.add(doorMark);
   house.add(mesh(new THREE.SphereGeometry(.04, 8, 6), M(0xF2C46D), .62, .45, .76));
-  [[-.5, 1.25], [.45, 1.4], [-.5, .55]].forEach(([x, y]) => { house.add(mesh(new THREE.BoxGeometry(.38, .42, .04), lit, x, y, .72)); house.add(mesh(new THREE.BoxGeometry(.02, .42, .05), M(0xFFFFFF), x, y, .73)); });
+  [[-.5, 1.35], [.45, 1.55], [-.5, .55]].forEach(([x, y]) => { house.add(mesh(new THREE.BoxGeometry(.38, .42, .04), lit, x, y, .72)); house.add(mesh(new THREE.BoxGeometry(.02, .42, .05), M(0xFFFFFF), x, y, .73)); });
   house.add(mesh(new THREE.BoxGeometry(.9, .12, .4), M(0xD8D4E0), .45, .06, .95));
   [-1, 1].forEach(s2 => { house.add(mesh(new THREE.BoxGeometry(.12, .75, .12), M(0x3B3A4A), .45 + s2 * .62, .37, 1.35)); house.add(mesh(new THREE.SphereGeometry(.09, 10, 8), lit, .45 + s2 * .62, .82, 1.35)); });
   g.add(house);
@@ -1776,12 +1850,12 @@ function buildStreet() {
     makeWalker(true, 0xF29BB7, 0x6B3E8A), makeWalker(false, 0x8FD3A8, 0xA3263D)
   ];
   walkers.forEach((w, k) => { w.position.set(4.6 + k * .75, 0, .55 + (k % 2) * .45); w.rotation.y = -Math.PI / 2; g.add(w); });
-  return { g, walkers, house };
+  return { g, walkers, house, door, doorMark };
 }
-async function walkFamilies(st) {
+async function walkFamilies(st, gap) {
   const door = new THREE.Vector3(-2.3, 0, .75);
   st.walkers.forEach((w, k) => {
-    const delay = k * .9, sp = w.userData.adult ? .9 : 1.05;
+    const delay = k * (gap || .9), sp = w.userData.adult ? .9 : 1.05;
     let t = -delay, inside = false;
     const step = dt => {
       t += dt; if (t < 0) return;
