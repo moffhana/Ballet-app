@@ -201,8 +201,15 @@ let voiceOn = true, actx = null;
 function say(t) {
   lastSaid = t;
   if (!voiceOn) return;
-  try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[（(].*?[）)]/g, '')); u.lang = 'ja-JP'; u.rate = 0.92; u.pitch = 1.15; s.speak(u); } catch (e) {}
+  try { const s = window.speechSynthesis; if (!s) return; s.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[（(].*?[）)]/g, '')); u.lang = 'ja-JP'; u.rate = 0.92; u.pitch = 1.15; u.onstart = wakeAudio; u.onend = wakeAudio; u.onerror = wakeAudio; s.speak(u); } catch (e) {}
 }
+/* iPhone: the voice can pause the page's music (the audio player gets "interrupted"). Start it again right away. */
+function wakeAudio() {
+  try { if (actx && actx.state !== 'running' && actx.state !== 'closed') actx.resume(); } catch (e) {}
+  try { if (window.__silentEl && window.__silentEl.paused && speechReady) window.__silentEl.play().catch(() => {}); } catch (e) {}
+  try { if (loopEl && loopEl.paused) loopEl.play().catch(() => {}); } catch (e) {}
+}
+setInterval(wakeAudio, 400);
 
 /* phones only allow speech that starts from a tap: the first tap on the page speaks whatever was waiting */
 let speechReady = false, lastSaid = '';
@@ -214,7 +221,7 @@ document.addEventListener('pointerdown', () => {
 /* iPhone: when the side switch is on silent, sounds made with Web Audio are muted unless the page asks to play
    like a music player. Ask for that (newer iPhones), and keep a silent sound looping (older iPhones). */
 function playbackSession() {
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  
   try { if (!window.__silentEl) { const el = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); el.loop = true; el.volume = 0.01; el.setAttribute('playsinline', ''); window.__silentEl = el; } window.__silentEl.play().catch(() => {}); } catch (e) {}
 }
 document.addEventListener('pointerdown', playbackSession, true);
