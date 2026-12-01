@@ -572,8 +572,8 @@ function makeOpenBox(w, h, d, col, rib) {
   g.add(mesh(new THREE.BoxGeometry(w * .18, h + .005, .012), rb, 0, h / 2, -d / 2 - .004));
   g.add(mesh(new THREE.BoxGeometry(.012, h + .005, d * .18), rb, w / 2 + .004, h / 2, 0));
   g.add(mesh(new THREE.BoxGeometry(.012, h + .005, d * .18), rb, -w / 2 - .004, h / 2, 0));
-  /* soft tissue paper poking out of the top */
-  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; const c = mesh(new THREE.ConeGeometry(w * .1, h * .3, 5), M(0xFCE7EE), Math.cos(a) * w * .36, h - h * .05, Math.sin(a) * d * .36); c.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); g.add(c); }
+  /* the inside: a plain white box sitting just below the rim */
+  g.add(mesh(new THREE.BoxGeometry(w - 2 * t - .02, h * .8, d - 2 * t - .02), M(0xFFFFFF), 0, h * .4 + t, 0));
   return g;
 }
 
