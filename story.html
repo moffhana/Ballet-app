@@ -1584,7 +1584,9 @@ async function startPose(video) {
       if (!vision) throw new Error('lib');
       const files = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
       const opts = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate: d }, runningMode: 'VIDEO', numPoses: 1 });
-      landmarker = await Promise.race([vision.PoseLandmarker.createFromOptions(files, opts('GPU')).catch(() => vision.PoseLandmarker.createFromOptions(files, opts('CPU'))), wait(20000).then(() => null)]);
+      const tryMake = (d, ms) => Promise.race([vision.PoseLandmarker.createFromOptions(files, opts(d)).catch(() => null), wait(ms).then(() => null)]);
+      landmarker = await tryMake('GPU', 8000);
+      if (!landmarker) landmarker = await tryMake('CPU', 30000);
     }
   } catch (e) { landmarker = null; }
   if (!landmarker) { stopPose(video); return { lmk: null, why: 'ポーズを みる しくみを よみこめなかった' }; }
@@ -1662,7 +1664,7 @@ function matchPose(lmk, video, cv, ring, msg, splash, P) {
           g.fillStyle = '#F2C46D'; g.beginPath(); g.arc(X(lm[0]), Y(lm[0]), 10, 0, 7); g.fill();
         }
       } catch (e) {}
-      const ok = seen && score >= .99 - (Object.keys(variants[0]).length > 4 ? .13 : 0);   /* all lines, or 7 of 8 */
+      const ok = seen && score >= (P.need || (.99 - (Object.keys(variants[0]).length > 4 ? .13 : 0)));   /* all lines, or 7 of 8 (6 of 8 for the fairy poses) */
       held = ok ? held + dt : Math.max(0, held - dt * 1.5);
       const p = Math.min(1, held / 1000);
       ring.style.setProperty('--p', p);
@@ -1684,10 +1686,17 @@ return { demoSvg, startPose, stopPose, matchPose };
 const NARI = {
   haut: { m: 'snowP', name: 'ゆきの せいの ポーズ', pose3d: 'snowP', how: 'かたうでは うえ、かたうでは よこ。かたあしの つまさきを よこに のばしてね！',
     title: T('きみも ゆきの せいに なろう！', 'おうじさまも ゆきの せいに なろう！'),
-    seg: { lUp: -76, lFo: -86, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 25, rSh: 25 }, mirror: true, done: 'なりきった！ ゆきの せいみたい！' },
+    seg: { lUp: -76, lFo: -86, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 20, rSh: 20 },
+    variants: [
+      { lUp: -76, lFo: -86, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 20, rSh: 20 },
+      { lUp: -76, lFo: -86, rUp: 150, rFo: -150, lTh: -20, lSh: -20, rTh: 0, rSh: 0 },
+      { rUp: 76, rFo: 86, lUp: -150, lFo: 150, lTh: -20, lSh: -20, rTh: 0, rSh: 0 },
+      { rUp: 76, rFo: 86, lUp: -150, lFo: 150, lTh: 0, lSh: 0, rTh: 20, rSh: 20 }],
+    tol: 40, vis: .3, need: .74, done: 'なりきった！ ゆきの せいみたい！' },
   second: { m: 'sugarP', name: 'パッセ', pose3d: 'sugarP', how: 'りょううでを あたまの うえで まるく して、かたあしの つまさきを ひざに つけてね！',
     title: 'こんぺいとうの せいに なろう！',
-    seg: { lUp: -150, lFo: 150, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 75, rSh: -60 }, mirror: true, done: 'なりきった！ こんぺいとうの せいみたい！' }
+    seg: { lUp: -150, lFo: 150, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 75, rSh: -60 }, mirror: true,
+    tol: 40, vis: .3, need: .74, done: 'なりきった！ こんぺいとうの せいみたい！' }
 };
 let poseLmk = null;
 /* the 3D models strike the pose; the child watches the model, then copies it in front of the camera
@@ -1713,8 +1722,10 @@ async function becomePose(i, N, models) {
   btns.innerHTML = '';
   let ok = false, usedCam = false;
   if (choice === 'cam') {
-    note.textContent = 'カメラを じゅんびしているよ…';
+    note.textContent = 'カメラを じゅんびしているよ…（はじめては すこし じかんが かかるよ）';
+    demo.hidden = true; cam.hidden = false;
     const res = await PoseKit.startPose($('poseVideo'));
+    if (!res.lmk) { cam.hidden = true; demo.hidden = false; }
     if (res.lmk) {
       poseLmk = res.lmk; usedCam = true;
       demo.hidden = true; cam.hidden = false;
@@ -1723,7 +1734,7 @@ async function becomePose(i, N, models) {
       $('poseTitle').textContent = 'しろい せんに からだを あわせて、' + N.name + '！'; say($('poseTitle').textContent);
       let skip; const skipP = new Promise(r => { skip = r; });
       const sk = mk('つぎへ すすむ', 'ghost', () => skip(false));
-      ok = await Promise.race([PoseKit.matchPose(poseLmk, $('poseVideo'), $('poseCv'), ring, $('poseMsg'), $('poseSplash'), { seg: N.seg, mirror: N.mirror }), skipP]);
+      ok = await Promise.race([PoseKit.matchPose(poseLmk, $('poseVideo'), $('poseCv'), ring, $('poseMsg'), $('poseSplash'), { seg: N.seg, mirror: N.mirror, variants: N.variants, tol: N.tol, vis: N.vis, need: N.need }), skipP]);
       sk.remove(); PoseKit.stopPose($('poseVideo'));
       await wait(ok ? 900 : 0);
       cam.hidden = true; ring.hidden = true; $('poseSplash').hidden = true;
