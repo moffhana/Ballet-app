@@ -1107,13 +1107,18 @@ async function guestsArrive() {
   clara.position.set(-1.6, 0, 1.0); clara.rotation.set(0, .5, 0);
   scene.background.set(0x16244A); snowRate = .8;
   /* frame Clara, her house and the street: on a narrow phone screen the camera steps back so nobody is cut off */
-  const halfW = Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+  const halfV = Math.tan(camera.fov * Math.PI / 360), halfW = halfV * camera.aspect;
   const camZ = Math.min(11, Math.max(6.6, 1.0 + 1.9 / halfW));
-  camBase.set(-.9, 1.6 + (camZ - 6.6) * .08, camZ); camLook.set(-.9, 1.0, 0);
-  /* the guests start close by and set off as soon as the curtain opens */
+  /* first the whole stage, so the red curtain is seen opening */
+  const wideD = Math.min(24, Math.max(4.4 / halfW, 2.3 / halfV));
+  camBase.set(0, 1.9, 1.9 + wideD); camLook.set(0, 1.8, 1.9); view.yaw = 0; view.pitch = 0; view.zoom = 1;
+  /* the guests wait at the right side and set off as the camera moves in */
   street.walkers.forEach((w, k) => { w.visible = true; w.scale.setScalar(1); w.position.set(1.0 + k * .7, 0, .55 + (k % 2) * .45); w.rotation.y = -Math.PI / 2; });
+  await wait(500);
+  await Promise.all([pos(curtL, [-5.6, 1.8, 1.9], 1800), pos(curtR, [5.6, 1.8, 1.9], 1800)]);
+  await wait(400);
   walkFamilies(street, .45);
-  await Promise.all([pos(curtL, [-5.6, 1.8, 1.9], 1500), pos(curtR, [5.6, 1.8, 1.9], 1500)]);
+  await moveCam([-.9, 1.6 + (camZ - 6.6) * .08, camZ], [-.9, 1.0, 0], 1800);
   await introLine('クリスマス・イブの よる。ゆきが ふる まちだよ。');
   await introLine('みんな、クララの いえの パーティーに あつまって くるよ。わいわい、たのしそう！', null, 5000);
   /* the last guests are inside: tap the door to go in with Clara */
@@ -1831,6 +1836,10 @@ function buildStreet() {
   house.add(mesh(new THREE.BoxGeometry(2.0, 1.9, 1.4), M(0xB5775A), 0, .95, 0));
   const roof = mesh(new THREE.ConeGeometry(1.6, .9, 4), M(0x8E2A3A), 0, 2.35, 0); roof.rotation.y = Math.PI / 4; roof.scale.z = .75; house.add(roof);
   const roofSnow = mesh(new THREE.ConeGeometry(1.3, .5, 4), M(0xFFFFFF), 0, 2.62, 0); roofSnow.rotation.y = Math.PI / 4; roofSnow.scale.z = .75; house.add(roofSnow);
+  /* the doorway: a warm light from the party inside, hidden while the door is shut */
+  const way = new THREE.Mesh(new THREE.PlaneGeometry(.48, .88), new THREE.MeshBasicMaterial({ color: 0xFFC77A }));
+  way.position.set(.45, .45, .705); house.add(way);
+  house.add(mesh(new THREE.BoxGeometry(.6, .06, .08), M(0x5A3520), .45, .92, .72));
   /* the front door swings on its hinge (left edge) */
   const door = new THREE.Group(); door.position.set(.2, .45, .72); house.add(door);
   door.add(mesh(new THREE.BoxGeometry(.5, .9, .06), M(0x5A3520), .25, 0, 0));
