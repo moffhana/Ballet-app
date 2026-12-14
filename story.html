@@ -1959,6 +1959,14 @@ async function ch2() {
   smallMice.forEach(m => { m.visible = false; });
   await pos(mouse, [2.3, 0, .2], 600);
   await pos(nut, [1.2, 0, .4], 500);
+  /* bring Clara into the picture before she throws, so everyone can see who throws the slipper:
+     the camera steps back until Clara, the nutcracker and the Mouse King all fit, even on a narrow phone screen */
+  {
+    const halfW = Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+    const cz = Math.min(11, Math.max(6.4, .8 + 2.0 / halfW));
+    clara.rotation.set(0, .6, 0);
+    await Promise.all([pos(clara, [-.35, 0, .7], 700), moveCam([.95, 1.7, cz], [.95, 1.0, 0], 900)]);
+  }
   await waitTap(1, T('くるみわりにんぎょうが あぶない！ ねずみの おうさまを タップして、クララの スリッパを なげよう！', 'ねずみの おうさまが つよい！ クララが たすけて くれるよ。おうさまを タップして、スリッパを なげて もらおう！'), [mouse], 1.8);
   /* Clara throws her slipper (as in the ballet) */
   const cd = clara.userData; rot(cd.armR, [0, 0, 2.6], 200).then(() => rot(cd.armR, [0, 0, .25], 400));
