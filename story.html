@@ -394,8 +394,9 @@ function unlockAll() {
   const a = audio();
   try { if (a) { const b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); if (a.state !== 'running') a.resume(); } } catch (e) {}
   if (!speechReady) { speechReady = true; preloadVoices(); }
-  try { const ss = window.speechSynthesis; if (ss && !ss.speaking) { const u = new SpeechSynthesisUtterance('　'); u.volume = 0; ss.speak(u); } } catch (e) {}
 }
+/* iPhone can pause the sound (e.g. after the reading voice, or when the screen turns): quietly wake it up again */
+setInterval(() => { try { if (actx && speechReady && !ttsHold && actx.state !== 'running' && !(window.speechSynthesis && speechSynthesis.speaking)) actx.resume(); } catch (e) {} }, 1000);
 function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended' && !ttsHold) actx.resume(); } catch (e) {} return actx; }
 function tone(freq, start, dur, type, vol) {
   const a = audio(); if (!a) return;
