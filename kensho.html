@@ -1975,7 +1975,7 @@ async function ch2() {
   await tween(700, p => { sl.position.lerpVectors(a, b, p); sl.position.y += Math.sin(p * Math.PI) * 1.2; sl.rotation.x = p * 12; }, p => p);
   stage.remove(sl); sfx.right(); burst(b, 0xF5B7C8);
   await rot(mouse, [0, 0, -1.2], 400); await pos(mouse, [6, 0, .2], 800); mouse.rotation.set(0, 0, 0);
-  await narrate(1, 'やった！ スリッパが あたって、ねずみの おうさまは にげていったよ。');
+  await Promise.all([narrate(1, 'やった！ スリッパが あたって、ねずみの おうさまは にげていったよ。'), rot(clara, [0, 0, 0], 500)]);   /* Clara faces the front again */
   stopScene(); scene.background.set(0x1B1636);
   await waitTap(1, 'あれ？ くるみわりにんぎょうの ようすが…？ さわってみて', [nut], 2.0);
   sfx.sparkle(); burst(new THREE.Vector3(1.2, 1.2, .4), 0xFFFFFF);
@@ -2105,6 +2105,7 @@ function prepChapter(n) {
     clara.position.set(-5, 0, -.4); scene.background.set(0x120E26);
   }
   if (n >= 3) {
+    clara.rotation.set(0, 0, 0);
     nut.scale.setScalar(NUT_BIG); princeColors(); bandage.visible = false;
     nut.position.set(1.2, 0, .4); clara.position.set(-.8, 0, .4); mouse.position.set(6, 0, .2);
   }
