@@ -131,18 +131,69 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .pose-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .pose-note { font-size: 11.5px; color: var(--soft); text-align: center; margin: 0; }
 .loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 16px; color: var(--soft); }
+/* "which part of ballet do you like?" — a game-style select screen: big rotating figure on a pedestal, small cursor row below */
+.sv { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; justify-content: space-between; pointer-events: auto; touch-action: none; }
+.sv[hidden] { display: none !important; }
+.sv-top { padding: calc(60px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); text-align: center; }
+.sv-q { font-size: clamp(19px, 5vw, 24px); font-weight: 900; margin: 0; text-shadow: 0 2px 10px rgba(0,0,0,.45); }
+.sv-sub { font-size: 13px; color: var(--soft); margin: 4px 0 0; }
+.sv-bottom { padding: 0 max(12px, env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sv-name { text-align: center; }
+.sv-title { font-size: clamp(26px, 7vw, 34px); font-weight: 900; color: var(--gold); text-shadow: 0 2px 12px rgba(0,0,0,.5); line-height: 1.2; }
+.sv-desc { font-size: 15px; font-weight: 700; margin-top: 2px; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.sv-like { font: inherit; font-size: 19px; font-weight: 900; min-height: 52px; padding: 8px 26px; border-radius: 999px; cursor: pointer;
+  color: var(--cream); background: rgba(27,22,54,.6); border: 2.5px solid #F29BB7; transition: transform .15s, background .2s; }
+.sv-like[aria-pressed="true"] { background: #F29BB7; color: var(--ink); transform: scale(1.06); }
+.sv-row { display: flex; align-items: center; gap: 6px; width: min(560px, 100%); }
+.sv-arrow { font: inherit; font-size: 22px; font-weight: 900; color: var(--cream); background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.3); border-radius: 50%; width: 40px; height: 40px; flex: 0 0 auto; cursor: pointer; }
+.sv-tiles { flex: 1; min-width: 0; display: flex; justify-content: center; gap: 6px; }
+.sv-tile { position: relative; flex: 1 1 0; max-width: 64px; aspect-ratio: 1; border-radius: 14px; border: 2px solid rgba(255,255,255,.25); background: rgba(27,22,54,.7);
+  font-size: clamp(20px, 6vw, 28px); display: grid; place-items: center; cursor: pointer; padding: 0; color: inherit; transition: transform .15s, border-color .15s; }
+.sv-tile.cur { border-color: var(--gold); transform: translateY(-4px) scale(1.08); box-shadow: 0 0 0 3px rgba(242,196,109,.35); }
+.sv-tile.cur::before { content: '▼'; position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 13px; color: var(--gold); animation: svb .8s ease-in-out infinite alternate; }
+@keyframes svb { to { top: -15px; } }
+.sv-tile .hv { position: absolute; right: -7px; top: -8px; width: 22px; height: 22px; border-radius: 50%; background: #F29BB7; color: var(--ink); font-size: 13px; font-weight: 900; line-height: 22px; text-align: center; display: none; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.sv-tile.on { background: rgba(242,155,183,.32); border-color: #F29BB7; }
+.sv-tile.on .hv { display: block; }
+.sv-count { min-height: 26px; margin-bottom: 10px; font-size: 15px; font-weight: 800; text-align: center; color: var(--cream); text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.sv-count .ic { font-size: 19px; letter-spacing: 2px; }
+.sv-count .n { color: #F29BB7; }
+.sv-done { margin-top: 2px; }
+.sv-done[disabled] { opacity: .45; }
+.sv-grades { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.sv-grades .btn { min-width: 92px; font-size: 20px; }
+.sv-center { flex: 1; display: grid; place-items: center; text-align: center; padding: 0 20px; }
+.sv-staff { position: fixed; inset: 0; z-index: 60; background: var(--night); overflow: auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); font-size: 14px; user-select: text; -webkit-user-select: text; }
+.sv-staff table { border-collapse: collapse; margin: 10px 0 16px; width: 100%; max-width: 520px; }
+.sv-staff th, .sv-staff td { border-bottom: 1px solid rgba(255,255,255,.15); padding: 6px 8px; text-align: left; }
+.sv-staff td.n { text-align: right; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
 </style>
 
 <canvas id="c" aria-label="くるみわりにんぎょうの 3Dの ぶたい"></canvas>
 <div class="loading" id="loading">じゅんびちゅう…</div>
 <div class="hud">
-  <div class="lefthud"><button class="sound" id="toLand" type="button" hidden>← あそびランド</button><div class="tag">試作 v0.12・仮の絵</div></div>
+  <div class="lefthud"><button class="sound" id="toLand" type="button" hidden>← あそびランド</button><div class="tag">試作 v0.13・仮の絵</div></div>
   <div class="stamps" id="stamps" aria-label="ものがたりの すすみぐあい"></div>
   <button class="sound" id="sound" type="button" aria-pressed="true">🔊 こえ</button>
 </div>
 <div class="title-card" id="titleCard" hidden><div class="en">The Nutcracker</div><div class="ja">くるみわりにんぎょう</div></div>
 <div class="talk" id="talk" aria-live="polite"></div>
+<div class="sv" id="sv" hidden>
+  <div class="sv-top"><p class="sv-q" id="svQ"></p><p class="sv-sub" id="svSub"></p></div>
+  <div class="sv-center" id="svCenter" hidden></div>
+  <div class="sv-bottom" id="svPick">
+    <div class="sv-name"><div class="sv-title" id="svTitle"></div><div class="sv-desc" id="svDesc"></div></div>
+    <button class="sv-like" id="svLike" type="button" aria-pressed="false">♡ すき！</button>
+    <div class="sv-count" id="svCount" aria-live="polite"></div>
+    <div class="sv-row">
+      <button class="sv-arrow" id="svPrev" type="button" aria-label="まえ">‹</button>
+      <div class="sv-tiles" id="svTiles"></div>
+      <button class="sv-arrow" id="svNext" type="button" aria-label="つぎ">›</button>
+    </div>
+    <button class="btn sv-done" id="svDone" type="button" disabled>きめた！ ▶</button>
+  </div>
+</div>
 <div class="hint" id="hint">プレゼントに さわってみてね</div>
 <div class="gamebar" id="gamebar" hidden aria-live="polite">
   <div class="gb-top"><span id="gbLabel"></span><span class="gb-time" id="gbTime"></span></div>
@@ -756,6 +807,7 @@ function loop(now) {
   movers.forEach(fn => fn(dt));
   for (let i = tweens.length - 1; i >= 0; i--) { const t = tweens[i]; const p = Math.min(1, (now - t.t0) / t.dur); t.fn(t.e(p)); if (p >= 1) { tweens.splice(i, 1); t.res(); } }
   clock += 1 / 60;
+  if (SV.on) { svFrame(dt); requestAnimationFrame(loop); return; }
   if (mode === 'gift' && !REDUCE) { const w = (clock % 2.6) > 2 ? Math.sin(clock * 30) * .06 : 0; gift.rotation.z = w; gift.rotation.y = Math.sin(clock * .6) * .25; glow.intensity = 1.1 + Math.sin(clock * 3) * .5; }
   if (mode === 'book' && !REDUCE) { book.position.y = 1.35 + Math.sin(clock * 2) * .04; glow.intensity = 1 + Math.sin(clock * 3) * .4; }
   if (introNut.visible && !REDUCE) introNut.rotation.y += .01;
@@ -789,8 +841,218 @@ const bookCenter = new THREE.Object3D(); bookCenter.position.set(BW / 2, 0, 0); 
 setMark(gift, 1.35, .8); targetInfo = { obj: gift, at: gift, cy: .5 };
 requestAnimationFrame(loop);
 
+/* ---------- "バレエの どこが すき？" select screen (before and after playing) ----------
+   Records only the grade and the chosen answers, on this device (localStorage). No names, no pictures.
+   Staff view: open the page with #kiroku */
+const SV_KEY = 'kurumi-survey';
+const SV_OPTS = [
+  { id: 'dance', icon: '🩰', title: 'おどる こと', desc: 'からだを うごかすのが たのしい', bg: 0x3A2452 },
+  { id: 'story', icon: '📖', title: 'おはなし', desc: 'バレエの ものがたりが すき', bg: 0x2A2152 },
+  { id: 'costume', icon: '👗', title: 'いしょう', desc: 'きれいな チュチュや ドレス', bg: 0x4A2240 },
+  { id: 'music', icon: '🎵', title: 'おんがく', desc: 'バレエの きょくを きくのが すき', bg: 0x16244A },
+  { id: 'friends', icon: '🤝', title: 'ともだち', desc: 'みんなと いっしょに できる', bg: 0x24314A },
+  { id: 'watch', icon: '🎭', title: 'ぶたいを みる', desc: 'ほんものの バレエを みに いく', bg: 0x120E26 }
+];
+const SV = { on: false, cur: 0, picked: new Set(), t: 0 };
+let svRecord = null;
+const SV_SKIP = location.hash === '#nosurvey' || FROM_LAND || !!RPG || RPG_INTRO;
+
+/* the preview stage: its own scene and camera, drawn by the main loop while the screen is open */
+SV.scene = new THREE.Scene();
+SV.scene.background = new THREE.Color(SV_OPTS[0].bg);
+SV.cam = new THREE.PerspectiveCamera(30, 1, .1, 50);
+SV.cam.position.set(0, 1.25, 4.6); SV.cam.lookAt(0, .9, 0);
+SV.scene.add(new THREE.HemisphereLight(0xFFF4E0, 0x2A2152, .85));
+{ const key = new THREE.DirectionalLight(0xFFFFFF, .9); key.position.set(2, 4, 3); SV.scene.add(key);
+  const spot = new THREE.SpotLight(0xFFE9C0, 1.2, 12, .5, .6); spot.position.set(0, 5.5, 1.5); spot.target.position.set(0, 0, 0); SV.scene.add(spot, spot.target); }
+const svPed = new THREE.Group(); SV.scene.add(svPed);
+svPed.add(mesh(new THREE.CylinderGeometry(.8, .86, .12, 40), M(0x3E2F5C), 0, -.06, 0));
+{ const rim = mesh(new THREE.TorusGeometry(.81, .02, 6, 48), M(0xF2C46D), 0, 0, 0); rim.rotation.x = Math.PI / 2; svPed.add(rim); }
+const svTurn = new THREE.Group(); SV.scene.add(svTurn);
+const svFx = [];   /* per-frame animations of the current figure */
+
+function svDancer(color, adult, tutu) {
+  const d = adult ? makeDancer(color, true) : makeClara(false);
+  if (!adult) { d.userData.dress.color.set(color); if (tutu) { d.userData.longSkirt.visible = false; d.userData.tutu.visible = true; } }
+  return d;
+}
+/* builds the figure for one option; returns { g, tick(dt, t) } */
+const SV_BUILD = {
+  dance() {
+    const g = new THREE.Group(), c = svDancer(0xF29BB7, false, true); g.add(c);
+    const seq = ['arabesque', 'sugarP', 'snowP', 'fifth']; let k = -1;
+    return { g, tick(dt, t) { const n = Math.floor(t / 1.5) % seq.length; if (n !== k) { k = n; setPose(c, seq[n], 500); } c.position.y = Math.max(0, Math.sin(t * Math.PI / 1.5)) * .08; } };
+  },
+  story() {
+    const g = new THREE.Group();
+    const c = svDancer(0xF29BB7, false, false); c.position.set(-.42, 0, .1); c.rotation.y = .5; g.add(c);
+    const n = makeNutcracker(); n.scale.setScalar(.72); n.position.set(.5, 0, .1); n.rotation.y = -.5; g.add(n);
+    /* an open picture book floating between them */
+    const bk = new THREE.Group(); bk.position.set(0, 1.55, .35); g.add(bk);
+    const pm = new THREE.MeshStandardMaterial({ map: pageTex, roughness: .8 });
+    [-1, 1].forEach(s => { const p = new THREE.Mesh(new THREE.PlaneGeometry(.42, .55), pm); p.position.x = s * .215; p.rotation.y = -s * .28; bk.add(p); });
+    const cv = new THREE.Mesh(new THREE.BoxGeometry(.9, .58, .02), new THREE.MeshStandardMaterial({ map: coverTex, roughness: .7 })); cv.position.z = -.06; bk.add(cv);
+    setPose(c, 'first', 0);
+    return { g, tick(dt, t) { bk.position.y = 1.55 + Math.sin(t * 2) * .05; bk.rotation.y = Math.sin(t * .8) * .2; } };
+  },
+  costume() {
+    const g = new THREE.Group(), d = svDancer(0xF29BB7, true); g.add(d); setPose(d, 'second', 0);
+    const cols = [0xF29BB7, 0xFFFFFF, 0xC9A0F2, 0x8FB7F2, 0xF2C46D]; let k = -1;
+    return { g, tick(dt, t) { const n = Math.floor(t / 1.4) % cols.length; if (n !== k) { k = n; d.userData.dress.color.set(cols[n]); } } };
+  },
+  music() {
+    const g = new THREE.Group(), c = svDancer(0x8FB7F2, false, true); g.add(c); setPose(c, 'fifth', 0);
+    const noteM = M(0xF2C46D), notes = [];
+    for (let i = 0; i < 5; i++) {
+      const nt = new THREE.Group(); nt.add(mesh(new THREE.SphereGeometry(.07, 10, 8), noteM)); nt.children[0].scale.y = .75;
+      nt.add(mesh(new THREE.CylinderGeometry(.012, .012, .28, 6), noteM, .06, .14, 0));
+      nt.userData.a = i / 5 * Math.PI * 2; g.add(nt); notes.push(nt);
+    }
+    return { g, tick(dt, t) { notes.forEach((nt, i) => { const a = nt.userData.a + t * .7, y = ((t * .35 + i / 5) % 1); nt.position.set(Math.cos(a) * .75, .3 + y * 1.6, Math.sin(a) * .75); nt.scale.setScalar(.6 + Math.sin(y * Math.PI) * .6); }); } };
+  },
+  friends() {
+    const g = new THREE.Group(); const cols = [0xF29BB7, 0x8FB7F2, 0xC9A0F2], kids = [];
+    cols.forEach((col, i) => { const c = svDancer(col, false, true); c.scale.setScalar(.85); c.position.set((i - 1) * .55, 0, i === 1 ? .15 : -.05); setPose(c, 'second', 0); g.add(c); kids.push(c); });
+    return { g, tick(dt, t) { kids.forEach((c, i) => { c.position.y = Math.max(0, Math.sin(t * 3 + i * .9)) * .09; }); } };
+  },
+  watch() {
+    const g = new THREE.Group(), red = M(0x9A2338);
+    const cl = mesh(new THREE.BoxGeometry(.35, 1.9, .08), red, -.95, .95, -.35), cr = mesh(new THREE.BoxGeometry(.35, 1.9, .08), red, .95, .95, -.35);
+    g.add(cl, cr, mesh(new THREE.BoxGeometry(2.3, .22, .1), red, 0, 1.95, -.35));
+    const d = svDancer(0xFFFFFF, true); d.position.z = -.15; g.add(d);
+    /* two tiny audience heads in front, seen from behind */
+    [-.35, .35].forEach(x => { const h = mesh(new THREE.SphereGeometry(.13, 10, 8), M(0x5B3524), x, .55, .85); g.add(h); });
+    const seq = ['arabesque', 'fifth']; let k = -1;
+    return { g, tick(dt, t) { const n = Math.floor(t / 1.8) % 2; if (n !== k) { k = n; setPose(d, seq[n], 600); d.rotation.y = n ? 0 : Math.PI / 2; } } };
+  }
+};
+const svCache = {};
+function svShow(i) {
+  SV.cur = (i + SV_OPTS.length) % SV_OPTS.length; const o = SV_OPTS[SV.cur];
+  if (!svCache[o.id]) svCache[o.id] = SV_BUILD[o.id]();
+  if (SV.curG) svTurn.remove(SV.curG); SV.curG = svCache[o.id].g; svTurn.add(SV.curG); svTurn.rotation.y = -.5; SV.t = 0;
+  SV.scene.background.setHex(o.bg);
+  $('svTitle').textContent = o.title; $('svDesc').textContent = o.desc;
+  const on = SV.picked.has(o.id); $('svLike').setAttribute('aria-pressed', on); $('svLike').textContent = on ? '♥ すき！' : '♡ すき？';
+  [...$('svTiles').children].forEach((b, k) => { b.classList.toggle('cur', k === SV.cur); b.classList.toggle('on', SV.picked.has(SV_OPTS[k].id)); b.setAttribute('aria-current', k === SV.cur); });
+  $('svDone').disabled = SV.picked.size === 0;
+  $('svDone').textContent = SV.picked.size ? 'きめた！（' + SV.picked.size + 'こ） ▶' : 'きめた！ ▶';
+  svCountShow();
+  if (o.id === 'music') [523, 659, 784, 1047].forEach((f, k) => tone(f, k * .14, .25, 'triangle', .05)); else tone(700, 0, .05, 'triangle', .04);
+}
+function svFrame(dt) {
+  SV.t += dt; svTurn.rotation.y += dt * .5;
+  const c = svCache[SV_OPTS[SV.cur].id]; if (c) c.tick(dt, SV.t);
+  /* draw only into the clear band between the question and the controls, so nothing overlaps the figure */
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h);
+  renderer.setClearColor(SV.scene.background, 1); renderer.clear();
+  if ($('svPick').hidden) return;   /* grade question: background only */
+  const top = Math.round($('sv').querySelector('.sv-top').getBoundingClientRect().bottom) + 6;
+  const bot = Math.round($('svPick').getBoundingClientRect().top) - 4, fh = bot - top;
+  if (fh < 80) return;
+  renderer.setViewport(0, h - bot, w, fh); renderer.setScissor(0, h - bot, w, fh); renderer.setScissorTest(true);
+  /* fit a 2.3-unit-tall, 2.2-unit-wide box (figure + pedestal) whatever the screen shape */
+  const asp = w / fh, half = Math.tan(SV.cam.fov * Math.PI / 360), H = Math.max(2.3, 2.2 / asp);
+  SV.cam.aspect = asp; SV.cam.clearViewOffset(); SV.cam.updateProjectionMatrix();
+  const d = H / 2 / half; SV.cam.position.set(0, 1.05, d); SV.cam.lookAt(0, .92, 0);
+  renderer.render(SV.scene, SV.cam);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h);
+}
+/* tiles */
+SV_OPTS.forEach((o, k) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'sv-tile'; b.setAttribute('aria-label', o.title);
+  b.innerHTML = '<span></span><span class="hv">✓</span>'; b.firstChild.textContent = o.icon;
+  b.addEventListener('click', () => { if (k === SV.cur) svToggle(); else svShow(k); });
+  $('svTiles').appendChild(b);
+});
+/* shows what is chosen so far, so it is clear that more than one can be picked */
+function svCountShow() {
+  const el = $('svCount'); el.textContent = '';
+  if (!SV.picked.size) { el.textContent = '♡を おして、いくつでも えらぼう'; return; }
+  const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = SV_OPTS.filter(o => SV.picked.has(o.id)).map(o => o.icon).join('');
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = '（' + SV.picked.size + 'こ）';
+  el.append('えらんだ もの： ', ic, ' ', n);
+}
+function svToggle() {
+  const o = SV_OPTS[SV.cur];
+  if (SV.picked.has(o.id)) { SV.picked.delete(o.id); sfx.pop(); }
+  else { SV.picked.add(o.id); sfx.sparkle(); say(o.title + (SV.picked.size === 1 ? '、すき！ ほかにも すきな ものが あったら、いくつでも えらんでね' : '、すき！')); }
+  svShow(SV.cur);
+}
+$('svLike').addEventListener('click', svToggle);
+$('svPrev').addEventListener('click', () => svShow(SV.cur - 1));
+$('svNext').addEventListener('click', () => svShow(SV.cur + 1));
+/* swipe left / right on the stage */
+{ let x0 = null; const el = $('sv');
+  el.addEventListener('pointerdown', e => { if (e.target === el || e.target.id === 'svCenter') x0 = e.clientX; });
+  el.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) svShow(SV.cur + (dx < 0 ? 1 : -1)); });
+  window.addEventListener('keydown', e => { if (!SV.on || $('svPick').hidden) return; if (e.key === 'ArrowRight') svShow(SV.cur + 1); if (e.key === 'ArrowLeft') svShow(SV.cur - 1); if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); svToggle(); } });
+}
+function svOpen() { $('sv').hidden = false; SV.on = true; $('hint').classList.remove('show'); }
+function svClose() { $('sv').hidden = true; SV.on = false; }
+/* one choice screen: resolves with the chosen ids */
+function svAsk(q, sub, line) {
+  SV.picked = new Set(); $('svQ').textContent = q; $('svSub').textContent = sub;
+  $('svCenter').hidden = true; $('svPick').hidden = false; svOpen(); svShow(0); say(line);
+  return new Promise(res => { $('svDone').onclick = () => { if (!SV.picked.size) return; sfx.right(); res([...SV.picked]); }; });
+}
+/* the grade, asked once before playing */
+function svGrade() {
+  $('svQ').textContent = 'なんねんせい？'; $('svSub').textContent = 'あてはまる ところを おしてね';
+  $('svPick').hidden = true; const c = $('svCenter'); c.hidden = false; c.innerHTML = '<div class="sv-grades"></div>';
+  svOpen(); svShow(0); say('なんねんせい？');
+  return new Promise(res => {
+    [['1ねんせい', '1'], ['2ねんせい', '2'], ['3ねんせい', '3'], ['そのほか', 'other']].forEach(([t, v]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (v === 'other' ? ' ghost' : ''); b.textContent = t;
+      b.addEventListener('click', () => { sfx.pop(); c.hidden = true; res(v); }); c.firstChild.appendChild(b);
+    });
+  });
+}
+function svSave() {
+  if (!svRecord) return;
+  try { const all = JSON.parse(localStorage.getItem(SV_KEY) || '[]'); const i = all.findIndex(r => r.at === svRecord.at); if (i >= 0) all[i] = svRecord; else all.push(svRecord); localStorage.setItem(SV_KEY, JSON.stringify(all)); } catch (e) {}
+}
+async function surveyBefore() {
+  if (SV_SKIP) return;
+  mode = 'survey';
+  const grade = await svGrade();
+  const before = await svAsk('バレエの どんな ところが すき？', 'すきな ものは いくつ えらんでも いいよ！', 'バレエの どんな ところが すき？ すきな ものを ぜんぶ えらんでね');
+  svRecord = { at: Date.now(), grade, before, after: null }; svSave();
+  svClose();
+}
+async function surveyAfter() {
+  if (SV_SKIP || !svRecord) return;
+  const after = await svAsk('あそんでみて、バレエの どんな ところが すき？', 'いまの きもちで、いくつ えらんでも いいよ！', 'あそんで みて、バレエの どんな ところが すき？ いまの きもちで えらんでね');
+  svRecord.after = after; svSave();
+  svClose();
+}
+/* staff view: counts only */
+function svStaff() {
+  let all = []; try { all = JSON.parse(localStorage.getItem(SV_KEY) || '[]'); } catch (e) {}
+  const done = all.filter(r => r.after);
+  const cnt = (list, key, id) => list.filter(r => (r[key] || []).includes(id)).length;
+  const g = v => all.filter(r => r.grade === v).length;
+  const box = document.createElement('div'); box.className = 'sv-staff';
+  box.innerHTML = '<h2 style="margin:0 0 4px">きろく（このたんまつ）</h2><p style="margin:0;color:var(--soft)">名前は記録していません。最後まで遊んだ人だけで前後を比べています。</p>'
+    + '<table><tr><th>はじめた人数</th><td class="n">' + all.length + '</td></tr><tr><th>最後まで遊んだ人数</th><td class="n">' + done.length + '</td></tr>'
+    + '<tr><th>学年（小1／小2／小3／ほか）</th><td class="n">' + g('1') + '／' + g('2') + '／' + g('3') + '／' + g('other') + '</td></tr></table>'
+    + '<table><tr><th>えらんだもの</th><th>遊ぶ前</th><th>遊んだ後</th><th>ふえた</th></tr>'
+    + SV_OPTS.map(o => { const b = cnt(done, 'before', o.id), a = cnt(done, 'after', o.id); return '<tr><td>' + o.icon + ' ' + o.title + '</td><td class="n">' + b + '</td><td class="n">' + a + '</td><td class="n">' + (a - b > 0 ? '+' : '') + (a - b) + '</td></tr>'; }).join('')
+    + '</table><p style="color:var(--soft)">「おはなし」を新しく選んだ人：' + done.filter(r => !r.before.includes('story') && r.after.includes('story')).length + '人</p>'
+    + '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="svCopy">文字でコピー</button><button class="btn ghost" type="button" id="svClear">きろくを けす</button><button class="btn ghost" type="button" id="svBack">あそぶ画面へ</button></div><p id="svMsg" style="color:var(--soft)"></p>';
+  document.body.appendChild(box);
+  box.querySelector('#svCopy').onclick = () => { const txt = JSON.stringify(all); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { box.querySelector('#svMsg').textContent = 'コピーしました'; }).catch(() => { box.querySelector('#svMsg').textContent = txt; }); };
+  let sure = false;
+  box.querySelector('#svClear').onclick = e => { if (!sure) { sure = true; e.target.textContent = 'ほんとうに けす'; return; } try { localStorage.removeItem(SV_KEY); } catch (er) {} box.remove(); svStaff(); };
+  box.querySelector('#svBack').onclick = () => { location.hash = ''; location.reload(); };
+}
+
 /* ---------- opening ---------- */
-let hintT = setTimeout(() => $('hint').classList.add('show'), 1500);
+let hintT = null;
+window.__sv = { surveyAfter };
+if (location.hash === '#kiroku') svStaff();
+else (async () => { await surveyBefore(); mode = 'gift'; hintT = setTimeout(() => $('hint').classList.add('show'), 1500); })();
 async function onGiftTap() {
   if (mode !== 'gift') return; mode = 'busy'; clearTimeout(hintT); $('hint').classList.remove('show'); setMark(null); targetInfo = null;
   sfx.sparkle(); say('なにが はいって いるかな？');
@@ -1412,6 +1674,7 @@ async function ch5() {
   await narrate(4, 'これで おしまい。まくが しまるよ。さいごに もういちど おじぎ！', () => Promise.all([bow(clara, clara.userData.body), bow(nut), bow(plum, plum.userData.body)]));
   await Promise.all([pos(curtL, [-1.95, 1.8, 1.9], 1600), pos(curtR, [1.95, 1.8, 1.9], 1600)]);
   stopScene(); sfx.right(); burst(new THREE.Vector3(0, 3, 2)); burst(new THREE.Vector3(-2, 3, 2), 0xF29BB7); burst(new THREE.Vector3(2, 3, 2), 0x8FB7F2);
+  await surveyAfter();
   stampOn(4); stampNow(-1);
   say('おしまい！ ほんものの くるみわりにんぎょうも、みてみたく なった？');
   if (RPG) return;
