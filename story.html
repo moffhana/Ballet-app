@@ -70,6 +70,13 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .title-card .ja { font-size: clamp(20px, 5.5vw, 28px); font-weight: 900; margin-top: 4px; }
 .hint { position: fixed; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 15px; font-weight: 700; color: var(--soft); opacity: 0; transition: opacity 1s; pointer-events: none; }
 .hint.show { opacity: 1; }
+.spot { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity .5s; }
+.spot.on { opacity: 1; }
+/* the arrow for what to tap: drawn on top of the 3D picture, bright and glowing (also above the spotlight's darkening) */
+.spot-arrow { position: fixed; z-index: 0; pointer-events: none; left: 0; top: 0; transform: translate(-50%, -50%); font-size: 40px; line-height: 1; color: #FFD66B; text-shadow: 0 0 10px rgba(255,214,107,.95), 0 0 24px rgba(255,214,107,.7), 0 2px 4px rgba(0,0,0,.4); }
+.tapfx { position: fixed; z-index: 9000; pointer-events: none; width: 0; height: 0; }
+.tapfx i { position: absolute; left: 0; top: 0; font-style: normal; color: #FFF2B0; text-shadow: 0 0 8px #FFD66B, 0 0 16px rgba(255,214,107,.8); transform: translate(-50%, -50%) scale(.4); opacity: 1; animation: tapfx .5s ease-out forwards; }
+@keyframes tapfx { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); opacity: 0; } }
 .talk { position: fixed; left: 50%; top: calc(64px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); background: #FFF8EC; color: #3B2620; font-weight: 700; font-size: 15px; padding: 8px 14px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.3); pointer-events: none; opacity: 0; transition: opacity .3s; max-width: 86vw; text-align: center; z-index: 30; }
 .talk.show { opacity: 1; }
 .gamebar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(54px + env(safe-area-inset-top, 0px)); width: min(420px, calc(100% - 24px)); background: rgba(20,14,40,.82); border: 1.5px solid rgba(242,196,109,.5); border-radius: 18px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 5; }
@@ -146,15 +153,16 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .sv-like[aria-pressed="true"] { background: #F29BB7; color: var(--ink); transform: scale(1.06); }
 .sv-row { display: flex; align-items: center; gap: 6px; width: min(560px, 100%); }
 .sv-arrow { font: inherit; font-size: 22px; font-weight: 900; color: var(--cream); background: rgba(255,255,255,.1); border: 1.5px solid rgba(255,255,255,.3); border-radius: 50%; width: 40px; height: 40px; flex: 0 0 auto; cursor: pointer; }
-.sv-tiles { flex: 1; min-width: 0; display: flex; justify-content: center; gap: 6px; }
-.sv-tile { position: relative; flex: 1 1 0; max-width: 64px; aspect-ratio: 1; border-radius: 14px; border: 2px solid rgba(255,255,255,.25); background: rgba(27,22,54,.7);
-  font-size: clamp(20px, 6vw, 28px); display: grid; place-items: center; cursor: pointer; padding: 0; color: inherit; transition: transform .15s, border-color .15s; }
-.sv-tile.cur { border-color: var(--gold); transform: translateY(-4px) scale(1.08); box-shadow: 0 0 0 3px rgba(242,196,109,.35); }
-.sv-tile.cur::before { content: '▼'; position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 13px; color: var(--gold); animation: svb .8s ease-in-out infinite alternate; }
+.sv-tiles { width: min(460px, 100%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sv-tile { position: relative; min-height: 66px; border-radius: 16px; border: 2.5px solid rgba(255,255,255,.28); background: rgba(27,22,54,.75); font: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 6px 4px; color: inherit; transition: transform .15s, border-color .15s, background .15s; }
+.sv-tile .ti { font-size: clamp(24px, 7vw, 30px); line-height: 1; }
+.sv-tile .tl { font-size: 13px; font-weight: 800; line-height: 1.2; }
+.sv-tile.cur { box-shadow: 0 0 0 3px rgba(242,196,109,.55); }
 @keyframes svb { to { top: -15px; } }
-.sv-tile .hv { position: absolute; right: -7px; top: -8px; width: 22px; height: 22px; border-radius: 50%; background: #F29BB7; color: var(--ink); font-size: 13px; font-weight: 900; line-height: 22px; text-align: center; display: none; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
-.sv-tile.on { background: rgba(242,155,183,.32); border-color: #F29BB7; }
-.sv-tile.on .hv { display: block; }
+.sv-tile .hv { position: absolute; right: 6px; top: 4px; font-size: 18px; line-height: 1; color: rgba(255,255,255,.55); }
+.sv-tile.on { background: rgba(242,155,183,.38); border-color: #F29BB7; }
+.sv-tile.on .hv { color: #F29BB7; text-shadow: 0 0 6px rgba(0,0,0,.4); }
 .sv-count { min-height: 26px; margin-bottom: 10px; font-size: 15px; font-weight: 800; text-align: center; color: var(--cream); text-shadow: 0 1px 6px rgba(0,0,0,.5); }
 .sv-count .ic { font-size: 19px; letter-spacing: 2px; }
 .sv-count .n { color: #F29BB7; }
@@ -167,13 +175,59 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .sv-staff table { border-collapse: collapse; margin: 10px 0 16px; width: 100%; max-width: 520px; }
 .sv-staff th, .sv-staff td { border-bottom: 1px solid rgba(255,255,255,.15); padding: 6px 8px; text-align: left; }
 .sv-staff td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.ad { display: flex; justify-content: center; align-items: flex-start; }
+.ad-wrap { width: min(560px, 100%); display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; padding-block: 24px; }
+.ad-wrap.ad-left { align-items: stretch; text-align: left; }
+.ad-home .ad-wrap { min-height: 100%; justify-content: center; }
+.ad-en { font-family: Georgia, serif; font-style: italic; color: var(--gold); font-size: 22px; }
+.ad-title { margin: 0 0 10px; font-size: clamp(28px, 8vw, 40px); font-weight: 900; }
+.ad .btn { width: min(380px, 100%); }
+.ad-big { font-size: 22px; min-height: 64px; }
+.ad .btn { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; }
+.ad-bsub { font-size: 12px; font-weight: 700; opacity: .8; }
+.sv-staff td.n { white-space: nowrap; }
+.ad-modal { position: fixed; inset: 0; z-index: 61; background: rgba(8,5,20,.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ad-modal .ad-notice { background: #2A2152; box-shadow: 0 10px 40px rgba(0,0,0,.6); padding: 16px 14px; }
+.ad-modal .btn { width: 100%; }
+.ad-notice { box-sizing: border-box; width: min(380px, 100%); background: rgba(242,155,183,.14); border: 1.5px solid #F29BB7; border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; align-items: center; font-size: 14px; line-height: 1.5; }
+.ad-ntitle { font-weight: 900; color: #F29BB7; font-size: 16px; }
+.ad .btn.ad-stop { background: #C8384E; color: #fff; box-shadow: 0 4px 0 #7A1F2E; }
+.ad .btn.ad-off { opacity: .35; pointer-events: none; }
+.ad-note { color: var(--soft); font-size: 13px; line-height: 1.6; margin: 0; }
+.ad h2 { margin: 0; font-size: 20px; }
+.ad-sub { color: var(--soft); margin: 0; font-size: 14px; line-height: 1.6; }
+.ad-dots { font-size: 34px; letter-spacing: 10px; }
+.ad-dots.ng { color: #FF6F9C; animation: adshake .3s; }
+@keyframes adshake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.ad-keys { display: grid; grid-template-columns: repeat(3, 72px); gap: 10px; }
+.ad-key { font: inherit; font-size: 24px; font-weight: 800; height: 60px; border-radius: 16px; border: 2px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: var(--cream); cursor: pointer; }
+.ad-key.blank { visibility: hidden; }
+.ad-qbox { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.15); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ad-qt { font-weight: 800; font-size: 16px; }
+.ad-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-opt { font: inherit; font-size: 16px; font-weight: 800; min-height: 44px; padding: 6px 16px; border-radius: 999px; border: 2px solid rgba(255,255,255,.35); background: transparent; color: var(--cream); cursor: pointer; }
+.ad-opt.on { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.ad-other, .ad-memo { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.35); background: rgba(0,0,0,.25); color: var(--cream); width: 100%; box-sizing: border-box; }
+.ad-err { color: #FF8FB0; font-size: 13px; font-weight: 700; }
+.ad-tablewrap { width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.ad-card { border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 8px 10px; background: rgba(255,255,255,.04); }
+.ad-cap { font-weight: 900; color: var(--gold); }
+.sv-staff table.ad-ctable { margin: 4px 0 0; max-width: none; font-size: 13px; }
+.ad-ctable th { width: 46%; font-weight: 700; color: var(--soft); vertical-align: top; padding: 4px 6px; }
+.ad-ctable td { padding: 4px 6px; }
+.sv-staff table.ad-table { max-width: none; width: max-content; font-size: 13px; }
+.ad-table th { position: sticky; top: 0; background: #2A2152; white-space: nowrap; }
+.ad-table td { white-space: nowrap; }
+.ad-table td.memo { white-space: normal; min-width: 180px; }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
 </style>
 
 <canvas id="c" aria-label="くるみわりにんぎょうの 3Dの ぶたい"></canvas>
+<div class="spot" id="spot" aria-hidden="true"></div>
+<div class="spot-arrow" id="spotArrow" aria-hidden="true" hidden>▼</div>
 <div class="loading" id="loading">じゅんびちゅう…</div>
 <div class="hud">
-  <div class="lefthud"><button class="sound" id="toLand" type="button" hidden>← あそびランド</button><div class="tag">試作 v0.13・仮の絵</div></div>
+  <div class="lefthud"><button class="sound" id="toLand" type="button" hidden>← あそびランド</button><button class="sound gear" id="gear" type="button" aria-label="せってい" hidden>⚙ せってい</button><div class="tag">試作 v0.13・仮の絵</div></div>
   <div class="stamps" id="stamps" aria-label="ものがたりの すすみぐあい"></div>
   <button class="sound" id="sound" type="button" aria-pressed="true">🔊 こえ</button>
 </div>
@@ -184,13 +238,8 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   <div class="sv-center" id="svCenter" hidden></div>
   <div class="sv-bottom" id="svPick">
     <div class="sv-name"><div class="sv-title" id="svTitle"></div><div class="sv-desc" id="svDesc"></div></div>
-    <button class="sv-like" id="svLike" type="button" aria-pressed="false">♡ すき！</button>
     <div class="sv-count" id="svCount" aria-live="polite"></div>
-    <div class="sv-row">
-      <button class="sv-arrow" id="svPrev" type="button" aria-label="まえ">‹</button>
-      <div class="sv-tiles" id="svTiles"></div>
-      <button class="sv-arrow" id="svNext" type="button" aria-label="つぎ">›</button>
-    </div>
+    <div class="sv-tiles" id="svTiles"></div>
     <button class="btn sv-done" id="svDone" type="button" disabled>きめた！ ▶</button>
   </div>
 </div>
@@ -278,6 +327,21 @@ function stopVoice() {
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
   ttsDone(); duck(false);
 }
+/* resolves when the voice has finished speaking (or after maxMs) */
+let voicePending = false;
+function voiceIdle(minMs, maxMs) {
+  const t0 = performance.now();
+  return new Promise(res => {
+    const chk = () => {
+      const el = performance.now() - t0;
+      let busy = voicePending || !!voiceSrc;
+      try { if (window.speechSynthesis && speechSynthesis.speaking) busy = true; } catch (e) {}
+      if (!voiceOn) busy = false;
+      if ((el >= minMs && !busy) || el >= maxMs) res(); else setTimeout(chk, 120);
+    };
+    setTimeout(chk, 150);
+  });
+}
 function say(t) {
   lastSaid = t;
   if (!voiceOn) return;
@@ -286,13 +350,14 @@ function say(t) {
   if (!id) voiceMiss.add(t);
   if (!id || voiceFailed) { speakTTS(t); return; }
   const a = audio(); if (!a) { speakTTS(t); return; }
-  const tok = voiceTok;
+  const tok = voiceTok; voicePending = true;
   loadVoice(id).then(b => {
+    voicePending = false;
     if (tok !== voiceTok) return;
     const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; g.gain.value = 1;
     src.connect(g).connect(a.destination); src.start(); voiceSrc = src; duck(true);
     src.onended = () => { if (tok === voiceTok) { voiceSrc = null; duck(false); } };
-  }).catch(() => { if (tok === voiceTok) { voiceFailed = true; speakTTS(t); } });
+  }).catch(() => { voicePending = false; if (tok === voiceTok) { voiceFailed = true; speakTTS(t); } });
 }
 /* the music gets a little quieter while the voice speaks */
 let sceneGain = null, sceneVol = 1;
@@ -323,6 +388,14 @@ document.addEventListener('pointerdown', () => {
   else { try { const s = window.speechSynthesis; if (s) { const u = new SpeechSynthesisUtterance('　'); u.volume = 0; s.speak(u); } } catch (e) {} }
 }, true);
 
+/* called straight from a button press on every way into the story (children, grown-ups, a jump, a resume):
+   wakes up the sound and the reading voice the way iPhones need, so the narration plays however the story was started */
+function unlockAll() {
+  const a = audio();
+  try { if (a) { const b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); if (a.state !== 'running') a.resume(); } } catch (e) {}
+  if (!speechReady) { speechReady = true; preloadVoices(); }
+  try { const ss = window.speechSynthesis; if (ss && !ss.speaking) { const u = new SpeechSynthesisUtterance('　'); u.volume = 0; ss.speak(u); } } catch (e) {}
+}
 function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended' && !ttsHold) actx.resume(); } catch (e) {} return actx; }
 function tone(freq, start, dur, type, vol) {
   const a = audio(); if (!a) return;
@@ -421,7 +494,11 @@ $('sound').addEventListener('click', () => {
 /* ---------- stamps ---------- */
 const STEPS = ['パーティー', 'たたかい', 'ゆきのくに', 'おかしのくに', 'カーテンコール'];
 STEPS.forEach((s, i) => { const d = document.createElement('div'); d.className = 'stamp'; d.textContent = i + 1; d.title = s; $('stamps').appendChild(d); });
-function stampNow(i) { [...$('stamps').children].forEach((d, k) => d.classList.toggle('now', k === i)); }
+function stampNow(i) {
+  [...$('stamps').children].forEach((d, k) => d.classList.toggle('now', k === i));
+  /* remember how far this child got, so a game that stops early still shows where it stopped */
+  if (typeof svRecord !== 'undefined' && svRecord && !svRecord.after && i >= 0) { svRecord.reached = Math.max(svRecord.reached || 0, i + 1); svSave(); }
+}
 function stampOn(i) { $('stamps').children[i].classList.add('on'); sfx.stamp(); }
 
 /* ---------- panel ---------- */
@@ -536,8 +613,18 @@ function makeClara(adult) {
   const skin = M(0xF6D7B8), hair = M(0x6B3E26), tights = M(0xFFE6EE), shoe = M(0xF5B7C8), gold = M(0xF2C46D);
   const dress = M(0xF29BB7); g.userData.dress = dress;
   function limb(x, y, len, r, mat) { const p = new THREE.Group(); p.position.set(x, y, 0); const m = mesh(new THREE.CylinderGeometry(r, r * .85, len, 8), mat, 0, -len / 2, 0); p.add(m); body.add(p); return p; }
-  const legL = limb(-.07, P.hip, P.leg, .055, tights), legR = limb(.07, P.hip, P.leg, .055, tights);
-  [legL, legR].forEach(l => { const s = mesh(new THREE.SphereGeometry(.06, 8, 6), shoe, 0, -P.leg - .01, .03); s.scale.set(1, .6, 1.6); l.add(s); l.userData.shoe = s; l.userData.len = P.leg; });
+  /* each leg = thigh + shin with a knee, so passe can really bend */
+  function leg(x) {
+    const p = new THREE.Group(); p.position.set(x, P.hip, 0); const h = P.leg / 2;
+    p.add(mesh(new THREE.CylinderGeometry(.055, .051, h + .01, 8), tights, 0, -h / 2, 0));
+    const knee = new THREE.Group(); knee.position.set(0, -h, 0); p.add(knee);
+    knee.add(mesh(new THREE.SphereGeometry(.051, 8, 6), tights));
+    knee.add(mesh(new THREE.CylinderGeometry(.051, .047, h, 8), tights, 0, -h / 2, 0));
+    const s = mesh(new THREE.SphereGeometry(.06, 8, 6), shoe, 0, -h - .01, .03); s.scale.set(1, .6, 1.6); knee.add(s);
+    Object.assign(p.userData, { knee, shoe: s, len: h });
+    body.add(p); return p;
+  }
+  const legL = leg(-.07), legR = leg(.07);
   body.add(mesh(new THREE.CylinderGeometry(.11, .14, P.bodH, 10), dress, 0, P.bodY, 0));
   const longSkirt = mesh(new THREE.CylinderGeometry(.13, .4, P.skH, 14, 1, true), dress, 0, P.skY, 0); longSkirt.material = dress; body.add(longSkirt);
   const tutu = mesh(new THREE.CylinderGeometry(.46, .48, .07, 16), dress, 0, P.tutuY, 0); tutu.visible = false; body.add(tutu);
@@ -566,23 +653,26 @@ const POSES = {
   /* snowflake: one arm up, one to the side, the foot pointed out to the side (tendu a la seconde) */
   snowP:     { armL: [0, 0, -1.4], armR: [0, 0, Math.PI - .45], legL: [0, 0, 0], legR: [0, 0, .38], body: [0, 0, -.06], point: ['legR'] },
   /* Sugar Plum: arms in 5th above the head, one foot drawn up to the knee (passe) */
-  sugarP:    { armL: [0, 0, -(Math.PI - .45)], armR: [0, 0, Math.PI - .45], legL: [0, 0, 0], legR: [-.35, 0, 1.15], body: [0, 0, 0], point: ['legR'], thigh: ['legR'] },
+  /* passe: the working thigh lifted out to the side, the knee bent so the toe touches the standing knee */
+  sugarP:    { armL: [0, 0, -(Math.PI - .45)], armR: [0, 0, Math.PI - .45], legL: [0, 0, 0], legR: [-.25, 0, .9], kneeR: [0, 0, -2.15], body: [0, 0, 0], point: ['legR'] },
   second:    { armL: [0, 0, -1.4], armR: [0, 0, 1.4], legL: [0, 0, 0], legR: [0, 0, 0], body: [0, 0, 0] }
 };
 function setPose(c, name, dur) {
   const d = c.userData, P = POSES[name];
-  /* feet: pointed along the leg for a stretched working leg, flat otherwise; passe shows only the bent-up thigh */
+  /* feet: pointed along the leg for a stretched working leg, flat otherwise (the shoe hangs from the knee) */
   [['legL', d.legL], ['legR', d.legR]].forEach(([k, l]) => {
-    if (!l) return; const sh = l.userData.shoe, len = l.userData.len || .6;
-    const pt = P.point && P.point.includes(k), th = P.thigh && P.thigh.includes(k);
-    l.scale.y = th ? .55 : 1;
+    if (!l) return; const sh = l.userData.shoe, len = l.userData.len || .3;
+    const pt = P.point && P.point.includes(k);
     if (!sh) return;
     if (pt) { sh.scale.set(.8, 1.7, .7); sh.position.set(0, -len - .05, 0); }
     else { sh.scale.set(1, .6, 1.6); sh.position.set(0, -len - .01, .03); }
   });
   const parts = [['armL', d.armL], ['armR', d.armR], ['legL', d.legL], ['legR', d.legR], ['body', d.body]];
-  if (!dur) { parts.forEach(([k, o]) => o.rotation.set(...P[k])); return Promise.resolve(); }
-  return Promise.all(parts.map(([k, o]) => rot(o, P[k], dur)));
+  const Z0 = [0, 0, 0];
+  [['kneeL', d.legL], ['kneeR', d.legR]].forEach(([k, l]) => { if (l && l.userData.knee) parts.push([k, l.userData.knee]); });
+  const want = k => P[k] || Z0;
+  if (!dur) { parts.forEach(([k, o]) => o.rotation.set(...want(k))); return Promise.resolve(); }
+  return Promise.all(parts.map(([k, o]) => rot(o, want(k), dur)));
 }
 function makeMouseKing() {
   const g = new THREE.Group();
@@ -724,7 +814,9 @@ let tapEnabled = true, lookEnabled = false;
 const pointers = new Map();
 let drag = null, pinch0 = 0, zoom0 = 1;
 canvas.addEventListener('pointerdown', e => {
-  audio(); canvas.setPointerCapture(e.pointerId);
+  audio(); try { canvas.setPointerCapture(e.pointerId); } catch (er) {}
+  /* a fresh first touch: forget fingers whose "lift" was lost (e.g. while the phone was turning) */
+  if (e.isPrimary && pointers.size) { pointers.clear(); drag = null; pinch0 = 0; }
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 1 && dragCtl && grabbed(dragCtl.obj, e.clientX, e.clientY)) { dragging = true; dragCtl.onStart(); return; }
   if (pointers.size === 1) drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, moved: false };
@@ -762,9 +854,20 @@ canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('wheel', e => { if (!lookEnabled) return; e.preventDefault(); view.zoom = Math.min(1.5, Math.max(.55, view.zoom * (1 + e.deltaY * .001))); }, { passive: false });
 let targetInfo = null, anyTap = null;
+/* the tap-anywhere games (tug of war, mice, snow) count every finger the moment it touches, anywhere on the screen
+   (also on the text box), with several fingers at once, and right after the phone was turned */
+window.addEventListener('pointerdown', e => {
+  if (!anyTap) return;
+  if (e.target.closest && e.target.closest('button, .sv, .ad, .pick, .pose, .retry, a, input, textarea')) return;
+  anyTap(e.clientX, e.clientY);
+}, true);
+function resetPointers() { pointers.clear(); drag = null; pinch0 = 0; if (dragging) { dragging = false; if (dragCtl) dragCtl.onEnd(); } }
+window.addEventListener('resize', resetPointers);
+window.addEventListener('orientationchange', resetPointers);
+document.addEventListener('visibilitychange', resetPointers);
 function tapAt(x, y) {
   if (RPG && !anyTap && !targetInfo && !dragCtl && talkTo(x, y)) return;
-  if (anyTap) { anyTap(x, y); return; }
+  if (anyTap) return;   /* already counted when the finger touched */
   if (!tapEnabled) return;
   ptr.set(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1);
   ray.setFromCamera(ptr, camera);
@@ -785,8 +888,31 @@ const markArrow = new THREE.Mesh(new THREE.ConeGeometry(.14, .32, 12), new THREE
 markArrow.rotation.x = Math.PI;
 markRing.visible = markArrow.visible = false; scene.add(markRing, markArrow);
 let mark = null;
+/* a flat on-screen spotlight: a bright circle over one thing, the rest of the screen a little darker */
+let spotT = null, spotW = .5;
+const spotA = new THREE.Vector3(), spotB = new THREE.Vector3();
+function spotOn(obj, w) { spotT = obj; spotW = w || .5; $('spot').classList.toggle('on', !!obj); }
+/* every frame: put the glowing arrow where the 3D arrow is (the 3D one stays hidden) */
+const arrV = new THREE.Vector3();
+function arrowFrame() {
+  const a = $('spotArrow');
+  if (!mark || SV.on || document.querySelector('.sv-staff')) { if (!a.hidden) a.hidden = true; return; }
+  markArrow.visible = false;
+  arrV.copy(markArrow.position).project(camera);
+  if (arrV.z > 1) { a.hidden = true; return; }
+  a.hidden = false;
+  a.style.left = ((arrV.x + 1) / 2 * window.innerWidth).toFixed(0) + 'px'; a.style.top = ((1 - arrV.y) / 2 * window.innerHeight).toFixed(0) + 'px';
+  a.style.fontSize = (34 * mark.as + 6).toFixed(0) + 'px';
+}
+function spotFrame() {
+  if (!spotT) return;
+  const W = window.innerWidth, H = window.innerHeight;
+  spotA.copy(spotT.getWorldPosition(spotA)); spotB.copy(spotA); spotB.x += spotW; spotA.project(camera); spotB.project(camera);
+  const x = (spotA.x + 1) / 2 * W, y = (1 - spotA.y) / 2 * H, r = Math.max(55, Math.abs(spotB.x - spotA.x) / 2 * W * 1.6);
+  $('spot').style.background = 'radial-gradient(circle at ' + x.toFixed(0) + 'px ' + y.toFixed(0) + 'px, rgba(255,244,200,.12) 0, rgba(255,244,200,.06) ' + (r * .8).toFixed(0) + 'px, rgba(12,8,30,.6) ' + (r + 26).toFixed(0) + 'px)';
+}
 const markV = new THREE.Vector3();
-function setMark(obj, h, r, as, col) { mark = obj ? { obj, h: h || 1.8, r: r === undefined ? .55 : r, as: as || 1 } : null; markArrow.scale.setScalar(mark ? mark.as : 1); markArrow.material.color.setHex(col || 0xF2C46D); markRing.material.color.setHex(col || 0xF2C46D); markArrow.visible = !!obj; markRing.visible = !!obj && !!(mark && mark.r); }
+function setMark(obj, h, r, as, col) { mark = obj ? { obj, h: h || 1.8, r: r === undefined ? .55 : r, as: as || 1 } : null; markArrow.scale.setScalar(mark ? mark.as : 1); markArrow.material.color.setHex(col || 0xF2C46D); markRing.material.color.setHex(col || 0xF2C46D); const ac = '#' + (col || 0xFFD66B).toString(16).padStart(6, '0'); $('spotArrow').style.color = ac; $('spotArrow').style.textShadow = '0 0 10px ' + ac + ', 0 0 24px ' + ac + 'B3, 0 2px 4px rgba(0,0,0,.4)'; markArrow.visible = !!obj; markRing.visible = !!obj && !!(mark && mark.r); }
 function isVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
 /* a larger invisible area around each character so small fingers can hit it */
 function addHitArea(g, r, h) {
@@ -798,6 +924,22 @@ let lookHintShown = false;
 function showLookHint() { if (lookHintShown) return; lookHintShown = true; const h = $('hint'); h.textContent = 'ゆびで うごかすと まわりを みられるよ（2ほんゆびで ズーム）'; h.style.bottom = 'auto'; h.style.top = 'calc(56px + env(safe-area-inset-top, 0px))'; h.classList.add('show'); setTimeout(hideLookHint, 4500); }
 function hideLookHint() { $('hint').classList.remove('show'); }
 
+
+/* a small sparkle wherever the screen is touched */
+window.addEventListener('pointerdown', e => {
+  if (REDUCE) return;
+  const f = document.createElement('div'); f.className = 'tapfx'; f.style.left = e.clientX + 'px'; f.style.top = e.clientY + 'px';
+  const big = !$('gamebar').hidden;   /* bigger during the mouse game */
+  const n = big ? 7 : 5;
+  for (let k = 0; k < n; k++) {
+    const i = document.createElement('i'); const a = k / n * Math.PI * 2 + Math.random() * .5, d = (big ? 34 : 22) + Math.random() * 10;
+    i.textContent = k % 2 ? '✦' : '✧'; i.style.fontSize = (big ? 18 : 14) + 'px';
+    i.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px'); i.style.setProperty('--dy', (Math.sin(a) * d).toFixed(0) + 'px');
+    f.appendChild(i);
+  }
+  const c = document.createElement('i'); c.textContent = '✦'; c.style.fontSize = (big ? 30 : 22) + 'px'; c.style.setProperty('--dx', '0px'); c.style.setProperty('--dy', '0px'); f.appendChild(c);
+  document.body.appendChild(f); setTimeout(() => f.remove(), 560);
+}, { capture: true, passive: true });
 
 /* ---------- loop ---------- */
 let mode = 'gift', clock = 0, lastNow = 0;
@@ -819,6 +961,7 @@ function loop(now) {
     markRing.position.set(markV.x, markV.y + .04, markV.z); markRing.scale.setScalar(s * (mark.r || .55) / .55);
     markArrow.position.set(markV.x, markV.y + mark.h + .25 * mark.as + Math.abs(Math.sin(clock * 4)) * .18 * mark.as, markV.z);
   }
+  spotFrame(); arrowFrame();
   if (dancersSpin && !REDUCE) snowDancers.forEach((d, k) => d.rotation.y += .04 + k * .01);
   /* camera = base position, turned by the viewer's drag and pinch */
   const off = camBase.clone().sub(camLook).multiplyScalar(view.zoom);
@@ -844,7 +987,10 @@ requestAnimationFrame(loop);
 /* ---------- "バレエの どこが すき？" select screen (before and after playing) ----------
    Records only the grade and the chosen answers, on this device (localStorage). No names, no pictures.
    Staff view: open the page with #kiroku */
-const SV_KEY = 'kurumi-survey';
+/* the same file is put online twice: kensho.html = the version for the children's test (first screen, records, questions),
+   any other name (story.html) = the normal story, straight in, nothing recorded */
+const KENSHO = /kensho/i.test(location.pathname) || location.hash === '#kensho';
+const SV_KEY = 'kurumi-kensho';
 const SV_OPTS = [
   { id: 'dance', icon: '🩰', title: 'おどる こと', desc: 'からだを うごかすのが たのしい', bg: 0x3A2452 },
   { id: 'story', icon: '📖', title: 'おはなし', desc: 'バレエの ものがたりが すき', bg: 0x2A2152 },
@@ -855,7 +1001,7 @@ const SV_OPTS = [
 ];
 const SV = { on: false, cur: 0, picked: new Set(), t: 0 };
 let svRecord = null;
-const SV_SKIP = location.hash === '#nosurvey' || FROM_LAND || !!RPG || RPG_INTRO;
+const SV_SKIP = !KENSHO || location.hash === '#nosurvey' || FROM_LAND || !!RPG || RPG_INTRO;
 
 /* the preview stage: its own scene and camera, drawn by the main loop while the screen is open */
 SV.scene = new THREE.Scene();
@@ -933,8 +1079,7 @@ function svShow(i) {
   if (SV.curG) svTurn.remove(SV.curG); SV.curG = svCache[o.id].g; svTurn.add(SV.curG); svTurn.rotation.y = -.5; SV.t = 0;
   SV.scene.background.setHex(o.bg);
   $('svTitle').textContent = o.title; $('svDesc').textContent = o.desc;
-  const on = SV.picked.has(o.id); $('svLike').setAttribute('aria-pressed', on); $('svLike').textContent = on ? '♥ すき！' : '♡ すき？';
-  [...$('svTiles').children].forEach((b, k) => { b.classList.toggle('cur', k === SV.cur); b.classList.toggle('on', SV.picked.has(SV_OPTS[k].id)); b.setAttribute('aria-current', k === SV.cur); });
+  [...$('svTiles').children].forEach((b, k) => { const on = SV.picked.has(SV_OPTS[k].id); b.classList.toggle('cur', k === SV.cur); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.querySelector('.hv').textContent = on ? '♥' : '♡'; });
   $('svDone').disabled = SV.picked.size === 0;
   $('svDone').textContent = SV.picked.size ? 'きめた！（' + SV.picked.size + 'こ） ▶' : 'きめた！ ▶';
   svCountShow();
@@ -962,14 +1107,15 @@ function svFrame(dt) {
 /* tiles */
 SV_OPTS.forEach((o, k) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'sv-tile'; b.setAttribute('aria-label', o.title);
-  b.innerHTML = '<span></span><span class="hv">✓</span>'; b.firstChild.textContent = o.icon;
-  b.addEventListener('click', () => { if (k === SV.cur) svToggle(); else svShow(k); });
+  b.innerHTML = '<span class="ti"></span><span class="tl"></span><span class="hv">♡</span>'; b.querySelector('.ti').textContent = o.icon; b.querySelector('.tl').textContent = o.title;
+  /* one tap = check it (and show it); tap a checked one again = uncheck */
+  b.addEventListener('click', () => { SV.cur = k; svToggle(); });
   $('svTiles').appendChild(b);
 });
 /* shows what is chosen so far, so it is clear that more than one can be picked */
 function svCountShow() {
   const el = $('svCount'); el.textContent = '';
-  if (!SV.picked.size) { el.textContent = '♡を おして、いくつでも えらぼう'; return; }
+  if (!SV.picked.size) { el.textContent = 'すきな ものを タップしてね（いくつでも）'; return; }
   const ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = SV_OPTS.filter(o => SV.picked.has(o.id)).map(o => o.icon).join('');
   const n = document.createElement('span'); n.className = 'n'; n.textContent = '（' + SV.picked.size + 'こ）';
   el.append('えらんだ もの： ', ic, ' ', n);
@@ -980,16 +1126,13 @@ function svToggle() {
   else { SV.picked.add(o.id); sfx.sparkle(); say(o.title + (SV.picked.size === 1 ? '、すき！ ほかにも すきな ものが あったら、いくつでも えらんでね' : '、すき！')); }
   svShow(SV.cur);
 }
-$('svLike').addEventListener('click', svToggle);
-$('svPrev').addEventListener('click', () => svShow(SV.cur - 1));
-$('svNext').addEventListener('click', () => svShow(SV.cur + 1));
 /* swipe left / right on the stage */
 { let x0 = null; const el = $('sv');
   el.addEventListener('pointerdown', e => { if (e.target === el || e.target.id === 'svCenter') x0 = e.clientX; });
   el.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) svShow(SV.cur + (dx < 0 ? 1 : -1)); });
   window.addEventListener('keydown', e => { if (!SV.on || $('svPick').hidden) return; if (e.key === 'ArrowRight') svShow(SV.cur + 1); if (e.key === 'ArrowLeft') svShow(SV.cur - 1); if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); svToggle(); } });
 }
-function svOpen() { $('sv').hidden = false; SV.on = true; $('hint').classList.remove('show'); }
+function svOpen() { hidePanel(); $('pick').hidden = true; $('talk').classList.remove('show'); $('sv').hidden = false; SV.on = true; $('hint').classList.remove('show'); }
 function svClose() { $('sv').hidden = true; SV.on = false; }
 /* one choice screen: resolves with the chosen ids */
 function svAsk(q, sub, line) {
@@ -1014,7 +1157,7 @@ function svSave() {
   try { const all = JSON.parse(localStorage.getItem(SV_KEY) || '[]'); const i = all.findIndex(r => r.at === svRecord.at); if (i >= 0) all[i] = svRecord; else all.push(svRecord); localStorage.setItem(SV_KEY, JSON.stringify(all)); } catch (e) {}
 }
 async function surveyBefore() {
-  if (SV_SKIP) return;
+  if (SV_SKIP || PLAYMODE !== 'child') return;
   mode = 'survey';
   const grade = await svGrade();
   const before = await svAsk('バレエの どんな ところが すき？', 'すきな ものは いくつ えらんでも いいよ！', 'バレエの どんな ところが すき？ すきな ものを ぜんぶ えらんでね');
@@ -1027,32 +1170,272 @@ async function surveyAfter() {
   svRecord.after = after; svSave();
   svClose();
 }
-/* staff view: counts only */
+/* records view for grown-ups: a summary and one row per child (this device only) */
 function svStaff() {
   let all = []; try { all = JSON.parse(localStorage.getItem(SV_KEY) || '[]'); } catch (e) {}
   const done = all.filter(r => r.after);
-  const cnt = (list, key, id) => list.filter(r => (r[key] || []).includes(id)).length;
-  const g = v => all.filter(r => r.grade === v).length;
+  const nm = id => (SV_OPTS.find(o => o.id === id) || { title: id }).title;
+  const gname = g => g === 'other' ? 'そのほか' : '小' + g;
   const box = document.createElement('div'); box.className = 'sv-staff';
-  box.innerHTML = '<h2 style="margin:0 0 4px">きろく（このたんまつ）</h2><p style="margin:0;color:var(--soft)">名前は記録していません。最後まで遊んだ人だけで前後を比べています。</p>'
-    + '<table><tr><th>はじめた人数</th><td class="n">' + all.length + '</td></tr><tr><th>最後まで遊んだ人数</th><td class="n">' + done.length + '</td></tr>'
-    + '<tr><th>学年（小1／小2／小3／ほか）</th><td class="n">' + g('1') + '／' + g('2') + '／' + g('3') + '／' + g('other') + '</td></tr></table>'
-    + '<table><tr><th>えらんだもの</th><th>遊ぶ前</th><th>遊んだ後</th><th>ふえた</th></tr>'
-    + SV_OPTS.map(o => { const b = cnt(done, 'before', o.id), a = cnt(done, 'after', o.id); return '<tr><td>' + o.icon + ' ' + o.title + '</td><td class="n">' + b + '</td><td class="n">' + a + '</td><td class="n">' + (a - b > 0 ? '+' : '') + (a - b) + '</td></tr>'; }).join('')
-    + '</table><p style="color:var(--soft)">「おはなし」を新しく選んだ人：' + done.filter(r => !r.before.includes('story') && r.after.includes('story')).length + '人</p>'
-    + '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="svCopy">文字でコピー</button><button class="btn ghost" type="button" id="svClear">きろくを けす</button><button class="btn ghost" type="button" id="svBack">あそぶ画面へ</button></div><p id="svMsg" style="color:var(--soft)"></p>';
-  document.body.appendChild(box);
-  box.querySelector('#svCopy').onclick = () => { const txt = JSON.stringify(all); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { box.querySelector('#svMsg').textContent = 'コピーしました'; }).catch(() => { box.querySelector('#svMsg').textContent = txt; }); };
+  const add = (tag, text, css) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (css) e.style.cssText = css; box.appendChild(e); return e; };
+  add('h2', 'きろく（この端末）', 'margin:0 0 4px');
+  add('p', '名前は記録していません。この画面をスクリーンショットして保存してください。', 'margin:0;color:var(--soft)');
+  const kv = add('table');
+  const row = (t, a, b2, c2, d2) => { const tr = document.createElement('tr'); [a, b2, c2, d2].forEach((v, k) => { if (v === undefined) return; const td = document.createElement(k === 0 ? 'th' : 'td'); td.textContent = v; if (k) td.className = 'n'; tr.appendChild(td); }); t.appendChild(tr); };
+  row(kv, 'はじめた人数', String(all.length)); row(kv, '最後まで遊んだ人数', String(done.length)); row(kv, 'とちゅうで おわった人数', String(all.length - done.length)); row(kv, 'ちゅうだん（しつもん なし）', String(all.filter(r => r.abandoned).length)); row(kv, '質問まで答えた人数', String(all.filter(r => r.q).length));
+  row(kv, '学年（小1／小2／小3／ほか）', ['1', '2', '3', 'other'].map(v => all.filter(r => r.grade === v).length).join('／'));
+  add('h3', '「すき」の変化（最後まで遊んだ人）', 'margin:14px 0 0');
+  const t2 = add('table'); row(t2, 'えらんだもの', '遊ぶ前', '遊んだ後', 'ふえた');
+  const cnt = (key, id) => done.filter(r => (r[key] || []).includes(id)).length;
+  SV_OPTS.forEach(o => { const b = cnt('before', o.id), a = cnt('after', o.id); row(t2, o.icon + ' ' + o.title, String(b), String(a), (a - b > 0 ? '+' : '') + (a - b)); });
+  add('p', '「おはなし」を新しく選んだ人：' + done.filter(r => !r.before.includes('story') && r.after.includes('story')).length + '人', 'color:var(--soft)');
+  const qd = all.filter(r => r.q);
+  add('h3', 'おとなが聞いた質問', 'margin:14px 0 0');
+  const t3 = add('table'); row(t3, '質問', 'はい', 'いいえ', 'その他');
+  AQ.filter(Q => !Q.opts).forEach(Q => row(t3, Q.q, String(qd.filter(r => r.q[Q.id] === 'はい').length), String(qd.filter(r => r.q[Q.id] === 'いいえ').length), String(qd.filter(r => /^その他/.test(r.q[Q.id] || '')).length)));
+  const best = AQ.find(Q => Q.id === 'best');
+  add('p', 'いちばん楽しかった場面：' + best.opts.concat(['その他']).map(o => o + ' ' + qd.filter(r => o === 'その他' ? /^その他/.test(r.q.best || '') : r.q.best === o).length).join('／'), 'color:var(--soft)');
+  add('h3', 'ひとりずつの記録', 'margin:14px 0 0');
+  const wrap = add('div'); wrap.className = 'ad-tablewrap';
+  const head = ['番号', '時刻', '学年', '進んだところ', 'おとなが場面をとばした', '遊ぶ前のすき', '遊んだ後のすき'].concat(AQ.map(Q => Q.q.replace(/？$/, '')), ['メモ']);
+  const rows = all.map((r, k) => {
+    const d = new Date(r.at), tm = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+    return [String(k + 1), tm, gname(r.grade), svWhere(r), [r.jumped ? r.jumped.map(n => STEPS[n - 1] + 'へ').join('、') : '', r.stopped ? 'とちゅうで終了' : '', r.abandoned ? 'ちゅうだん（しつもん なし）' : ''].filter(Boolean).join('／') || 'なし', (r.before || []).map(nm).join('、'), r.after ? r.after.map(nm).join('、') : '（とちゅうで終了）'].concat(AQ.map(Q => r.q ? r.q[Q.id] : ''), [r.q ? r.q.memo || '' : '']);
+  });
+  /* one small table per child, stacked, so a phone screenshot shows everything without scrolling sideways */
+  rows.forEach(r => {
+    const card = document.createElement('div'); card.className = 'ad-card';
+    const t4 = document.createElement('table'); t4.className = 'ad-ctable'; card.appendChild(t4);
+    r.forEach((v, k) => { if (k === 0) return; const tr = document.createElement('tr'); const th = document.createElement('th'); th.textContent = head[k]; const td = document.createElement('td'); td.textContent = v || '—'; tr.append(th, td); t4.appendChild(tr); });
+    const cap = document.createElement('div'); cap.className = 'ad-cap'; cap.textContent = r[0] + '人目'; card.prepend(cap);
+    wrap.appendChild(card);
+  });
+  if (!rows.length) add('p', 'まだ記録はありません。', 'color:var(--soft)');
+  const bar = add('div', undefined, 'display:flex;gap:10px;flex-wrap:wrap;margin-top:14px');
+  const msg = add('p', '', 'color:var(--soft)');
+  const btn = (t, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = t; bar.appendChild(b); return b; };
+  /* tab-separated text pastes straight into a spreadsheet */
+  btn('表をコピー（スプレッドシートに貼れる）').onclick = () => {
+    const txt = [head].concat(rows).map(r => r.map(v => String(v).replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { msg.textContent = 'コピーしました。スプレッドシートに貼りつけられます。'; }).catch(() => { msg.textContent = txt; });
+  };
   let sure = false;
-  box.querySelector('#svClear').onclick = e => { if (!sure) { sure = true; e.target.textContent = 'ほんとうに けす'; return; } try { localStorage.removeItem(SV_KEY); } catch (er) {} box.remove(); svStaff(); };
-  box.querySelector('#svBack').onclick = () => { location.hash = ''; location.reload(); };
+  const clr = btn('きろくを けす', 'ghost');
+  clr.onclick = () => { if (!sure) { sure = true; clr.textContent = 'ほんとうに けす（もどせません）'; return; } try { localStorage.removeItem(SV_KEY); } catch (er) {} box.remove(); svStaff(); };
+  btn('さいしょの がめんへ', 'ghost').onclick = () => { location.hash = ''; location.reload(); };
+  document.body.appendChild(box);
+}
+
+/* ---------- opening ---------- */
+/* ---------- home screen, hand-back lock, the grown-up's questions and the records table ---------- */
+const ADULT_CODE = '1220';   /* the grown-ups' 4-digit code (written on the how-to sheet) */
+let PLAYMODE = 'child';      /* 'child' = with records, 'trial' = a grown-up trying it, nothing recorded */
+const AQ = [
+  { id: 'knew', q: 'くるみ割り人形のお話を、前から知っていた？' },
+  { id: 'tell', q: 'どんなお話だったか、自分の言葉で言えた？' },
+  { id: 'watch', q: '本物のバレエの『くるみ割り人形』を観てみたい？' },
+  { id: 'dance', q: '雪の精や金平糖の精の踊りを、踊ってみたい？' },
+  { id: 'again', q: 'また このアプリで遊びたい？' },
+  { id: 'best', q: 'いちばん楽しかった場面は？', opts: ['パーティー', 'たたかい', 'ゆきのくに', 'おかしのくに', 'まねっこ', 'クイズ'] }
+];
+/* where a record stopped, in words */
+function svWhere(r) { return r.after ? 'さいごまで' : r.reached ? STEPS[r.reached - 1] + 'の ばめん' : 'はじまりの ところ'; }
+/* save one record (by its start time) */
+function svSaveRec(rec) { try { const all = JSON.parse(localStorage.getItem(SV_KEY) || '[]'); const i = all.findIndex(r => r.at === rec.at); if (i >= 0) all[i] = rec; else all.push(rec); localStorage.setItem(SV_KEY, JSON.stringify(all)); } catch (e) {} }
+/* choose a scene to start from (grown-ups only). resolves with 1..5, or 0 = back */
+function pickScene(sug) {
+  return new Promise(res => {
+    const b = adOverlay('ad-lock'), w = adEl('div', 'ad-wrap'); b.appendChild(w);
+    w.append(adEl('h2', '', 'どこから はじめる？'), adEl('p', 'ad-sub', 'えらんだ ばめんから さいごまで 遊べます'));
+    ['🎄 1 パーティー', '🐭 2 たたかい', '❄️ 3 ゆきの くに', '🍬 4 おかしの くに', '🎭 5 カーテンコール・クイズ'].forEach((t, k) => {
+      const x = adEl('button', k + 1 === sug ? 'btn' : 'btn ghost', t + (k + 1 === sug ? '（とまった ところ）' : '')); x.type = 'button'; x.onclick = () => { unlockAll(); b.remove(); res(k + 1); }; w.appendChild(x);
+    });
+    const bk = adEl('button', 'btn ghost', 'もどる'); bk.type = 'button'; bk.onclick = () => { b.remove(); res(0); }; w.appendChild(bk);
+  });
+}
+/* ⚙ during play. children's play needs the code; then a grown-up can jump to a scene or end and answer the questions */
+const JUMP_KEY = 'kurumi-jump';
+async function openSettings() {
+  unlockAll();
+  const child = PLAYMODE === 'child' && svRecord && !svRecord.q;
+  if (child && !(await askCode('せってい（おとな用）', true))) return;
+  const b = adOverlay('ad-lock'), w = adEl('div', 'ad-wrap'); b.appendChild(w);
+  w.append(adEl('h2', '', 'せってい'), adEl('p', 'ad-sub', child ? 'いま遊んでいる子の きろくは そのまま つづきます' : 'ためしプレイ（きろく されません）'));
+  const btn = (t, sub, fn, cls) => { const x = adEl('button', cls || 'btn ghost', t); x.type = 'button'; if (sub) x.appendChild(adEl('span', 'ad-bsub', sub)); x.onclick = fn; w.appendChild(x); };
+  btn('⏭ ばめんを えらんで とぶ', '', async () => {
+    b.remove(); const n = await pickScene(); if (!n) return;
+    try { localStorage.setItem(JUMP_KEY, JSON.stringify({ scene: n, at: child ? svRecord.at : null })); } catch (e) {}
+    location.reload();
+  });
+  if (child) btn('■ ここで おわりにして しつもんへ', '帰る時間など', async () => {
+    /* stop everything: reload the page (the story, music and voice end), then open the questions on a quiet page */
+    b.remove(); stopVoice();
+    try { localStorage.setItem(JUMP_KEY, JSON.stringify({ ask: svRecord.at })); } catch (e) {}
+    location.reload();
+  });
+  else btn('⌂ さいしょの がめんへ', '', () => { location.hash = ''; location.reload(); });
+  btn('もどる（つづける）', '', () => b.remove());
+}
+$('gear').addEventListener('click', openSettings);
+/* a jump asked for before a reload: a tap first (so sound can play), then start there */
+function takeJump() {
+  let J = null; try { J = JSON.parse(localStorage.getItem(JUMP_KEY) || 'null'); localStorage.removeItem(JUMP_KEY); } catch (e) {}
+  return J && (J.scene || J.ask) ? J : null;
+}
+function tapToGo(text) {
+  return new Promise(res => {
+    const b = adOverlay('ad-lock'), w = adEl('div', 'ad-wrap'); b.appendChild(w);
+    w.append(adEl('h2', '', text));
+    const x = adEl('button', 'btn ad-big', '▶ はじめる'); x.type = 'button'; x.onclick = () => { unlockAll(); b.remove(); res(); }; w.appendChild(x);
+  });
+}
+/* start the story at chapter n (1..5) and play on to the end */
+async function jumpTo(n) {
+  mode = 'busy'; clearTimeout(hintT); $('hint').classList.remove('show'); setMark(null); targetInfo = null;
+  prepChapter(n);
+  if (n === 1) { camBase.set(0, 2.3, 10.5); camLook.set(0, 1.6, 0); await moveCam([0, 2.1, 8.2], [0, 1.4, 0], 1400); }
+  else await moveCam([0, 2.1, 8.2], [0, 1.4, 0], 10);
+  for (let k = n; k <= 5; k++) await [null, ch1, ch2, ch3, ch4, ch5][k]();
+}
+function adOverlay(cls) { const b = document.createElement('div'); b.className = 'sv-staff ad ' + (cls || ''); document.body.appendChild(b); return b; }
+function adEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+/* the first screen */
+function homeScreen() {
+  return new Promise(res => {
+    const b = adOverlay('ad-home'), w = adEl('div', 'ad-wrap'); b.appendChild(w);
+    w.append(adEl('div', 'ad-en', 'The Nutcracker'), adEl('h1', 'ad-title', 'くるみわりにんぎょう'));
+    /* the last child stopped before the end: the grown-up can still answer the questions for them */
+    let allR = []; try { allR = JSON.parse(localStorage.getItem(SV_KEY) || '[]'); } catch (e) {}
+    const lastR = allR[allR.length - 1];
+    const pending = lastR && !lastR.q && !lastR.abandoned;
+    if (pending) {
+      /* this comes first: the normal buttons wait until a grown-up has decided what to do with this child */
+      /* shown as a dialog over the (dimmed) first screen, like a phone's permission prompt */
+      const md = adEl('div', 'ad-modal'), nb = adEl('div', 'ad-notice'); md.appendChild(nb);
+      nb.append(adEl('div', '', 'さっきの子（' + (lastR.grade === 'other' ? 'そのほか' : '小' + lastR.grade) + '）は、とちゅう（' + svWhere(lastR) + '）で おわっています。'));
+      const qb = adEl('button', 'btn ghost', 'しつもんだけ こたえて おわる'); qb.type = 'button'; qb.appendChild(adEl('span', 'ad-bsub', 'おとな用・あんしょうばんごう'));
+      qb.onclick = async () => { unlockAll(); if (!(await askCode('とちゅうで おわった子の しつもん', true))) return; const q = await adultQuestions(); lastR.q = q; lastR.stopped = true; svSaveRec(lastR); location.reload(); };
+      const rb = adEl('button', 'btn ghost', 'ばめんを えらんで つづきから'); rb.type = 'button'; rb.appendChild(adEl('span', 'ad-bsub', 'おなじ子の きろくの まま つづける'));
+      rb.onclick = async () => { unlockAll(); if (!(await askCode('つづきから あそぶ', true))) return; const n = await pickScene(lastR.reached || 1); if (!n) return; lastR.jumped = (lastR.jumped || []).concat([n]); svSaveRec(lastR); svRecord = lastR; PLAYMODE = 'child'; b.remove(); res(n); };
+      const xb = adEl('button', 'btn ad-stop', '✕ ちゅうだんして つぎの子へ'); xb.type = 'button'; xb.appendChild(adEl('span', 'ad-bsub', 'しつもんも つづきも できなくなります'));
+      let sure = false;
+      xb.onclick = async () => {
+        unlockAll();
+        if (!sure) { sure = true; xb.firstChild.textContent = 'ほんとうに ちゅうだんする（もどせません）'; return; }
+        if (!(await askCode('この子を ちゅうだんする', true))) return;
+        lastR.abandoned = true; svSaveRec(lastR); location.reload();
+      };
+      nb.append(qb, rb, xb); b.appendChild(md);
+    }
+    const btns = [['child', 'btn ad-big', '▶ あそぶ', 'こども用・きろく あり'], ['trial', 'btn ghost', 'おとなの ためしプレイ', 'きろく されません'], ['rec', 'btn ghost', '📋 きろくを みる', 'おとな用・あんしょうばんごう']];
+    btns.forEach(([v, c, t, sub]) => { const x = adEl('button', c, t); x.type = 'button'; x.appendChild(adEl('span', 'ad-bsub', sub)); x.onclick = async () => {
+      unlockAll();
+      if (v === 'rec') { if (await askCode('きろくを みる', true)) { b.remove(); svStaff(); } return; }
+      PLAYMODE = v; b.remove(); res(v);
+    }; w.appendChild(x); });
+    let n = 0; try { n = JSON.parse(localStorage.getItem(SV_KEY) || '[]').length; } catch (e) {}
+    w.append(adEl('p', 'ad-note', 'いま この端末に ある きろく：' + n + '人分'),
+      adEl('p', 'ad-note', '【おとなの方へ】記録はこの端末のこのブラウザ（Safari など）に保存されます。ページを読み込み直しても消えません。ただし、プライベートブラウズ、別のブラウザ、履歴の消去では見えなくなります。念のため、全員終わったら「きろくを みる」の画面をスクリーンショットしてください。'));
+  });
+}
+/* 4-digit code pad. resolves true when the right code is typed (false = back, only when canBack) */
+function askCode(title, canBack) {
+  return new Promise(res => {
+    const b = adOverlay('ad-lock'), w = adEl('div', 'ad-wrap'); b.appendChild(w);
+    w.append(adEl('h2', '', title), adEl('p', 'ad-sub', 'おとなの方へ：あんしょうばんごう（4けた）を いれてください'));
+    const dots = adEl('div', 'ad-dots', '○○○○'), keys = adEl('div', 'ad-keys'); w.append(dots, keys);
+    let typed = '';
+    const draw = () => { dots.textContent = '●'.repeat(typed.length) + '○'.repeat(4 - typed.length); };
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'けす', '0', ''].forEach(k => {
+      const x = adEl('button', 'ad-key' + (k === '' ? ' blank' : ''), k); x.type = 'button'; if (k === '') x.disabled = true;
+      x.onclick = () => {
+        if (k === 'けす') { typed = typed.slice(0, -1); draw(); return; }
+        if (typed.length >= 4) return; typed += k; draw();
+        if (typed.length === 4) {
+          if (typed === ADULT_CODE) { sfx.pop(); b.remove(); res(true); }
+          else { sfx.wrong(); dots.classList.add('ng'); setTimeout(() => { typed = ''; draw(); dots.classList.remove('ng'); }, 600); }
+        }
+      };
+      keys.appendChild(x);
+    });
+    if (canBack) { const x = adEl('button', 'btn ghost', 'もどる'); x.type = 'button'; x.onclick = () => { b.remove(); res(false); }; w.appendChild(x); }
+  });
+}
+/* after a child has played: "give it back to a grown-up", then the code */
+async function handBack() {
+  hidePanel(); $('pick').hidden = true;
+  say('たのしかったね！ おとなの ひとに かえしてね');
+  await askCode('たのしかったね！ おとなの ひとに かえしてね 📱', false);
+}
+/* the grown-up asks the child and taps the answers. resolves with the answers */
+function adultQuestions() {
+  return new Promise(res => {
+    const b = adOverlay('ad-q'), w = adEl('div', 'ad-wrap ad-left'); b.appendChild(w);
+    w.append(adEl('h2', '', 'おとなの方へ：お子さんに聞いてください'), adEl('p', 'ad-sub', 'それぞれ答えを選んでください。「その他」を選ぶと、ことばで書けます。お名前は書かないでください。'));
+    const ans = {};
+    AQ.forEach((Q, i) => {
+      const box = adEl('div', 'ad-qbox'); box.appendChild(adEl('div', 'ad-qt', (i + 1) + '. ' + Q.q));
+      const row = adEl('div', 'ad-opts'), other = adEl('input', 'ad-other'); other.type = 'text'; other.placeholder = 'その他の答え'; other.hidden = true;
+      const err = adEl('div', 'ad-err', ''); err.hidden = true;
+      (Q.opts || ['はい', 'いいえ']).concat(['その他']).forEach(o => {
+        const x = adEl('button', 'ad-opt', o); x.type = 'button';
+        x.onclick = () => {
+          row.querySelectorAll('.ad-opt').forEach(y => y.classList.toggle('on', y === x));
+          ans[Q.id] = o; other.hidden = o !== 'その他'; if (o === 'その他') other.focus(); err.hidden = true;
+        };
+        row.appendChild(x);
+      });
+      other.oninput = () => { err.hidden = true; };
+      box.append(row, other, err); box.dataset.id = Q.id; w.appendChild(box);
+      Q.box = box; Q.other = other; Q.err = err;
+    });
+    const memoBox = adEl('div', 'ad-qbox'); memoBox.appendChild(adEl('div', 'ad-qt', '7. 印象に残った言葉・様子（自由に。なくてもOK）'));
+    const memo = adEl('textarea', 'ad-memo'); memo.rows = 3; memoBox.appendChild(memo); w.appendChild(memoBox);
+    const save = adEl('button', 'btn ad-big', 'ほぞんして さいしょの がめんへ'); save.type = 'button';
+    save.onclick = () => {
+      let first = null;
+      AQ.forEach(Q => {
+        let msg = '';
+        if (!ans[Q.id]) msg = '答えを選んでください';
+        else if (ans[Q.id] === 'その他' && !Q.other.value.trim()) msg = '「その他」の答えを書いてください';
+        Q.err.textContent = msg; Q.err.hidden = !msg; if (msg && !first) first = Q.box;
+      });
+      if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      const out = {}; AQ.forEach(Q => { out[Q.id] = ans[Q.id] === 'その他' ? 'その他：' + Q.other.value.trim() : ans[Q.id]; });
+      out.memo = memo.value.trim();
+      res(out);
+    };
+    w.appendChild(save);
+  });
 }
 
 /* ---------- opening ---------- */
 let hintT = null;
-window.__sv = { surveyAfter };
-if (location.hash === '#kiroku') svStaff();
-else (async () => { await surveyBefore(); mode = 'gift'; hintT = setTimeout(() => $('hint').classList.add('show'), 1500); })();
+window.__sv = { surveyAfter, adultQuestions, handBack, save: q => { svRecord.q = q; svSave(); } };
+if (KENSHO && location.hash === '#kiroku') svStaff();
+else (async () => {
+  if (!SV_SKIP) {
+    const J = takeJump();
+    if (J && J.ask) {
+      /* ended early from ⚙: only the questions, nothing else running */
+      let rec = null; try { rec = JSON.parse(localStorage.getItem(SV_KEY) || '[]').find(r => r.at === J.ask) || null; } catch (e) {}
+      if (rec) { const q = await adultQuestions(); rec.q = q; rec.stopped = true; svSaveRec(rec); }
+      location.reload(); return;
+    }
+    if (J) {
+      /* continue the same child's record, or a grown-up's try */
+      let rec = null; if (J.at) { try { rec = JSON.parse(localStorage.getItem(SV_KEY) || '[]').find(r => r.at === J.at) || null; } catch (e) {} }
+      if (rec) { rec.jumped = (rec.jumped || []).concat([J.scene]); svSaveRec(rec); svRecord = rec; PLAYMODE = 'child'; } else PLAYMODE = 'trial';
+      await tapToGo(STEPS[J.scene - 1] + 'の ばめんから はじめます');
+      $('gear').hidden = false; setMark(null); await jumpTo(J.scene); return;
+    }
+    const v = await homeScreen();
+    $('gear').hidden = false;
+    if (typeof v === 'number') { setMark(null); await jumpTo(v); return; }
+    if (PLAYMODE === 'child') await surveyBefore();
+  }
+  mode = 'gift'; hintT = setTimeout(() => $('hint').classList.add('show'), 1500);
+})();
 async function onGiftTap() {
   if (mode !== 'gift') return; mode = 'busy'; clearTimeout(hintT); $('hint').classList.remove('show'); setMark(null); targetInfo = null;
   sfx.sparkle(); say('なにが はいって いるかな？');
@@ -1151,7 +1534,7 @@ function addGround(x, z, a) {
   groundSnow.instanceMatrix.needsUpdate = true;
 }
 /* little lumps of snow resting on things */
-const LUMP_MAX = 900;
+const LUMP_MAX = 6000;
 const lumps = new THREE.InstancedMesh(new THREE.SphereGeometry(.055, 7, 5), snowMat, LUMP_MAX); lumps.count = 0; lumps.visible = false; lumps.frustumCulled = false; scene.add(lumps);
 const lumpPos = [];
 function addLump(p) {
@@ -1182,6 +1565,8 @@ function landingBelow(p) {
     const m = h.object.material; if (m && m.opacity === 0) continue;
     const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
     let ok = n.y > .35;
+    /* the tree's branches slope steeply, so any hit from above counts */
+    if (isUnder(h.object, tree)) ok = n.y > -.2;
     if (isUnder(h.object, clara)) ok = ok && isUnder(h.object, clara.userData.head) && h.point.y >= clara.userData.head.getWorldPosition(new THREE.Vector3()).y;
     else if (isUnder(h.object, nut)) ok = ok && h.point.y > nut.position.y + 1.35 * nut.scale.y;
     return { point: h.point, ok };
@@ -1198,7 +1583,7 @@ function dropFlake(x, y, z) {
     onObj = true; melt = !hit.ok;
     const q0 = hit.point;
     const near = melt ? 0 : lumpPos.filter(q => Math.abs(q.x - q0.x) < .07 && Math.abs(q.z - q0.z) < .07).length;
-    landY = q0.y + .02 + Math.min(near, 6) * .025;
+    landY = q0.y + .02 + near * .025;   /* no limit: the pile keeps growing */
   }
   const fall = dt => {
     s.position.y -= sp * dt;
@@ -1386,7 +1771,9 @@ async function guestsArrive() {
   /* the last guests are inside: tap the door to go in with Clara */
   street.door.rotation.set(0, 0, 0);
   await setPose(clara, 'fifth', 500);
-  await waitTap('はじまり', 'クララも いえの まえで みんなを まって いるよ。さあ、パーティーに いこう！', [street.door, street.house], .02, undefined, { mark: street.doorMark, r: 0, as: .6, color: 0xFF5C8A });
+  spotOn(street.doorSpot, .5);
+  await waitTap('はじまり', 'クララも いえの まえで みんなを まって いるよ。さあ、パーティーに いこう！', [street.door, street.house], .15, undefined, { mark: street.doorMark, r: 0 });
+  spotOn(null);
   await setPose(clara, 'rest', 300);
   sfx.sparkle(); hidePanel();
   await rot(street.door, [0, -1.4, 0], 600);
@@ -1638,7 +2025,7 @@ async function ch4() {
     ...colors.map(([c, n]) => ({ color: c, aria: n, cls: 'swatch', done: false, onClick: () => { d.dress.color.set(c); say(n); } })),
     { label: 'ポーズ' },
     { text: '1ばん', cls: 'chip ghost', done: false, onClick: () => doPose('first', '1ばん。かかとを くっつけて、つまさきを そとに ひらくよ') },
-    { text: '5ばんの うで', cls: 'chip ghost', done: false, onClick: () => doPose('fifth', '5ばんの うで。りょううでを あたまの うえで まるく するよ') },
+    { text: 'アン・オー', cls: 'chip ghost', done: false, onClick: () => doPose('fifth', 'アン・オー。りょううでを あたまの うえで まるく するよ') },
     { text: 'アラベスク', cls: 'chip ghost', done: false, onClick: () => doPose('arabesque', 'アラベスク。かたあしを うしろに のばすよ') },
     { text: 'できた！ ▶', value: 'done' }
   ]);
@@ -1657,11 +2044,12 @@ async function ch5() {
   const q = 'さいごに クイズ！ この きょくは、どの ばめんで ながれていた？';
   say(q); setTimeout(() => playOnce('party'), 1800);
   hidePanel();
+  let mTried = false;
   for (;;) {
     const ans = await bigChoice(q, scenes.map(([k, n]) => ({ e: n.split(' ')[0], t: n.split(' ').slice(1).join(' '), value: k })),
-      { text: '♪ もういちど きく', onClick: () => playOnce('party') }, '音楽：「行進曲」CMSL クラシック名曲サウンドライブラリー（ANDO TOWA）CC BY 2.1 JP');
+      { text: '♪ もういちど きく', onClick: () => playOnce('party') }, '音楽：「行進曲」CMSL クラシック名曲サウンドライブラリー（ANDO TOWA）CC BY 2.1 JP', mTried);
     if (ans === 'party') { stopScene(); sfx.right(); await pickResult(true, 'せいかい！ パーティーの きょく、「こうしんきょく」だよ'); break; }
-    stopScene(); sfx.wrong(); STATS.quizMiss++; await pickResult(false, 'おしい！ ヒント：クララが プレゼントを もらった ときの きょくだよ'); playOnce('party');
+    stopScene(); sfx.wrong(); STATS.quizMiss++; await pickResult(false, 'おしい！ ヒント：クララが プレゼントを もらった ときの きょくだよ'); mTried = true; playOnce('party');
   }
   await wait(1800);
   playScene('party');
@@ -1676,6 +2064,12 @@ async function ch5() {
   stopScene(); sfx.right(); burst(new THREE.Vector3(0, 3, 2)); burst(new THREE.Vector3(-2, 3, 2), 0xF29BB7); burst(new THREE.Vector3(2, 3, 2), 0x8FB7F2);
   await surveyAfter();
   stampOn(4); stampNow(-1);
+  if (svRecord && PLAYMODE === 'child') {
+    /* a child played: hand back to a grown-up, who asks the questions; then back to the first screen */
+    await handBack();
+    svRecord.q = await adultQuestions(); svSave();
+    location.reload(); return;
+  }
   say('おしまい！ ほんものの くるみわりにんぎょうも、みてみたく なった？');
   if (RPG) return;
   const endChoice = await show('おしまい', 'おしまい！ ほんものの くるみわりにんぎょうも、みてみたく なった？', FROM_LAND ? [{ text: 'あそびランドへ もどる ▶', value: 'land' }, { text: 'さいしょから あそぶ', cls: 'ghost' }] : [{ text: 'さいしょから あそぶ', cls: 'ghost' }], '音楽：チャイコフスキー「行進曲」（『くるみ割り人形』より）演奏：CMSL クラシック名曲サウンドライブラリー（ANDO TOWA）、CC BY 2.1 JP。最初の42秒を切り出して使用。「たたかい」「雪のワルツ」は、チャイコフスキーの楽譜（タネーエフ編ピアノ譜、ユルゲンソン社 1892年、パブリックドメイン、IMSLP）をもとに、この試作のために打ち込んで作った音源です。「金平糖の精の踊り」は Pixabay の音源（Pixabay Content License）を最初の40秒切り出して使用。ナレーション音声：音読さん（ondoku3.com）。');
@@ -1894,6 +2288,13 @@ function matchPose(lmk, video, cv, ring, msg, splash, P) {
           const X = p => p.x * W, Y = p => p.y * H;
           const need = new Set(); Object.keys(variants[0]).forEach(k => SEG[k].forEach(i => need.add(i)));
           seen = [...need].every(i => lm[i].v > vmin);
+          /* the whole child must be in the picture, standing up, and big enough (not someone far behind) */
+          const BODY = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+          const inPic = BODY.every(i => lm[i].v > Math.max(vmin, .6) && lm[i].x > .01 && lm[i].x < .99 && lm[i].y > .01 && lm[i].y < .99);
+          const shM = { x: (lm[11].x + lm[12].x) / 2, y: (lm[11].y + lm[12].y) / 2 }, hpM = { x: (lm[23].x + lm[24].x) / 2, y: (lm[23].y + lm[24].y) / 2 };
+          const upright = Math.abs(angDiff(angOf(hpM, shM), 180)) < 30;
+          const tall = (Math.max(lm[27].y, lm[28].y) - lm[0].y) > .45;
+          seen = seen && inPic && upright && tall;
           /* pick the variant (left or right leg) that fits better */
           let best = null;
           variants.forEach(v => {
@@ -1955,11 +2356,11 @@ const NARI = {
       { lUp: -76, lFo: -86, rUp: 150, rFo: -150, lTh: -20, lSh: -20, rTh: 0, rSh: 0 },
       { rUp: 76, rFo: 86, lUp: -150, lFo: 150, lTh: -20, lSh: -20, rTh: 0, rSh: 0 },
       { rUp: 76, rFo: 86, lUp: -150, lFo: 150, lTh: 0, lSh: 0, rTh: 20, rSh: 20 }],
-    tol: 40, vis: .3, need: .74, done: 'なりきった！ ゆきの せいみたい！' },
+    tol: 30, vis: .6, need: .87, done: 'なりきった！ ゆきの せいみたい！' },
   second: { m: 'sugarP', name: 'パッセ', pose3d: 'sugarP', how: 'りょううでを あたまの うえで まるく して、かたあしの つまさきを ひざに つけてね！',
     title: 'こんぺいとうの せいに なろう！',
     seg: { lUp: -150, lFo: 150, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 75, rSh: -60 }, mirror: true,
-    tol: 40, vis: .3, need: .74, done: 'なりきった！ こんぺいとうの せいみたい！' }
+    tol: 30, vis: .6, need: .87, done: 'なりきった！ こんぺいとうの せいみたい！' }
 };
 let poseLmk = null;
 /* the 3D models strike the pose; the child watches the model, then copies it in front of the camera
@@ -2022,13 +2423,14 @@ async function becomePose(i, N, models) {
 }
 
 /* ---------- big picture choices (quizzes) ---------- */
-function bigChoice(q, opts, extra, foot) {
+function bigChoice(q, opts, extra, foot, again) {
   hidePanel();
   const box = $('pick'); box.hidden = false; $('pickQ').textContent = q; $('pickFoot').textContent = foot || '';
   const g = $('pickGrid'); g.innerHTML = ''; g.style.gridTemplateColumns = 'repeat(' + (opts.length === 4 ? 2 : opts.length) + ', minmax(0, 1fr))';
   const ex = $('pickExtra'); ex.innerHTML = '';
   if (extra) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.textContent = extra.text; b.addEventListener('click', () => { audio(); extra.onClick(); }); ex.appendChild(b); }
-  say(q);
+  /* after a wrong answer the hint stays up and keeps being read; the cards can be tapped again straight away */
+  if (!again) { say(q); $('pickRes').hidden = true; }
   return new Promise(res => {
     opts.forEach(o => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'pick-card';
@@ -2043,7 +2445,9 @@ async function pickResult(right, text) {
   const r = $('pickRes'); r.textContent = (right ? '⭕ ' : '❌ ') + text; r.className = 'pick-res ' + (right ? 'ok' : 'ng'); r.hidden = false;
   say(text);
   if (right) burst(new THREE.Vector3(0, 2.4, 1.5), 0xF2C46D);
-  await wait(right ? 2600 : 2000);
+  /* a right answer stays until it has been read out; a wrong one leaves its hint up and lets them try again at once */
+  if (!right) { await wait(250); return; }
+  await voiceIdle(2600, 9000);
   r.hidden = true;
   if (right) $('pick').hidden = true;
 }
@@ -2056,17 +2460,17 @@ async function storyQuiz() {
     ['よなかに あらわれて、たたかったのは？', [['🐱', 'ねこ'], ['🐶', 'いぬ'], ['🐭', 'ねずみ']], 2, 'ねずみの おうさまと ねずみたちだったね。'],
     ['おかしの くにで まっていたのは？', [['🧚', 'こんぺいとうの せい'], ['⛄', 'ゆきだるま'], ['🧙', 'まほうつかい']], 0, 'こんぺいとうの せいが むかえて くれたよ。']
   ];
-  await narrate(4, 'さいごに、ものがたり クイズ！ ぜんぶで ' + Q.length + 'もん だよ。');
+  await narrate(4, 'さいごに、ものがたり クイズ！ ぜんぶで ' + Q.length + 'もん だよ。'); await voiceIdle(0, 6000);
   for (let k = 0; k < Q.length; k++) {
     const [q, opts, a, ex] = Q[k];
     let tried = false;
     for (;;) {
-      const ans = await bigChoice((k + 1) + 'もんめ。' + q, opts.map(([e, t], j) => ({ e, t, value: j })), null, 'ものがたり クイズ ' + (k + 1) + ' / ' + Q.length);
+      const ans = await bigChoice((k + 1) + 'もんめ。' + q, opts.map(([e, t], j) => ({ e, t, value: j })), null, 'ものがたり クイズ ' + (k + 1) + ' / ' + Q.length, tried);
       if (ans === a) { sfx.right(); await pickResult(true, 'せいかい！ ' + ex); break; }
       tried = true; STATS.quizMiss++; sfx.wrong(); await pickResult(false, 'おしい！ もう いちど えらんでね');
     }
   }
-  sfx.stamp(); await narrate(4, 'ぜんもん クリア！ ものがたりを よく おぼえて いたね！');
+  sfx.stamp(); await narrate(4, 'ぜんもん クリア！ ものがたりを よく おぼえて いたね！'); await voiceIdle(0, 6000);
 }
 
 
@@ -2119,7 +2523,8 @@ function buildStreet() {
   door.add(mesh(new THREE.BoxGeometry(.5, .9, .06), M(0x5A3520), .25, 0, 0));
   door.add(mesh(new THREE.SphereGeometry(.035, 8, 6), M(0xF2C46D), .42, 0, .05));
   const doorMark = new THREE.Object3D(); doorMark.position.set(.45, .9, .8); house.add(doorMark);
-  house.add(mesh(new THREE.SphereGeometry(.04, 8, 6), M(0xF2C46D), .62, .45, .76));
+  /* the middle of the door, for the on-screen spotlight */
+  const doorSpot = new THREE.Object3D(); doorSpot.position.set(.45, .45, .76); house.add(doorSpot);
   [[-.5, 1.35], [.45, 1.55], [-.5, .55]].forEach(([x, y]) => { house.add(mesh(new THREE.BoxGeometry(.38, .42, .04), lit, x, y, .72)); house.add(mesh(new THREE.BoxGeometry(.02, .42, .05), M(0xFFFFFF), x, y, .73)); });
   house.add(mesh(new THREE.BoxGeometry(.9, .12, .4), M(0xD8D4E0), .45, .06, .95));
   [-1, 1].forEach(s2 => { house.add(mesh(new THREE.BoxGeometry(.12, .75, .12), M(0x3B3A4A), .45 + s2 * .62, .37, 1.35)); house.add(mesh(new THREE.SphereGeometry(.09, 10, 8), lit, .45 + s2 * .62, .82, 1.35)); });
@@ -2133,7 +2538,7 @@ function buildStreet() {
     makeWalker(true, 0xF29BB7, 0x6B3E8A), makeWalker(false, 0x8FD3A8, 0xA3263D)
   ];
   walkers.forEach((w, k) => { w.position.set(4.6 + k * .75, 0, .55 + (k % 2) * .45); w.rotation.y = -Math.PI / 2; g.add(w); });
-  return { g, walkers, house, door, doorMark };
+  return { g, walkers, house, door, doorMark, doorSpot };
 }
 async function walkFamilies(st, gap) {
   const door = new THREE.Vector3(-2.3, 0, .75);
