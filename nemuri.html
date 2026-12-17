@@ -1,0 +1,1361 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ねむれるもりのびじょ 3D試作</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Playfair+Display:ital,wght@1,600&display=swap">
+<style>
+/* Layout: full-screen 3D stage (winter night). HUD on top (stamps, voice), story card at the bottom. Single night look by choice. */
+:root {
+  --night: #1B1636;
+  --gold: #F2C46D;
+  --gold-dark: #B98A35;
+  --cream: #FFF4E0;
+  --ink: #3A2A1E;
+  --soft: #C9C0EA;
+  --card: rgba(27, 22, 54, .86);
+  --round: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+  --story: 'Playfair Display', Georgia, serif;
+  --skin: #F4D2B4; --tights: #F7C6D2; --leo: #D9233B; --hair: #3A2418;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--night); color: var(--cream); font-family: var(--round); overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.hud {
+  position: fixed; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+  pointer-events: none;
+}
+.hud > * { pointer-events: auto; }
+.tag { font-size: 11px; color: var(--soft); letter-spacing: .04em; min-width: 0; }
+.stamps { display: flex; gap: 6px; }
+.stamp { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255,255,255,.3); display: grid; place-items: center; font-size: 12px; font-weight: 900; color: rgba(255,255,255,.45); transition: background .4s, color .4s, border-color .4s, transform .4s; }
+.stamp.on { background: var(--gold); color: var(--ink); border-color: var(--gold); transform: scale(1.12); }
+.stamp.now { border-color: var(--gold); color: var(--gold); }
+.sound { font: inherit; font-size: 12px; font-weight: 700; color: var(--cream); background: rgba(255,255,255,.08); border: 1.5px solid rgba(255,255,255,.25); border-radius: 999px; padding: 7px 12px; min-height: 36px; cursor: pointer; white-space: nowrap; }
+.sound[aria-pressed="false"] { opacity: .6; }
+.panel {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  width: min(560px, calc(100% - 24px)); box-sizing: border-box; background: var(--card); border: 1.5px solid rgba(242,196,109,.35);
+  border-radius: 22px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  transition: opacity .35s, transform .35s;
+}
+.panel[hidden] { display: none !important; }
+.panel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.fold { font: inherit; font-size: 12px; font-weight: 700; color: var(--soft); background: transparent; border: 1.5px solid rgba(255,255,255,.25); border-radius: 999px; padding: 4px 10px; min-height: 30px; cursor: pointer; }
+.panel.min .text, .panel.min .note, .panel.min .actions { display: none !important; }
+.panel.min { gap: 0; padding-bottom: 12px; }
+.step-name { font-size: 12px; font-weight: 700; color: var(--gold); letter-spacing: .06em; }
+.text { font-size: 21px; font-weight: 700; line-height: 1.65; margin: 0; text-wrap: pretty; }
+.note { font-size: 11.5px; color: var(--soft); margin: -4px 0 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  font: inherit; font-size: 17px; font-weight: 900; color: var(--ink); background: var(--gold); border: 0; border-radius: 999px;
+  padding: 10px 22px; min-height: 48px; cursor: pointer; box-shadow: 0 4px 0 var(--gold-dark); flex: 0 0 auto;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--gold-dark); }
+.btn.ghost { background: transparent; color: var(--cream); border: 2px solid rgba(255,255,255,.35); box-shadow: none; }
+.btn.chip { font-size: 17px; padding: 10px 16px; min-height: 52px; }
+.btn.swatch { width: 50px; min-width: 50px; height: 50px; padding: 0; border: 3px solid rgba(255,255,255,.5); }
+.btn.swatch.sel { border-color: #fff; transform: scale(1.1); }
+.btn.sel { outline: 3px solid #fff; outline-offset: 2px; }
+.btn.right { background: #8FD3A8; box-shadow: 0 4px 0 #4E9A6B; }
+.btn.wrong { background: #E9A0A8; box-shadow: 0 4px 0 #A9606A; }
+.row-label { font-size: 12px; color: var(--soft); width: 100%; margin-bottom: -2px; }
+button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.title-card { position: fixed; left: 0; right: 0; top: 16%; text-align: center; pointer-events: none; transition: opacity .8s; }
+.title-card[hidden] { display: none !important; }
+.title-card .en { font-family: var(--story); font-style: italic; font-size: clamp(30px, 8vw, 46px); color: var(--gold); text-shadow: 0 0 24px rgba(242,196,109,.5); }
+.title-card .ja { font-size: clamp(20px, 5.5vw, 28px); font-weight: 900; margin-top: 4px; }
+.hint { position: fixed; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom, 0px)); text-align: center; font-size: 15px; font-weight: 700; color: var(--soft); opacity: 0; transition: opacity 1s; pointer-events: none; }
+.hint.show { opacity: 1; }
+.loading { position: fixed; inset: 0; display: grid; place-items: center; font-size: 16px; color: var(--soft); }
+.pose { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: flex; justify-content: center; padding: 0 max(12px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); pointer-events: none; }
+.pose[hidden] { display: none !important; }
+.pose-box { pointer-events: auto; width: min(520px, 100%); background: var(--card); border: 1.5px solid rgba(242,196,109,.5); border-radius: 22px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.pose-title { margin: 0; font-size: 19px; font-weight: 900; line-height: 1.55; text-align: center; word-break: keep-all; }
+.pose-cam { position: relative; height: min(46vh, 400px); border-radius: 16px; overflow: hidden; background: #000; box-shadow: 0 0 0 3px #F2C46D66; }
+.pose-demo { height: min(30vh, 240px); border-radius: 16px; background: #FFF8F2; display: grid; place-items: center; overflow: hidden; }
+.pose-demo[hidden] { display: none !important; }
+.pose-demo svg { width: 100%; height: 100%; }
+.pose-thumb { position: absolute; right: 8px; top: 8px; width: 28%; aspect-ratio: 1 / 1; background: rgba(255,248,242,.92); border-radius: 12px; border: 2px solid var(--gold); z-index: 2; }
+.pose-thumb svg { display: block; width: 100%; height: 100%; }
+.pose-splash { position: absolute; inset: 0; display: grid; place-items: center; font-size: 64px; font-weight: 900; color: var(--gold); text-shadow: 0 4px 20px rgba(0,0,0,.6); background: rgba(91,227,154,.25); }
+.pose-splash[hidden] { display: none !important; }
+.pose-cam[hidden] { display: none !important; }
+.pose-cam video, .pose-cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pose-cam video { transform: scaleX(-1); }
+.pose-msg { position: absolute; left: 6px; right: 6px; bottom: 6px; text-align: center; font-size: 13px; font-weight: 900; color: #fff; text-shadow: 0 1px 4px #000; }
+.pose-ok { position: fixed; inset: 0; z-index: 26; display: grid; place-items: center; font-size: clamp(44px, 14vw, 72px); font-weight: 900; color: var(--gold); text-shadow: 0 4px 24px rgba(0,0,0,.7); pointer-events: none; animation: okpop .5s ease-out; }
+.pose-ok[hidden] { display: none !important; }
+@keyframes okpop { from { transform: scale(.5); opacity: 0; } }
+.pose-hold { --p: 0; align-self: center; font-size: 17px; font-weight: 900; padding: 10px 20px; border-radius: 999px; color: var(--ink); text-align: center; background: linear-gradient(90deg, #7BE0A8 calc(var(--p) * 100%), var(--gold) calc(var(--p) * 100%)); }
+.pose-hold[hidden], .pose-count[hidden] { display: none !important; }
+.pose-count { font-size: 72px; font-weight: 900; color: var(--gold); text-align: center; line-height: 1; }
+.pose-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pose-note { font-size: 11.5px; color: var(--soft); text-align: center; margin: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; } }
+</style>
+
+<canvas id="c" aria-label="ねむれるもりのびじょの 3Dの ぶたい"></canvas>
+<div class="loading" id="loading">じゅんびちゅう…</div>
+<div class="hud">
+  <div class="tag">試作 v0.2・仮の絵・仮の音</div>
+  <div class="stamps" id="stamps" aria-label="ものがたりの すすみぐあい"></div>
+  <button class="sound" id="sound" type="button" aria-pressed="true">🔊 こえ</button>
+</div>
+<div class="title-card" id="titleCard" hidden><div class="en">The Sleeping Beauty</div><div class="ja">ねむれる もりの びじょ</div></div>
+<div class="hint" id="hint">プレゼントに さわってみてね</div>
+<section class="panel" id="panel" hidden aria-live="polite">
+  <div class="panel-top"><div class="step-name" id="stepName"></div></div>
+  <p class="text" id="text"></p>
+  <p class="note" id="note" hidden></p>
+  <div class="actions" id="actions"></div>
+</section>
+
+<div class="pose" id="pose" hidden role="dialog" aria-modal="false" aria-labelledby="poseTitle">
+  <div class="pose-box">
+    <p class="pose-title" id="poseTitle"></p>
+    <div class="pose-demo" id="poseDemo"></div>
+    <div class="pose-cam" id="poseCam" hidden><video id="poseVideo" playsinline muted autoplay></video><canvas id="poseCv"></canvas><div class="pose-thumb" id="poseThumb"></div><div class="pose-msg" id="poseMsg"></div><div class="pose-splash" id="poseSplash" hidden>できた！</div></div>
+    <div class="pose-count" id="poseCount" hidden></div>
+    <div class="pose-hold" id="poseHold" hidden></div>
+    <div class="pose-btns" id="poseBtns"></div>
+    <p class="pose-note" id="poseNote"></p>
+  </div>
+</div>
+<div class="pose-ok" id="poseOk" hidden>なりきった！</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(async function () {
+'use strict';
+const REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+try { await document.fonts.ready; } catch (e) {}
+
+/* ---------- voice & sound ---------- */
+let voiceOn = true, actx = null;
+/* narration: recorded voice files (音読さん) played in the page's own audio, so the music keeps going underneath.
+   lines without a file fall back to the phone's reading voice */
+const VOICE = {};
+const voiceKey = t => String(t).replace(/[（(].*?[）)]/g, '').replace(/[\s　]/g, '');
+let voiceSrc = null, voiceTok = 0, voiceFailed = false; const voiceMiss = new Set();
+/* the phone's reading voice (for lines without a recording). On iPhone it cannot sound together with the page's music,
+   so the music pauses while it reads and goes on from the same spot afterwards */
+let ttsHold = false, ttsT = 0;
+function ttsDone() { if (!ttsHold) return; ttsHold = false; clearTimeout(ttsT); try { if (actx && actx.state === 'suspended') actx.resume(); } catch (e) {} }
+function speakTTS(t) {
+  try {
+    const s = window.speechSynthesis; if (!s) return; s.cancel();
+    const txt = t.replace(/[（(].*?[）)]/g, '');
+    const u = new SpeechSynthesisUtterance(txt); u.lang = 'ja-JP'; u.rate = 0.92; u.pitch = 1.15;
+    u.onend = ttsDone; u.onerror = ttsDone;
+    const go = () => { try { s.speak(u); } catch (e) {} };
+    if (actx && actx.state === 'running' && sceneSrc) {
+      ttsHold = true; clearTimeout(ttsT); ttsT = setTimeout(ttsDone, 1500 + txt.length * 260);
+      actx.suspend().then(go, go);
+    } else go();
+  } catch (e) {}
+}
+function stopVoice() {
+  voiceTok++;
+  if (voiceSrc) { try { voiceSrc.stop(); } catch (e) {} voiceSrc = null; }
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  ttsDone(); duck(false);
+}
+function say(t) {
+  lastSaid = t;
+  if (!voiceOn) return;
+  stopVoice();
+  const id = VOICE[voiceKey(t)];
+  if (!id) voiceMiss.add(t);
+  if (!id || voiceFailed) { speakTTS(t); return; }
+  const a = audio(); if (!a) { speakTTS(t); return; }
+  const tok = voiceTok;
+  loadVoice(id).then(b => {
+    if (tok !== voiceTok) return;
+    const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; g.gain.value = 1;
+    src.connect(g).connect(a.destination); src.start(); voiceSrc = src; duck(true);
+    src.onended = () => { if (tok === voiceTok) { voiceSrc = null; duck(false); } };
+  }).catch(() => { if (tok === voiceTok) { voiceFailed = true; speakTTS(t); } });
+}
+/* the music gets a little quieter while the voice speaks */
+let sceneGain = null, sceneVol = 1;
+function duck(on) {
+  if (!sceneGain || !actx) return;
+  try { sceneGain.gain.setTargetAtTime(sceneVol * (on ? .45 : 1), actx.currentTime, .12); } catch (e) {}
+}
+window.__voiceDbg = () => ({ n: Object.keys(VOICE).length, failed: voiceFailed, cached: Object.keys(bufCache).filter(k => /n\d\d\d\.mp3$/.test(k)).length, base: voiceBase, playing: !!voiceSrc, miss: [...voiceMiss] });
+/* the files may sit in a "voice" folder or right next to this page: try the folder first, then next to the page */
+let voiceBase = null;
+function loadVoice(id) {
+  if (voiceBase !== null) return loadBuf(voiceBase + id + '.mp3');
+  return loadBuf('voice/' + id + '.mp3').then(b => { voiceBase = 'voice/'; return b; },
+    () => loadBuf(id + '.mp3').then(b => { voiceBase = ''; return b; }));
+}
+function preloadVoices() {
+  const ids = Object.values(VOICE); let k = 0;
+  const next = () => { if (k >= ids.length || voiceFailed) return; loadVoice(ids[k++]).catch(() => { voiceFailed = true; }).then(() => setTimeout(next, 30)); };
+  next(); next();
+}
+
+/* phones only allow speech that starts from a tap: the first tap on the page speaks whatever was waiting */
+let speechReady = false, lastSaid = '';
+document.addEventListener('pointerdown', () => {
+  if (speechReady) return; speechReady = true;
+  audio(); preloadVoices();
+  if (lastSaid) say(lastSaid);
+  else { try { const s = window.speechSynthesis; if (s) { const u = new SpeechSynthesisUtterance('　'); u.volume = 0; s.speak(u); } } catch (e) {} }
+}, true);
+function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended' && !ttsHold) actx.resume(); } catch (e) {} return actx; }
+function tone(freq, start, dur, type, vol) {
+  const a = audio(); if (!a) return;
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.value = freq;
+  const t = a.currentTime + start;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+}
+const sfx = {
+  pop() { tone(660, 0, .12, 'triangle', .18); tone(990, .06, .14, 'triangle', .12); },
+  sparkle() { [1320, 1760, 2093, 2637].forEach((f, i) => tone(f, i * .07, .5, 'sine', .07)); },
+  right() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .09, .35, 'triangle', .14)); },
+  wrong() { tone(330, 0, .25, 'square', .06); tone(262, .15, .3, 'square', .06); },
+  stamp() { tone(523, 0, .2, 'triangle', .16); tone(1046, .12, .4, 'triangle', .14); }
+};
+/* placeholder cues (not the real music): to be replaced with public-domain recordings */
+const cues = {
+  battle() { [196, 196, 247, 196, 294, 262, 247, 196].forEach((f, i) => tone(f, i * .16, .14, 'square', .07)); [98, 98].forEach((f, i) => tone(f, i * .64, .3, 'sawtooth', .05)); },
+  snow() { [1568, 1319, 1175, 988, 1175, 1319, 988, 784].forEach((f, i) => tone(f, i * .28, 1.1, 'sine', .07)); },
+  sweets() { [1760, 1568, 1760, 1397, 1568, 1319, 1397, 1175].forEach((f, i) => { tone(f, i * .2, .18, 'triangle', .1); tone(f * 2, i * .2 + .1, .12, 'sine', .03); }); }
+};
+cues.party = () => { [[262, 330, 392], [294, 349, 440], [262, 330, 392], [247, 294, 392]].forEach((ch, i) => { tone(ch[0] / 2, i * .66, .5, 'triangle', .08); tone(ch[1], i * .66 + .22, .2, 'sine', .05); tone(ch[2], i * .66 + .44, .2, 'sine', .05); }); };
+/* put real public-domain recordings here later (file names published with the page) */
+const LOOP_START = {};  /* seconds: where a track loops back to */
+const AUDIO_FILES = {};
+const CUE_LEN = { party: 2.8, battle: 1.7, snow: 3.2, sweets: 2.0 };
+const MUSIC_ON = true, MUSIC_VOL = 1;
+let loopTimer = null, loopEl = null, sceneSrc = null, sceneTok = 0;
+const bufCache = {};
+function loadBuf(f) {
+  if (!bufCache[f]) bufCache[f] = fetch(f).then(r => { if (!r.ok) throw new Error('fetch'); return r.arrayBuffer(); })
+    .then(ab => new Promise((res, rej) => audio().decodeAudioData(ab, res, rej)));
+  return bufCache[f];
+}
+function playFile(f, loop, vol, tok) {
+  const a = audio(); if (!a) return;
+  loadBuf(f).then(b => {
+    if (tok !== sceneTok) return;
+    const src = a.createBufferSource(), g = a.createGain(); src.buffer = b; src.loop = loop; g.gain.value = vol;
+    if (loop && LOOP_START[f] && LOOP_START[f] < b.duration) { src.loopStart = LOOP_START[f]; src.loopEnd = b.duration; }
+    src.connect(g).connect(a.destination); src.start(); sceneSrc = src; sceneGain = g; sceneVol = vol; if (voiceSrc) duck(true);
+  }).catch(() => {
+    if (tok !== sceneTok) return;
+    try { loopEl = new Audio(f); loopEl.loop = loop; loopEl.volume = vol; loopEl.play().catch(() => {}); } catch (e) {}
+  });
+}
+function playScene(name) {
+  stopScene(); if (!name || !MUSIC_ON) return;
+  const tok = sceneTok;
+  if (AUDIO_FILES[name]) { playFile(AUDIO_FILES[name], true, .6 * MUSIC_VOL, tok); return; }
+  cues[name](); loopTimer = setInterval(() => cues[name](), CUE_LEN[name] * 1000);
+}
+function stopScene() {
+  sceneTok++; clearInterval(loopTimer); loopTimer = null;
+  if (loopEl) { loopEl.pause(); loopEl = null; }
+  if (sceneSrc) { try { sceneSrc.stop(); } catch (e) {} sceneSrc = null; } sceneGain = null;
+}
+function playOnce(name) {
+  stopScene(); const tok = sceneTok;
+  if (AUDIO_FILES[name]) { playFile(AUDIO_FILES[name], false, .7, tok); setTimeout(() => { if (tok === sceneTok) stopScene(); }, 8000); return; }
+  cues[name](); setTimeout(() => cues[name](), CUE_LEN[name] * 1000);
+}
+/* coming back with the browser's back button can restore a frozen page: start it fresh instead */
+$('sound').addEventListener('click', () => {
+  voiceOn = !voiceOn; $('sound').setAttribute('aria-pressed', voiceOn); $('sound').textContent = voiceOn ? '🔊 こえ' : '🔈 こえ';
+  if (!voiceOn) stopVoice();
+});
+
+/* ---------- stamps ---------- */
+const STEPS = ['おいわい', 'のろい', '16さいの たんじょうび', '100ねんの ねむり', 'けっこんしき'];
+STEPS.forEach((s, i) => { const d = document.createElement('div'); d.className = 'stamp'; d.textContent = i + 1; d.title = s; $('stamps').appendChild(d); });
+function stampNow(i) { [...$('stamps').children].forEach((d, k) => d.classList.toggle('now', k === i)); }
+function stampOn(i) { $('stamps').children[i].classList.add('on'); sfx.stamp(); }
+
+/* ---------- panel ---------- */
+function show(step, text, actions, note) {
+  $('panel').hidden = false;
+  $('stepName').textContent = step || '';
+  $('text').textContent = text;
+  $('note').hidden = !note; $('note').textContent = note || '';
+  const box = $('actions'); box.innerHTML = '';
+  return new Promise(res => {
+    (actions || []).forEach(a => {
+      if (a.label) { const l = document.createElement('div'); l.className = 'row-label'; l.textContent = a.label; box.appendChild(l); return; }
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (a.cls || ''); b.textContent = a.text || '';
+      if (a.color) { b.style.background = a.color; b.setAttribute('aria-label', a.aria || 'いろ'); }
+      b.addEventListener('click', () => { audio(); sfx.pop(); if (a.onClick) a.onClick(b); if (a.done !== false) res(a.value !== undefined ? a.value : a.text); });
+      box.appendChild(b);
+    });
+  });
+}
+function hidePanel() { $('panel').hidden = true; }
+
+/* ---------- three.js ---------- */
+const canvas = $('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1B1636);
+scene.fog = new THREE.Fog(0x1B1636, 12, 30);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+let lastShift = -1;
+const camLook = new THREE.Vector3(0, 1, 0);
+const camBase = new THREE.Vector3(0, 1.7, 4.6);
+camera.position.copy(camBase);
+/* viewer controls: drag to look around, pinch to zoom */
+const view = { yaw: 0, pitch: 0, zoom: 1 };
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w / h < 0.75 ? 58 : 45; lastShift = -1; camera.updateProjectionMatrix();
+}
+resize(); window.addEventListener('resize', resize);
+
+scene.add(new THREE.HemisphereLight(0xC9C0EA, 0x2A2152, 0.75));
+const key = new THREE.DirectionalLight(0xFFF1D6, 0.9); key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); scene.add(key);
+const glow = new THREE.PointLight(0xF2C46D, 1.4, 6); glow.position.set(0, 1.2, 1.2); scene.add(glow);
+
+const M = c => new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: .7 });
+function mesh(geo, mat, x, y, z) { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); m.castShadow = true; m.receiveShadow = true; return m; }
+
+/* tween */
+const tweens = [];
+const ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+const easeOutBack = p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+function tween(dur, fn, e) { return new Promise(res => tweens.push({ t0: performance.now(), dur: REDUCE ? 1 : dur, fn, e: e || ease, res })); }
+const wait = ms => new Promise(r => setTimeout(r, REDUCE ? 1 : ms));
+function moveCam(pos, look, dur) {
+  const p0 = camBase.clone(), l0 = camLook.clone(), p1 = new THREE.Vector3(...pos), l1 = new THREE.Vector3(...look);
+  const v0 = { ...view };
+  return tween(dur || 1400, p => {
+    camBase.lerpVectors(p0, p1, p); camLook.lerpVectors(l0, l1, p);
+    view.yaw = v0.yaw * (1 - p); view.pitch = v0.pitch * (1 - p); view.zoom = v0.zoom + (1 - v0.zoom) * p;
+  });
+}
+function rot(obj, to, dur, e) { const f = obj.rotation.clone(); return tween(dur, p => { obj.rotation.set(f.x + (to[0] - f.x) * p, f.y + (to[1] - f.y) * p, f.z + (to[2] - f.z) * p); }, e); }
+function pos(obj, to, dur, e) { const f = obj.position.clone(), t = new THREE.Vector3(...to); return tween(dur, p => obj.position.lerpVectors(f, t, p), e); }
+function scl(obj, s, dur, e) { const f = obj.scale.x; return tween(dur, p => obj.scale.setScalar(f + (s - f) * p), e); }
+
+/* textures */
+function textTex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
+const coverTex = textTex(512, 680, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#8E6CC4'); gr.addColorStop(1, '#4B2F7A'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#F2C46D'; g.lineWidth = 10; g.strokeRect(26, 26, w - 52, h - 52); g.lineWidth = 3; g.strokeRect(44, 44, w - 88, h - 88);
+  g.fillStyle = '#F2C46D'; g.textAlign = 'center'; g.font = '64px serif'; g.fillText('✦', w / 2, 230);
+  g.font = 'italic 600 44px "Playfair Display", Georgia, serif'; g.fillText('The Sleeping Beauty', w / 2, 340);
+  g.fillStyle = '#FFF4E0'; g.font = '900 40px "Zen Maru Gothic", sans-serif'; g.fillText('ねむれる もりの びじょ', w / 2, 420);
+});
+const pageTex = textTex(256, 340, (g, w, h) => {
+  g.fillStyle = '#FFF4E0'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(58,42,30,.25)';
+  for (let i = 0; i < 12; i++) g.fillRect(24, 34 + i * 24, (w - 48) * (0.65 + ((i * 37) % 30) / 100), 6);
+});
+
+/* ---------- characters ---------- */
+function makeNutcracker() {
+  const g = new THREE.Group();
+  const red = M(0xC8384E), black = M(0x1E1E2E), gold = M(0xF2C46D), skin = M(0xF6D7B8), white = M(0xFFFFFF);
+  g.userData.mats = { red, black };
+  g.add(mesh(new THREE.CylinderGeometry(.07, .07, .55, 8), black, -.1, .28, 0));
+  g.add(mesh(new THREE.CylinderGeometry(.07, .07, .55, 8), black, .1, .28, 0));
+  g.add(mesh(new THREE.CylinderGeometry(.22, .2, .55, 10), red, 0, .82, 0));
+  g.add(mesh(new THREE.CylinderGeometry(.225, .225, .06, 10), gold, 0, .62, 0));
+  [0.78, 0.9, 1.02].forEach(y => g.add(mesh(new THREE.SphereGeometry(.03, 6, 4), gold, 0, y, .21)));
+  const armGeo = new THREE.CylinderGeometry(.06, .06, .45, 8);
+  const aL = mesh(armGeo, red, -.29, .86, 0); aL.rotation.z = .12; g.add(aL);
+  const aR = mesh(armGeo, red, .29, .86, 0); aR.rotation.z = -.12; g.add(aR);
+  g.add(mesh(new THREE.BoxGeometry(.3, .3, .28), skin, 0, 1.25, 0));
+  g.add(mesh(new THREE.SphereGeometry(.03, 6, 4), black, -.07, 1.3, .145));
+  g.add(mesh(new THREE.SphereGeometry(.03, 6, 4), black, .07, 1.3, .145));
+  g.add(mesh(new THREE.BoxGeometry(.18, .07, .02), white, 0, 1.17, .145));
+  const hat = mesh(new THREE.CylinderGeometry(.17, .17, .38, 10), black, 0, 1.59, 0); g.add(hat);
+  g.add(mesh(new THREE.CylinderGeometry(.175, .175, .05, 10), gold, 0, 1.43, 0));
+  g.add(mesh(new THREE.SphereGeometry(.05, 8, 6), red, 0, 1.8, .05));
+  return g;
+}
+function makeClara() {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const skin = M(0xF6D7B8), hair = M(0x6B3E26), tights = M(0xFFE6EE), shoe = M(0xF5B7C8), gold = M(0xF2C46D);
+  const dress = M(0xF29BB7); g.userData.dress = dress;
+  function limb(x, y, len, r, mat) { const p = new THREE.Group(); p.position.set(x, y, 0); const m = mesh(new THREE.CylinderGeometry(r, r * .85, len, 8), mat, 0, -len / 2, 0); p.add(m); body.add(p); return p; }
+  const legL = limb(-.07, .72, .7, .055, tights), legR = limb(.07, .72, .7, .055, tights);
+  [legL, legR].forEach(l => { const s = mesh(new THREE.SphereGeometry(.06, 8, 6), shoe, 0, -.71, .03); s.scale.set(1, .6, 1.6); l.add(s); });
+  body.add(mesh(new THREE.CylinderGeometry(.12, .15, .42, 10), dress, 0, .98, 0));
+  const longSkirt = mesh(new THREE.ConeGeometry(.42, .62, 12, 1, true), dress, 0, .52, 0); longSkirt.material = dress; body.add(longSkirt);
+  const tutu = mesh(new THREE.CylinderGeometry(.48, .5, .07, 16), dress, 0, .76, 0); tutu.visible = false; body.add(tutu);
+  const armL = limb(-.15, 1.15, .45, .034, skin), armR = limb(.15, 1.15, .45, .034, skin);
+  body.add(mesh(new THREE.CylinderGeometry(.04, .045, .1, 8), skin, 0, 1.23, 0));
+  const head = new THREE.Group(); head.position.set(0, 1.4, 0); body.add(head);
+  head.add(mesh(new THREE.SphereGeometry(.16, 14, 10), skin));
+  const hairCap = mesh(new THREE.SphereGeometry(.17, 14, 10, 0, Math.PI * 2, 0, Math.PI * .55), hair, 0, .02, -.01); hairCap.rotation.x = -.35; head.add(hairCap);
+  head.add(mesh(new THREE.SphereGeometry(.075, 10, 8), hair, 0, .1, -.15));
+  head.add(mesh(new THREE.SphereGeometry(.018, 6, 4), M(0x2A1A10), -.055, .01, .15));
+  head.add(mesh(new THREE.SphereGeometry(.018, 6, 4), M(0x2A1A10), .055, .01, .15));
+  const tiara = mesh(new THREE.TorusGeometry(.12, .015, 6, 16, Math.PI), gold, 0, .13, .02); tiara.rotation.x = -.3; tiara.visible = false; head.add(tiara);
+  const ribbon = mesh(new THREE.TorusGeometry(.04, .018, 6, 10), M(0xC8384E), .1, .14, -.08); head.add(ribbon);
+  Object.assign(g.userData, { body, legL, legR, armL, armR, longSkirt, tutu, tiara, ribbon, hair });
+  setPose(g, 'rest', 0);
+  return g;
+}
+const POSES = {
+  rest:      { armL: [0, 0, -.25], armR: [0, 0, .25], legL: [0, 0, 0], legR: [0, 0, 0], body: [0, 0, 0] },
+  first:     { armL: [-.35, 0, -.12], armR: [-.35, 0, .12], legL: [0, -.5, 0], legR: [0, .5, 0], body: [0, 0, 0] },
+  fifth:     { armL: [0, 0, -(Math.PI - .45)], armR: [0, 0, Math.PI - .45], legL: [0, 0, 0], legR: [0, 0, 0], body: [0, 0, 0] },
+  arabesque: { armL: [-2.0, 0, 0], armR: [0, 0, 1.45], legL: [0, 0, 0], legR: [1.35, 0, 0], body: [.12, 0, 0] }
+};
+function setPose(c, name, dur) {
+  const d = c.userData, P = POSES[name];
+  const parts = [['armL', d.armL], ['armR', d.armR], ['legL', d.legL], ['legR', d.legR], ['body', d.body]];
+  if (!dur) { parts.forEach(([k, o]) => o.rotation.set(...P[k])); return Promise.resolve(); }
+  return Promise.all(parts.map(([k, o]) => rot(o, P[k], dur)));
+}
+function makeMouseKing() {
+  const g = new THREE.Group();
+  const grey = M(0x8C8798), pink = M(0xF2A7B5), gold = M(0xF2C46D), black = M(0x1E1E2E), cape = M(0x4B2E83);
+  const b = mesh(new THREE.SphereGeometry(.38, 12, 10), grey, 0, .55, 0); b.scale.set(1, 1.25, .9); g.add(b);
+  g.add(mesh(new THREE.ConeGeometry(.46, .9, 12, 1, true), cape, 0, .55, -.05));
+  g.add(mesh(new THREE.SphereGeometry(.24, 12, 10), grey, 0, 1.18, .05));
+  const nose = mesh(new THREE.ConeGeometry(.08, .22, 8), grey, 0, 1.13, .3); nose.rotation.x = Math.PI / 2; g.add(nose);
+  g.add(mesh(new THREE.SphereGeometry(.035, 6, 4), pink, 0, 1.13, .42));
+  [-1, 1].forEach(s => {
+    const ear = mesh(new THREE.CylinderGeometry(.13, .13, .03, 14), grey, .19 * s, 1.38, 0); ear.rotation.x = Math.PI / 2; g.add(ear);
+    const inner = mesh(new THREE.CylinderGeometry(.08, .08, .035, 12), pink, .19 * s, 1.38, .01); inner.rotation.x = Math.PI / 2; g.add(inner);
+    g.add(mesh(new THREE.SphereGeometry(.03, 6, 4), black, .09 * s, 1.24, .2));
+  });
+  g.add(mesh(new THREE.CylinderGeometry(.13, .15, .1, 8), gold, 0, 1.42, .03));
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; g.add(mesh(new THREE.ConeGeometry(.03, .09, 4), gold, Math.cos(a) * .12, 1.51, .03 + Math.sin(a) * .12)); }
+  const tail = mesh(new THREE.TorusGeometry(.3, .025, 6, 16, Math.PI * 1.2), pink, .1, .3, -.35); tail.rotation.y = Math.PI / 2; g.add(tail);
+  return g;
+}
+function makeTree() {
+  const g = new THREE.Group(), green = M(0x2F7A5B), gold = M(0xF2C46D);
+  g.add(mesh(new THREE.CylinderGeometry(.08, .1, .4, 8), M(0x6B3E26), 0, .2, 0));
+  [[.75, .9, .75], [.6, .8, 1.25], [.42, .7, 1.7]].forEach(([r, h, y]) => g.add(mesh(new THREE.ConeGeometry(r, h, 10), green, 0, y, 0)));
+  const star = mesh(new THREE.OctahedronGeometry(.13), gold, 0, 2.12, 0); g.add(star); g.userData.star = star;
+  const cols = [0xC8384E, 0xF2C46D, 0x8FB7F2, 0xF29BB7];
+  for (let i = 0; i < 16; i++) { const a = i * 2.4, y = .7 + (i % 4) * .3, r = .62 - (i % 4) * .13; g.add(mesh(new THREE.SphereGeometry(.05, 8, 6), M(cols[i % 4]), Math.cos(a) * r, y, Math.sin(a) * r)); }
+  return g;
+}
+
+/* ---------- opening room ---------- */
+const room = new THREE.Group(); scene.add(room);
+const rug = mesh(new THREE.CylinderGeometry(2.2, 2.2, .04, 32), M(0x3A2E6B), 0, 0, 0); rug.receiveShadow = true; room.add(rug);
+const gift = new THREE.Group(); room.add(gift);
+const giftBox = mesh(new THREE.BoxGeometry(1.1, .8, 1.1), M(0x2F7A5B), 0, .42, 0); gift.add(giftBox);
+gift.add(mesh(new THREE.BoxGeometry(.2, .81, 1.12), M(0xD9475A), 0, .42, 0));
+gift.add(mesh(new THREE.BoxGeometry(1.12, .81, .2), M(0xD9475A), 0, .42, 0));
+const lid = new THREE.Group(); lid.position.y = .9; gift.add(lid);
+lid.add(mesh(new THREE.BoxGeometry(1.22, .2, 1.22), M(0x3A8F6B)));
+lid.add(mesh(new THREE.BoxGeometry(.22, .21, 1.24), M(0xD9475A)));
+lid.add(mesh(new THREE.BoxGeometry(1.24, .21, .22), M(0xD9475A)));
+[-1, 1].forEach(s => { const bow = mesh(new THREE.TorusGeometry(.16, .06, 8, 16), M(0xD9475A), .16 * s, .2, 0); bow.rotation.set(0, Math.PI / 2, .5 * s); lid.add(bow); });
+gift.userData.tap = () => onGiftTap();
+
+const book = new THREE.Group(); book.visible = false; room.add(book);
+const BW = .9, BH = 1.2;
+const back = mesh(new THREE.BoxGeometry(BW, BH, .04), M(0x4B2F7A), BW / 2, 0, -.08); book.add(back);
+const block = mesh(new THREE.BoxGeometry(BW - .05, BH - .06, .13), new THREE.MeshStandardMaterial({ color: 0xFFF4E0 }), BW / 2 - .01, 0, 0); book.add(block);
+const coverPivot = new THREE.Group(); coverPivot.position.z = .08; book.add(coverPivot);
+const coverMats = [M(0x4B2F7A), M(0x4B2F7A), M(0x4B2F7A), M(0x4B2F7A), new THREE.MeshStandardMaterial({ map: coverTex, roughness: .6 }), new THREE.MeshStandardMaterial({ color: 0xFFF4E0 })];
+coverPivot.add(new THREE.Mesh(new THREE.BoxGeometry(BW, BH, .04), coverMats).translateX(BW / 2));
+const leaves = [];
+for (let i = 0; i < 7; i++) {
+  const p = new THREE.Group(); p.position.z = .065 - i * .002; book.add(p);
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(BW - .07, BH - .09, .004), new THREE.MeshStandardMaterial({ map: pageTex, roughness: .9 }));
+  leaf.position.x = (BW - .07) / 2; p.add(leaf); leaves.push(p);
+}
+book.userData.tap = () => onBookTap();
+const introNut = makeClara(); introNut.userData.dress.color.set(0xF7A8C4); introNut.userData.longSkirt.visible = false; introNut.userData.tutu.visible = true; introNut.userData.tiara.visible = true; introNut.visible = false; room.add(introNut);
+
+/* ---------- stage ---------- */
+const stage = new THREE.Group(); stage.visible = false; scene.add(stage);
+const floor = mesh(new THREE.BoxGeometry(9, .2, 5), M(0x8A5A3B), 0, -.1, 0); floor.receiveShadow = true; stage.add(floor);
+stage.add(mesh(new THREE.BoxGeometry(9, 5, .2), M(0x2A2152), 0, 2.4, -2.5));
+const goldM = M(0xD9A84E), velvet = M(0xA3263D);
+[-1, 1].forEach(s => stage.add(mesh(new THREE.BoxGeometry(.5, 4.2, .5), goldM, 4.05 * s, 2.0, 2.2)));
+stage.add(mesh(new THREE.BoxGeometry(8.6, .55, .5), goldM, 0, 4.15, 2.2));
+stage.add(mesh(new THREE.BoxGeometry(8.0, .5, .3), velvet, 0, 3.72, 2.0));
+const curtL = mesh(new THREE.BoxGeometry(4, 3.6, .15), velvet, -1.95, 1.8, 1.9), curtR = mesh(new THREE.BoxGeometry(4, 3.6, .15), velvet, 1.95, 1.8, 1.9);
+stage.add(curtL, curtR);
+const clara = makeClara(); clara.visible = false; stage.add(clara);
+const spot = new THREE.SpotLight(0xFFE7B0, 1.2, 14, .5, .5); spot.position.set(0, 7, 4); spot.target.position.set(0, 0, 0); spot.castShadow = true; stage.add(spot, spot.target);
+
+/* ---------- snow ---------- */
+const SN = 500, snowGeo = new THREE.BufferGeometry(), snowPos = new Float32Array(SN * 3), snowSpd = new Float32Array(SN);
+for (let i = 0; i < SN; i++) { snowPos[i * 3] = (Math.random() - .5) * 14; snowPos[i * 3 + 1] = Math.random() * 7; snowPos[i * 3 + 2] = (Math.random() - .5) * 8; snowSpd[i] = .004 + Math.random() * .01; }
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xFFF4E0, size: .05, transparent: true, opacity: .8 }));
+scene.add(snow);
+let snowRate = 1;
+function burst(at, color) {
+  const n = 60, g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), v = [];
+  for (let i = 0; i < n; i++) { p.set([at.x, at.y, at.z], i * 3); v.push(new THREE.Vector3((Math.random() - .5) * .08, Math.random() * .08, (Math.random() - .5) * .08)); }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: color || 0xF2C46D, size: .07, transparent: true }));
+  scene.add(pts);
+  tween(1200, k => { for (let i = 0; i < n; i++) { p[i * 3] += v[i].x; p[i * 3 + 1] += v[i].y - k * .02; p[i * 3 + 2] += v[i].z; } g.attributes.position.needsUpdate = true; pts.material.opacity = 1 - k; }, p => p).then(() => scene.remove(pts));
+}
+
+/* ---------- tapping, dragging, pinching ---------- */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+let tapEnabled = true, lookEnabled = false;
+const pointers = new Map();
+let drag = null, pinch0 = 0, zoom0 = 1;
+canvas.addEventListener('pointerdown', e => {
+  audio(); canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 1 && dragCtl && grabbed(dragCtl.obj, e.clientX, e.clientY)) { dragging = true; dragCtl.onStart(); return; }
+  if (pointers.size === 1) drag = { x: e.clientX, y: e.clientY, yaw: view.yaw, pitch: view.pitch, moved: false };
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); zoom0 = view.zoom; if (drag) drag.moved = true; }
+});
+canvas.addEventListener('pointermove', e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (dragging && dragCtl) { aimRay(e.clientX, e.clientY); if (ray.ray.intersectPlane(dragCtl.plane || groundPlane, dragHit)) dragCtl.onMove(dragHit); return; }
+  if (!lookEnabled) return;
+  if (pointers.size === 2) { const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch0) view.zoom = Math.min(1.5, Math.max(.55, zoom0 * pinch0 / d)); return; }
+  if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 8) { drag.moved = true; hideLookHint(); }
+    if (drag.moved) { view.yaw = Math.max(-.8, Math.min(.8, drag.yaw - dx * .006)); view.pitch = Math.max(-.25, Math.min(.35, drag.pitch + dy * .004)); }
+  }
+});
+/* drag and drop support */
+let dragCtl = null, dragging = false;
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), dragHit = new THREE.Vector3();
+function aimRay(x, y) { ptr.set(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1); ray.setFromCamera(ptr, camera); }
+function grabbed(obj, x, y) {
+  aimRay(x, y); if (ray.intersectObject(obj, true).length) return true;
+  const v = new THREE.Box3().setFromObject(obj).getCenter(new THREE.Vector3()); v.project(camera);
+  const sx = (v.x + 1) / 2 * window.innerWidth, sy = (1 - v.y) / 2 * window.innerHeight;
+  return Math.hypot(sx - x, sy - y) < Math.max(90, Math.min(window.innerWidth, window.innerHeight) * .2);
+}
+function endPointer(e) {
+  if (dragging) { pointers.delete(e.pointerId); dragging = false; drag = null; if (dragCtl) dragCtl.onEnd(); return; }
+  const wasDrag = drag && drag.moved;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) { if (!wasDrag && e.type === 'pointerup') tapAt(e.clientX, e.clientY); drag = null; pinch0 = 0; }
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('wheel', e => { if (!lookEnabled) return; e.preventDefault(); view.zoom = Math.min(1.5, Math.max(.55, view.zoom * (1 + e.deltaY * .001))); }, { passive: false });
+let targetInfo = null, anyTap = null;
+function tapAt(x, y) {
+  if (anyTap) { anyTap(x, y); return; }
+  if (!tapEnabled) return;
+  ptr.set(x / window.innerWidth * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hits = ray.intersectObjects(scene.children, true);
+  for (const h of hits) { let o = h.object; while (o && !(o.userData && o.userData.tap)) o = o.parent; if (o && isVisible(o)) { o.userData.tap(); return; } }
+  /* missed a little? count taps near the glowing target too */
+  if (targetInfo && targetInfo.obj.userData.tap) {
+    const v = new THREE.Vector3(); targetInfo.at.getWorldPosition(v); v.y += targetInfo.cy; v.project(camera);
+    const sx = (v.x + 1) / 2 * window.innerWidth, sy = (1 - v.y) / 2 * window.innerHeight;
+    const R = Math.max(90, Math.min(window.innerWidth, window.innerHeight) * .2);
+    if (Math.hypot(sx - x, sy - y) < R) targetInfo.obj.userData.tap();
+  }
+}
+/* glowing ring + bouncing arrow on what to tap next */
+const markRing = new THREE.Mesh(new THREE.TorusGeometry(.55, .035, 8, 40), new THREE.MeshBasicMaterial({ color: 0xF2C46D, transparent: true, opacity: .9 }));
+markRing.rotation.x = Math.PI / 2;
+const markArrow = new THREE.Mesh(new THREE.ConeGeometry(.14, .32, 12), new THREE.MeshBasicMaterial({ color: 0xF2C46D }));
+markArrow.rotation.x = Math.PI;
+markRing.visible = markArrow.visible = false; scene.add(markRing, markArrow);
+let mark = null;
+const markV = new THREE.Vector3();
+function setMark(obj, h, r) { mark = obj ? { obj, h: h || 1.8, r: r === undefined ? .55 : r } : null; markArrow.visible = !!obj; markRing.visible = !!obj && !!(mark && mark.r); }
+function isVisible(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+/* a larger invisible area around each character so small fingers can hit it */
+function addHitArea(g, r, h) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 10), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  m.position.y = h / 2; g.add(m);
+}
+
+let lookHintShown = false;
+function showLookHint() { if (lookHintShown) return; lookHintShown = true; const h = $('hint'); h.textContent = 'ゆびで うごかすと まわりを みられるよ（2ほんゆびで ズーム）'; h.style.bottom = 'auto'; h.style.top = 'calc(56px + env(safe-area-inset-top, 0px))'; h.classList.add('show'); setTimeout(hideLookHint, 4500); }
+function hideLookHint() { $('hint').classList.remove('show'); }
+
+
+/* ---------- loop ---------- */
+let mode = 'gift', clock = 0;
+function loop(now) {
+  for (let i = tweens.length - 1; i >= 0; i--) { const t = tweens[i]; const p = Math.min(1, (now - t.t0) / t.dur); t.fn(t.e(p)); if (p >= 1) { tweens.splice(i, 1); t.res(); } }
+  clock += 1 / 60;
+  if (mode === 'gift' && !REDUCE) { const w = (clock % 2.6) > 2 ? Math.sin(clock * 30) * .06 : 0; gift.rotation.z = w; gift.rotation.y = Math.sin(clock * .6) * .25; glow.intensity = 1.1 + Math.sin(clock * 3) * .5; }
+  if (mode === 'book' && !REDUCE) { book.position.y = 1.35 + Math.sin(clock * 2) * .04; glow.intensity = 1 + Math.sin(clock * 3) * .4; }
+  if (introNut.visible && !REDUCE) introNut.rotation.y += .01;
+  if (mill.visible && !REDUCE) millBlades.rotation.z += .01 * millSpeed;
+  if (!REDUCE) for (let i = 0; i < SN; i++) { snowPos[i * 3 + 1] -= snowSpd[i] * snowRate; snowPos[i * 3] += Math.sin(clock + i) * .002; if (snowPos[i * 3 + 1] < 0) snowPos[i * 3 + 1] = 7; }
+  snowGeo.attributes.position.needsUpdate = true;
+  if (mark) {
+    mark.obj.getWorldPosition(markV); const s = 1 + Math.sin(clock * 5) * .12;
+    markRing.position.set(markV.x, markV.y + .04, markV.z); markRing.scale.setScalar(s * (mark.r || .55) / .55);
+    markArrow.position.set(markV.x, markV.y + mark.h + .25 + Math.abs(Math.sin(clock * 4)) * .18, markV.z);
+  }
+  if (dancersSpin && !REDUCE) snowDancers.forEach((d, k) => d.rotation.y += .04 + k * .01);
+  /* camera = base position, turned by the viewer's drag and pinch */
+  const off = camBase.clone().sub(camLook).multiplyScalar(view.zoom);
+  off.applyAxisAngle(new THREE.Vector3(0, 1, 0), view.yaw);
+  const side = new THREE.Vector3().crossVectors(off, new THREE.Vector3(0, 1, 0)).normalize();
+  if (side.lengthSq() > 0) off.applyAxisAngle(side, view.pitch);
+  camera.position.copy(camLook).add(off);
+  camera.lookAt(camLook);
+  /* keep the scene centred in the space above the story card */
+  const pn = $('panel');
+  const ph = (!pn.hidden && !pn.classList.contains('min')) ? pn.getBoundingClientRect().height : 0;
+  const shift = Math.round(Math.min(ph * .5, window.innerHeight * .3));
+  if (shift !== lastShift) { lastShift = shift; if (shift) camera.setViewOffset(window.innerWidth, window.innerHeight, 0, shift, window.innerWidth, window.innerHeight); else camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+$('loading').remove();
+camLook.set(0, .8, 0);
+const bookCenter = new THREE.Object3D(); bookCenter.position.set(BW / 2, 0, 0); book.add(bookCenter);
+setMark(gift, 1.35, .8); targetInfo = { obj: gift, at: gift, cy: .5 };
+requestAnimationFrame(loop);
+
+/* ---------- opening ---------- */
+let hintT = setTimeout(() => $('hint').classList.add('show'), 1500);
+async function onGiftTap() {
+  if (mode !== 'gift') return; mode = 'busy'; clearTimeout(hintT); $('hint').classList.remove('show'); setMark(null); targetInfo = null;
+  sfx.sparkle(); say('なにが はいって いるかな？');
+  gift.rotation.set(0, 0, 0);
+  await Promise.all([pos(lid, [1.4, 2.6, -.6], 700), rot(lid, [.6, .8, 1.2], 700)]);
+  lid.visible = false;
+  book.visible = true; book.position.set(-BW / 2, .4, 0); book.scale.setScalar(.2);
+  burst(new THREE.Vector3(0, 1, 0));
+  await Promise.all([pos(book, [-BW / 2, 1.35, .4], 1000, easeOutBack), scl(book, 1, 1000, easeOutBack), pos(gift, [0, -1.2, -.6], 1000), moveCam([0, 1.6, 3.4], [0, 1.25, 0], 1000)]);
+  gift.visible = false;
+  mode = 'book'; say('ほんが でてきたよ。ねむれる もりの びじょ。');
+  $('hint').textContent = 'ほんに さわってみてね'; hintT = setTimeout(() => $('hint').classList.add('show'), 1500);
+  setMark(bookCenter, .75, 0); targetInfo = { obj: book, at: bookCenter, cy: 0 };
+}
+async function onBookTap() {
+  if (mode !== 'book') return; mode = 'busy'; clearTimeout(hintT); $('hint').classList.remove('show'); setMark(null); targetInfo = null;
+  sfx.pop();
+  await Promise.all([rot(coverPivot, [0, -Math.PI * .96, 0], 900), pos(book, [0, 1.35, .4], 900)]);
+  say('ぱらぱらぱら');
+  for (let i = 0; i < leaves.length; i++) { rot(leaves[i], [0, -Math.PI * (.9 - i * .01), 0], 380 - i * 20); tone(1200 + i * 60, 0, .05, 'triangle', .04); await wait(150 - i * 8); }
+  await wait(500);
+  await Promise.all([pos(book, [0, .2, -.6], 900), scl(book, .5, 900)]);
+  book.visible = false;
+  introNut.visible = true; introNut.position.set(0, -.6, 0); introNut.scale.setScalar(.6);
+  sfx.sparkle(); burst(new THREE.Vector3(0, .8, 0));
+  await Promise.all([pos(introNut, [0, .05, 0], 1100, easeOutBack), moveCam([0, 1.3, 3.6], [0, .95, 0], 1100)]);
+  $('titleCard').hidden = false;
+  await wait(500);
+  say('ねむれる もりの びじょ。ものがたりに はいる？');
+  await show('', 'ものがたりに はいる？', [{ text: 'うん！' }]);
+  $('titleCard').hidden = true; hidePanel();
+  enterStage();
+}
+window.__dqTest = { gift: onGiftTap, book: onBookTap };
+
+/* ---------- Don Quixote: the story is played, not read ---------- */
+/* music: original placeholder cues made for the prototype (not Minkus) */
+const click = (t, v) => { tone(2600, t, .03, 'square', v || .05); tone(1800, t + .01, .03, 'square', (v || .05) * .6); };
+cues.journey = () => { [392, 440, 494, 523, 494, 440, 392, 330].forEach((f, i) => tone(f, i * .3, .26, 'triangle', .09)); [196, 165].forEach((f, i) => tone(f, i * 1.2, 1, 'sine', .06)); };
+cues.plaza = () => {
+  const mel = [440, 523, 494, 440, 415, 440, 494, 440, 392, 349, 330, 349];
+  mel.forEach((f, i) => tone(f, i * .22, .2, 'triangle', .1));
+  [0, .66, 1.32, 1.98].forEach(t => { tone(110, t, .3, 'sine', .08); click(t + .22); click(t + .44); });
+};
+cues.mill = () => { [220, 233, 220, 196].forEach((f, i) => tone(f, i * .5, .5, 'sawtooth', .04)); [880, 831].forEach((f, i) => tone(f, i * 1, .9, 'sine', .04)); };
+cues.dream = () => { [587, 740, 880, 1175, 880, 740, 659, 880, 1109, 1319, 1109, 880].forEach((f, i) => tone(f, i * .25, .9, 'sine', .06)); };
+cues.tavern = () => { [330, 392, 440, 392, 330, 294, 330, 247].forEach((f, i) => { tone(f, i * .25, .22, 'triangle', .09); tone(f / 2, i * .25, .2, 'sine', .04); }); [0, 1].forEach(t => click(t, .04)); };
+cues.wedding = () => {
+  [523, 659, 784, 1047, 988, 784, 880, 1047].forEach((f, i) => { tone(f, i * .22, .2, 'sawtooth', .035); tone(f, i * .22, .2, 'triangle', .07); });
+  [0, .44, .88, 1.32].forEach(t => { tone(131, t, .3, 'sine', .09); click(t + .22, .05); click(t + .33, .04); });
+};
+Object.assign(CUE_LEN, { journey: 2.6, plaza: 2.64, mill: 2.2, dream: 3.0, tavern: 2.0, wedding: 1.76 });
+
+/* ---------- cast ---------- */
+function makePerson(o) {
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const skin = M(o.skin || 0xF0CFAE), coat = M(o.coat), pants = M(o.pants || 0x2A2A3A), hairM = M(o.hair || 0x3A2418);
+  const legLen = o.leg || .75, tw = o.belly ? .26 : .17, torsoH = o.torso || .55;
+  const leg = x => { const p = new THREE.Group(); p.position.set(x, legLen, 0); p.add(mesh(new THREE.CylinderGeometry(.06, .055, legLen, 8), pants, 0, -legLen / 2, 0)); body.add(p); return p; };
+  const legL = leg(-.09), legR = leg(.09);
+  body.add(mesh(new THREE.CylinderGeometry(tw * .9, tw, torsoH, 10), coat, 0, legLen + torsoH / 2, 0));
+  if (o.belly) { const b = mesh(new THREE.SphereGeometry(.3, 12, 10), coat, 0, legLen + .2, .04); b.scale.set(1, .85, .95); body.add(b); }
+  if (o.apron) body.add(mesh(new THREE.BoxGeometry(.4, .5, .02), M(0xF4EEE2), 0, legLen + .1, .3));
+  if (o.vest) [-1, 1].forEach(s => body.add(mesh(new THREE.BoxGeometry(.11, torsoH * .9, .02), M(o.vest), .08 * s, legLen + torsoH / 2, tw * .93)));
+  if (o.sash) body.add(mesh(new THREE.CylinderGeometry(tw * .97, tw * .97, .09, 10), M(o.sash), 0, legLen + .06, 0));
+  const shY = legLen + torsoH - .03, sleeve = o.sleeve !== undefined ? M(o.sleeve) : coat;
+  const arm = x => { const p = new THREE.Group(); p.position.set(x, shY, 0); p.add(mesh(new THREE.CylinderGeometry(.045, .04, .5, 8), sleeve, 0, -.25, 0)); p.add(mesh(new THREE.SphereGeometry(.045, 6, 4), skin, 0, -.52, 0)); body.add(p); return p; };
+  const sx = tw + .045, armL = arm(-sx), armR = arm(sx); armL.rotation.z = -.15; armR.rotation.z = .15;
+  const head = new THREE.Group(); head.position.set(0, shY + .2, 0); body.add(head);
+  head.add(mesh(new THREE.SphereGeometry(.15, 12, 10), skin));
+  [-1, 1].forEach(s => head.add(mesh(new THREE.SphereGeometry(.018, 6, 4), M(0x2A1A10), .05 * s, .02, .14)));
+  if (o.hairCap !== false) { const c = mesh(new THREE.SphereGeometry(.16, 12, 10, 0, Math.PI * 2, 0, Math.PI * .45), hairM, 0, .02, -.01); c.rotation.x = -.3; head.add(c); }
+  if (o.beard) { const b = mesh(new THREE.ConeGeometry(.07, .24, 8), M(o.beard), 0, -.18, .08); b.rotation.x = Math.PI; head.add(b); }
+  if (o.mustache) head.add(mesh(new THREE.BoxGeometry(.12, .02, .02), M(o.mustache), 0, -.04, .15));
+  if (o.hat === 'basin') { head.add(mesh(new THREE.CylinderGeometry(.21, .15, .12, 14), M(0xD9A84E), 0, .17, 0)); head.add(mesh(new THREE.CylinderGeometry(.24, .24, .02, 14), M(0xD9A84E), 0, .12, 0)); }
+  if (o.hat === 'cap') head.add(mesh(new THREE.CylinderGeometry(.13, .15, .1, 10), M(0x6B4A2E), 0, .15, 0));
+  if (o.hat === 'feather') {
+    head.add(mesh(new THREE.CylinderGeometry(.26, .26, .02, 14), M(0x3B2A5A), 0, .13, 0));
+    head.add(mesh(new THREE.CylinderGeometry(.13, .14, .14, 12), M(0x3B2A5A), 0, .2, 0));
+    const f = mesh(new THREE.ConeGeometry(.04, .4, 6), M(0xFFFFFF), .1, .35, -.05); f.rotation.z = -.5; head.add(f);
+  }
+  Object.assign(g.userData, { body, legL, legR, armL, armR, head });
+  g.scale.setScalar(o.scale || 1);
+  addHitArea(g, .5, 1.9);
+  return g;
+}
+const PP = {
+  rest: { armL: [0, 0, -.15], armR: [0, 0, .15], legL: [0, 0, 0], legR: [0, 0, 0], body: [0, 0, 0] },
+  wave: { armL: [0, 0, -.15], armR: [0, 0, 2.6], legL: [0, 0, 0], legR: [0, 0, 0], body: [0, 0, 0] },
+  lift: { armL: [0, 0, -.6], armR: [0, 0, 3.0], legL: [0, 0, -.12], legR: [0, 0, .12], body: [0, 0, 0] },
+  leap: { armL: [0, 0, -2.4], armR: [0, 0, 2.4], legL: [-1.1, 0, 0], legR: [1.1, 0, 0], body: [0, 0, 0] },
+  point: { armL: [0, 0, -.15], armR: [-1.5, 0, .2], legL: [0, 0, 0], legR: [0, 0, 0], body: [.1, 0, 0] }
+};
+function personPose(c, name, dur) {
+  const d = c.userData, P = PP[name], parts = [['armL', d.armL], ['armR', d.armR], ['legL', d.legL], ['legR', d.legR], ['body', d.body]];
+  if (!dur) { parts.forEach(([k, o]) => o.rotation.set(...P[k])); return Promise.resolve(); }
+  return Promise.all(parts.map(([k, o]) => rot(o, P[k], dur)));
+}
+/* Kitri's extra poses (on the same body as the dancer figure) */
+Object.assign(POSES, {
+  fan:   { armL: [0, 0, -.9], armR: [0, 0, 2.7], legL: [0, 0, 0], legR: [-.35, 0, .15], body: [-.08, 0, 0] },
+  leap:  { armL: [0, 0, -(Math.PI - .5)], armR: [0, 0, Math.PI - .5], legL: [-1.15, 0, 0], legR: [1.2, 0, 0], body: [-.28, 0, 0] },
+  passe: { armL: [-.35, 0, -.12], armR: [-.35, 0, .12], legL: [0, 0, 0], legR: [0, 0, 1.0], body: [0, 0, 0] },
+  kitriP: { armL: [0, 0, -.75], armR: [0, 0, 2.8], legL: [0, 0, 0], legR: [0, 0, 0], body: [0, 0, 0] },
+  dreamP: { armL: [0, 0, -(Math.PI - .45)], armR: [0, 0, Math.PI - .45], legL: [0, 0, 0], legR: [0, 0, .38], body: [0, 0, 0] },
+  kneel: { armL: [-1.2, 0, 0], armR: [-1.2, 0, 0], legL: [-1.4, 0, 0], legR: [.3, 0, 0], body: [.3, 0, 0] }
+});
+
+/* Kitri: the dancer figure with black hair, a flower and a fan */
+const kitri = clara; addHitArea(kitri, .5, 1.75);
+const KU = kitri.userData;
+KU.hair.color.set(0x1E1414); KU.longSkirt.scale.set(1, .75, 1); KU.longSkirt.position.y = .6;
+const flower = mesh(new THREE.SphereGeometry(.06, 8, 6), M(0xD9233B), -.12, .1, .02); KU.ribbon.parent.add(flower);
+KU.ribbon.visible = false;
+const fanMat = new THREE.MeshStandardMaterial({ color: 0xD9233B, side: THREE.DoubleSide, roughness: .6 });
+const fan = new THREE.Mesh(new THREE.CircleGeometry(.24, 18, 0, Math.PI), fanMat); fan.position.set(0, -.5, .05); fan.rotation.z = Math.PI; KU.armR.add(fan);
+const donq = makePerson({ coat: 0x9097A3, pants: 0x5B4636, sleeve: 0x9097A3, leg: .92, torso: .66, beard: 0xC9C9D2, mustache: 0xC9C9D2, hair: 0xC9C9D2, hat: 'basin', scale: 1.02 });
+const lance = mesh(new THREE.CylinderGeometry(.02, .025, 2.2, 6), M(0x8A5A3B), 0, -.5, 0); lance.rotation.x = Math.PI / 2; donq.userData.armR.add(lance);
+const sancho = makePerson({ coat: 0xB07A3B, pants: 0x6B4A2E, leg: .55, torso: .5, belly: true, hat: 'cap', hair: 0x3A2418, beard: 0x3A2418 });
+const basilio = makePerson({ coat: 0xF7F3EC, sleeve: 0xF7F3EC, vest: 0x2A2A3A, sash: 0xC8384E, pants: 0x2A2A3A, leg: .86, hair: 0x1E1414 });
+const lorenzo = makePerson({ coat: 0x6B4A2E, pants: 0x3A2E24, leg: .7, belly: true, apron: true, hair: 0x9A9AA6, mustache: 0x9A9AA6 });
+const gamache = makePerson({ coat: 0xC9A0F2, sleeve: 0xC9A0F2, pants: 0xF2E6F7, leg: .9, hat: 'feather', hair: 0xE8D9A8 });
+[donq, sancho, basilio, lorenzo, gamache].forEach(c => { c.visible = false; stage.add(c); });
+const book2 = mesh(new THREE.BoxGeometry(.3, .04, .22), M(0x4B2F7A), 0, -.52, .1); book2.visible = false; donq.userData.armL.add(book2);
+/* dryads for the dream */
+const snowDancers = [-2.2, -1.1, 1.1, 2.2].map(x => { const d = makeClara(); d.userData.dress.color.set(0xBFE3C8); d.userData.longSkirt.visible = false; d.userData.tutu.visible = true; d.userData.ribbon.visible = false; d.userData.tiara.visible = true; d.position.set(x, 0, -1.1); d.scale.setScalar(.8); d.visible = false; stage.add(d); return d; });
+let dancersSpin = false;
+
+/* sets */
+const plaza = new THREE.Group(); plaza.visible = false; stage.add(plaza);
+[[-3.2, 0xF2D8A7, 0xC8573A], [-1.1, 0xF7E9D0, 0xB04A30], [1.1, 0xF2C9A0, 0xC8573A], [3.2, 0xF7E2C0, 0xB04A30]].forEach(([x, wall, roof]) => {
+  plaza.add(mesh(new THREE.BoxGeometry(1.9, 2.4, .8), M(wall), x, 1.2, -2.1));
+  const r = mesh(new THREE.ConeGeometry(1.45, .7, 4), M(roof), x, 2.75, -2.1); r.rotation.y = Math.PI / 4; plaza.add(r);
+  plaza.add(mesh(new THREE.BoxGeometry(.4, .6, .05), M(0x5B7FA8), x - .4, 1.5, -1.68));
+  plaza.add(mesh(new THREE.BoxGeometry(.4, .6, .05), M(0x5B7FA8), x + .4, 1.5, -1.68));
+});
+const garland = new THREE.Group(); garland.visible = false; plaza.add(garland);
+for (let i = 0; i < 18; i++) garland.add(mesh(new THREE.ConeGeometry(.09, .18, 3), M([0xD9233B, 0xF2C46D, 0x3E9A6B][i % 3]), -4 + i * .47, 3.35 - Math.sin(i / 17 * Math.PI) * .45, -1.5));
+const tent = new THREE.Group(); tent.visible = false; stage.add(tent); tent.position.set(-2.3, 0, -.3);
+tent.add(mesh(new THREE.ConeGeometry(1.0, 1.9, 8), M(0xB0603A), 0, .95, 0));
+tent.add(mesh(new THREE.BoxGeometry(.5, .9, .05), M(0x2A1A10), 0, .45, .78));
+const mill = new THREE.Group(); mill.visible = false; stage.add(mill); mill.position.set(2.4, 0, -1.4);
+mill.add(mesh(new THREE.CylinderGeometry(.45, .7, 2.6, 10), M(0xF4EEE2), 0, 1.3, 0));
+mill.add(mesh(new THREE.ConeGeometry(.6, .7, 10), M(0x8A5A3B), 0, 2.95, 0));
+const millBlades = new THREE.Group(); millBlades.position.set(0, 2.55, .65); mill.add(millBlades);
+for (let i = 0; i < 4; i++) { const b = mesh(new THREE.BoxGeometry(.26, 1.5, .03), M(0xD8C9A8), 0, .8, 0); const p = new THREE.Group(); p.rotation.z = i * Math.PI / 2; p.add(b); millBlades.add(p); }
+addHitArea(mill, .9, 3.2);
+let millSpeed = .3;
+const tavern = new THREE.Group(); tavern.visible = false; stage.add(tavern);
+tavern.add(mesh(new THREE.BoxGeometry(1.4, .08, .8), M(0x8A5A3B), 2.4, .75, -.9));
+[[-0.6, -0.3], [0.6, -0.3], [-0.6, 0.3], [0.6, 0.3]].forEach(([dx, dz]) => tavern.add(mesh(new THREE.CylinderGeometry(.04, .04, .75, 6), M(0x6B4A2E), 2.4 + dx, .37, -.9 + dz)));
+tavern.add(mesh(new THREE.CylinderGeometry(.08, .07, .22, 10), M(0xD9A84E), 2.2, .9, -.9));
+const backWall = stage.children.find(c => c.geometry && c.geometry.parameters && c.geometry.parameters.width === 9 && c.geometry.parameters.height === 5);
+function sky(bg, wall) { scene.background.set(bg); scene.fog.color.set(bg); if (backWall) backWall.material.color.set(wall || bg); }
+snow.visible = false;
+
+/* ---------- なりきり (camera pose) ---------- */
+const PoseKit = (() => {
+const SVGNS = 'http://www.w3.org/2000/svg';
+const rad = d => d * Math.PI / 180;
+const dir = (a, len) => [Math.sin(rad(a)) * len, Math.cos(rad(a)) * len];
+const L = { thigh: 40, shin: 40, up: 26, fore: 24, torso: 44 };
+const BASE = { x: 0, y: 0, lean: 0, sx: 1, lT: 0, lS: 0, lF: -92, rT: 0, rS: 0, rF: 92, lU: -12, lA: 25, rU: 12, rA: -25, side: 0 };
+function figure(p) {
+  p = Object.assign({}, BASE, p);
+  const H = [100 + p.x, 128 + p.y];
+  const td = dir(180 + p.lean, L.torso);
+  const S = [H[0] + td[0], H[1] + td[1]];
+  const hd = dir(180 + p.lean, 15);
+  const head = [S[0] + hd[0], S[1] + hd[1]];
+  const side = p.side; /* 1 = seen from the side (facing right) */
+  const hipOff = side ? 2 : 7, shOff = side ? 2 : 11;
+  const lHip = [H[0] - hipOff, H[1]], rHip = [H[0] + hipOff, H[1]];
+  const lSh = [S[0] - shOff, S[1] + 3], rSh = [S[0] + shOff, S[1] + 3];
+  const chain = (o, a1, l1, a2, l2) => { const d1 = dir(a1, l1), m = [o[0] + d1[0], o[1] + d1[1]]; const d2 = dir(a2, l2), e = [m[0] + d2[0], m[1] + d2[1]]; return [o, m, e]; };
+  const lLeg = chain(lHip, p.lT, L.thigh, p.lS, L.shin), rLeg = chain(rHip, p.rT, L.thigh, p.rS, L.shin);
+  const lArm = chain(lSh, p.lU, L.up, p.lA, L.fore), rArm = chain(rSh, p.rU, L.up, p.rA, L.fore);
+  const foot = (ank, a) => { const d = dir(a, 12); return [ank, [ank[0] + d[0], ank[1] + d[1]]]; };
+  const pl = pts => pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ');
+  const limb = (pts, col, w, op) => `<polyline points="${pl(pts)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${op ? ` opacity="${op}"` : ''}/>`;
+  /* in side view the left limbs are behind: draw them paler */
+  const back = side ? .55 : 1;
+  const tutuTilt = side ? -p.lean * .6 : 0;
+  const bun = side ? [head[0] - 10, head[1] - 2] : [head[0], head[1] - 12];
+  return `<g transform="translate(${100 + p.x} 0) scale(${p.sx} 1) translate(${-(100 + p.x)} 0)">
+    <ellipse cx="${H[0]}" cy="212" rx="${34 + p.y * .25}" ry="6" fill="#3B2620" opacity=".08"/>
+    ${limb(lArm, 'var(--skin)', 6.5, back)}
+    ${limb(lLeg.concat([foot(lLeg[2], p.lF)[1]]), 'var(--tights)', 8, back)}
+    ${limb(rLeg.concat([foot(rLeg[2], p.rF)[1]]), 'var(--tights)', 8)}
+    ${limb([H, S], 'var(--leo)', 20)}
+    <ellipse cx="${H[0]}" cy="${H[1] - 2}" rx="${side ? 24 : 30}" ry="6.5" fill="#FBE3EA" stroke="#F0B9C8" stroke-width="1.5" transform="rotate(${tutuTilt} ${H[0]} ${H[1]})"/>
+    <line x1="${S[0]}" y1="${S[1]}" x2="${head[0]}" y2="${head[1]}" stroke="var(--skin)" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="${bun[0]}" cy="${bun[1]}" r="6" fill="var(--hair)"/>
+    <circle cx="${head[0]}" cy="${head[1]}" r="11" fill="var(--skin)"/>
+    <path d="M ${head[0] - 11} ${head[1] - 1} A 11 11 0 0 1 ${head[0] + 11} ${head[1] - 1} Q ${head[0]} ${head[1] - 6} ${head[0] - 11} ${head[1] - 1} Z" fill="var(--hair)"/>
+    ${limb(rArm, 'var(--skin)', 6.5)}
+  </g>`;
+}
+const P = {
+  bas: {},
+  avant: { lU: -60, lA: 95, rU: 60, rA: -95 },
+  seconde: { lU: -76, lA: -86, rU: 76, rA: 86 },
+  haut: { lU: -150, lA: 150, rU: 150, rA: -150 },
+  plie: { y: 15, lT: -35, lS: 35, rT: 35, rS: -35, lU: -76, lA: -86, rU: 76, rA: 86 },
+  releve: { y: -11, lF: -14, rF: 14, lU: -150, lA: 150, rU: 150, rA: -150 },
+  /* side view (facing right) */
+  sStand: { side: 1, lF: 90, rF: 90, lU: -8, lA: 10, rU: 8, rA: 20, lT: 0, rT: 0 },
+  tendu: { side: 1, lF: 90, rT: 25, rS: 25, rF: 42, lU: -80, lA: -88, rU: 60, rA: 80 },
+  passe: { y: -4, lT: 0, lS: 0, lF: -30, rT: 60, rS: -66, rF: -66, lU: -60, lA: 95, rU: 60, rA: -95 },
+  snowP: { lU: -76, lA: -86, rU: 150, rA: -150, rT: 25, rS: 25, rF: 45 },
+  kitriP: { lU: -42, lA: 55, rU: 160, rA: 178 },
+  dreamP: { lU: -150, lA: 150, rU: 150, rA: -150, rT: 25, rS: 25, rF: 45 },
+  sugarP: { y: -10, lT: 0, lS: 0, lF: -14, rT: 60, rS: -66, rF: -66, lU: -150, lA: 150, rU: 150, rA: -150 },
+  arab: { side: 1, lean: -12, lF: 90, rT: -92, rS: -92, rF: -96, lU: 122, lA: 112, rU: -98, rA: -96 },
+  att: { side: 1, lean: -8, lF: 90, rT: -128, rS: -72, rF: -66, lU: -96, lA: -90, rU: 168, rA: 150 },
+  jeteUp: { side: 1, y: -46, lean: -8, lT: -86, lS: -88, lF: -92, rT: 86, rS: 88, rF: 92, lU: -110, lA: -106, rU: 128, rA: 120 },
+  jeteRun: { side: 1, y: 0, lT: -20, lS: 10, lF: 70, rT: 24, rS: 10, rF: 92, lU: -40, lA: -30, rU: 40, rA: 60 }
+};
+const mix = (a, b, t) => { const o = {}; const A = Object.assign({}, BASE, a), B = Object.assign({}, BASE, b); for (const k in BASE) o[k] = A[k] + (B[k] - A[k]) * t; o.side = B.side || A.side; return o; };
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+/* the model for each pose: [start, end] poses of the figure */
+const DEMO = { kitriP: ['bas', 'kitriP'], dreamP: ['bas', 'dreamP'], snowP: ['bas', 'snowP'], sugarP: ['bas', 'sugarP'], haut: ['bas', 'haut'], seconde: ['bas', 'seconde'], plie: ['seconde', 'plie'], passe: ['avant', 'passe'], arab: ['sStand', 'arab'] };
+function demoSvg(m, still) {
+  const [a, b] = DEMO[m];
+  const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('viewBox', '-10 0 220 225'); s.style.width = '100%'; s.style.height = '100%';
+  s.innerHTML = '<line x1="10" y1="214" x2="190" y2="214" stroke="#D7B69C" stroke-width="2"/><g class="fig"></g>' + (still ? '' : '<text class="stop" x="100" y="24" text-anchor="middle" font-size="18" font-weight="900" fill="#D9476A" opacity="0">ストップ！</text>');
+  const g = s.querySelector('.fig'), stop = s.querySelector('.stop'), t0 = performance.now();
+  /* 1.2 s to go into the pose, then hold it (the cycle repeats every 4.5 s) */
+  const at = t => { const c = t % 4.5; return { p: Math.min(1, c / 1.2), hold: c > 1.3 }; };
+  const draw = t => { const { p, hold } = still ? { p: 1, hold: true } : at(t); g.innerHTML = figure(mix(P[a], P[b], ease(p))); if (stop) stop.setAttribute('opacity', hold ? 1 : 0); };
+  const loop = now => { if (!g.isConnected) return; draw(REDUCE ? 9 : (now - t0) / 1000); requestAnimationFrame(loop); };
+  draw(still ? 9 : 0); if (!still) requestAnimationFrame(loop);
+  return s;
+}
+/* ---------- camera pose recognition (MediaPipe Pose Landmarker, runs on the device) ---------- */
+let landmarker = null;
+const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+async function startPose(video) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return { lmk: null, why: 'この ページでは カメラが つかえない' };
+  let stream = null;
+  try {
+    stream = await Promise.race([navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }), wait(10000).then(() => null)]);
+  } catch (e) { return { lmk: null, why: 'カメラが きょかされなかった' }; }
+  if (!stream) return { lmk: null, why: 'カメラの へんじが なかった' };
+  video.srcObject = stream; await video.play().catch(() => {});
+  try {
+    if (!landmarker) {
+      let vision = null;
+      for (const u of [MP + '/vision_bundle.mjs', MP + '/+esm']) { try { vision = await import(u); break; } catch (e) {} }
+      if (!vision) throw new Error('lib');
+      const files = await vision.FilesetResolver.forVisionTasks(MP + '/wasm');
+      const opts = d => ({ baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', delegate: d }, runningMode: 'VIDEO', numPoses: 1 });
+      const tryMake = (d, ms) => Promise.race([vision.PoseLandmarker.createFromOptions(files, opts(d)).catch(() => null), wait(ms).then(() => null)]);
+      landmarker = await tryMake('GPU', 8000);
+      if (!landmarker) landmarker = await tryMake('CPU', 30000);
+    }
+  } catch (e) { landmarker = null; }
+  if (!landmarker) { stopPose(video); return { lmk: null, why: 'ポーズを みる しくみを よみこめなかった' }; }
+  return { lmk: landmarker };
+}
+function stopPose(video) { try { (video.srcObject && video.srcObject.getTracks() || []).forEach(t => t.stop()); video.srcObject = null; } catch (e) {} }
+
+/* segments: [from, to] landmarks for the child's own left/right (MediaPipe numbering) */
+const SEG = { lUp: [11, 13], lFo: [13, 15], rUp: [12, 14], rFo: [14, 16], lTh: [23, 25], lSh: [25, 27], rTh: [24, 26], rSh: [26, 28] };
+const SEG_LEN = { lUp: .55, lFo: .5, rUp: .55, rFo: .5, lTh: .8, lSh: .8, rTh: .8, rSh: .8 };
+const TOL = 32;
+const swapLR = seg => { const o = {}; for (const k in seg) o[(k[0] === 'l' ? 'r' : 'l') + k.slice(1)] = -seg[k]; return o; };
+const angOf = (a, b) => Math.atan2(b.x - a.x, b.y - a.y) * 180 / Math.PI;   /* 0 = down, +90 = right */
+const angDiff = (a, b) => { let d = a - b; while (d > 180) d -= 360; while (d < -180) d += 360; return d; };
+/* hint for the worst segment */
+function hintFor(k, mine, want) {
+  const leg = /Th|Sh/.test(k), raise = Math.abs(want) > Math.abs(mine);
+  if (leg && Math.abs(want) > 60) return raise ? 'もうちょっと あしを たかく あげよう！' : 'あしを すこし さげよう';
+  if (leg && Math.abs(want) > 10) return 'ひざを もっと そとに まげよう！';
+  if (leg) return 'たっている あしを まっすぐ しよう';
+  if (Math.abs(want) > 120) return raise ? 'うでを もっと うえに あげよう！' : 'うでを すこし さげて まるく しよう';
+  return raise ? 'うでを もうすこし あげよう' : 'うでを もうすこし さげよう';
+}
+function matchPose(lmk, video, cv, ring, msg, splash, P) {
+  return new Promise(res => {
+    const t0 = performance.now(); let held = 0, last = t0, lastHint = 0, lastSaid = '';
+    ring.hidden = false;
+    const variants = P.variants || (P.mirror ? [P.seg, swapLR(P.seg)] : [P.seg]);
+    const tol = P.tol || TOL, vmin = P.vis || .5;
+    const tick = now => {
+      if (!video.isConnected) return res(false);
+      const dt = now - last; last = now;
+      const W = cv.width = video.videoWidth || 640, H = cv.height = video.videoHeight || 480;
+      const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
+      let score = 0, seen = false, worst = null;
+      try {
+        const r = lmk.detectForVideo(video, now);
+        const raw = r && r.landmarks && r.landmarks[0];
+        if (raw) {
+          /* work in mirror space: what the child sees */
+          const lm = raw.map(p => ({ x: 1 - p.x, y: p.y, v: p.visibility === undefined ? 1 : p.visibility }));
+          const X = p => p.x * W, Y = p => p.y * H;
+          const need = new Set(); Object.keys(variants[0]).forEach(k => SEG[k].forEach(i => need.add(i)));
+          seen = [...need].every(i => lm[i].v > vmin);
+          /* pick the variant (left or right leg) that fits better */
+          let best = null;
+          variants.forEach(v => {
+            let good = 0, tot = 0, w = null;
+            Object.entries(v).forEach(([k, want]) => {
+              const [a, b] = SEG[k], mine = angOf(lm[a], lm[b]), d = Math.abs(angDiff(mine, want));
+              tot++; if (d <= tol) good++; else if (!w || d > w.d) w = { k, d, mine, want };
+            });
+            const sc = good / tot; if (!best || sc > best.sc) best = { sc, v, w };
+          });
+          score = best.sc; worst = best.w;
+          /* the guide: target lines growing from the child's own shoulders and hips */
+          const sh = { x: (lm[11].x + lm[12].x) / 2, y: (lm[11].y + lm[12].y) / 2 }, hp = { x: (lm[23].x + lm[24].x) / 2, y: (lm[23].y + lm[24].y) / 2 };
+          const T = Math.hypot((sh.x - hp.x) * W, (sh.y - hp.y) * H) || H * .25;
+          const tip = {};
+          g.setLineDash([14, 10]); g.lineCap = 'round'; g.lineWidth = 16; g.strokeStyle = 'rgba(255,255,255,.55)';
+          Object.entries(best.v).forEach(([k, want]) => {
+            const [a] = SEG[k]; const from = /Fo|Sh/.test(k) ? tip[k[0] + (k[1] === 'F' ? 'Up' : 'Th')] || { x: X(lm[a]), y: Y(lm[a]) } : { x: X(lm[a]), y: Y(lm[a]) };
+            const L = SEG_LEN[k] * T, to = { x: from.x + Math.sin(want * Math.PI / 180) * L, y: from.y + Math.cos(want * Math.PI / 180) * L };
+            tip[k] = to; g.beginPath(); g.moveTo(from.x, from.y); g.lineTo(to.x, to.y); g.stroke();
+          });
+          g.setLineDash([]);
+          /* the child's own body: green where it matches, pink where it does not */
+          g.lineWidth = 9;
+          [[11, 12], [11, 23], [12, 24], [23, 24]].forEach(([a, b]) => { g.strokeStyle = '#F2C46D'; g.beginPath(); g.moveTo(X(lm[a]), Y(lm[a])); g.lineTo(X(lm[b]), Y(lm[b])); g.stroke(); });
+          Object.entries(SEG).forEach(([k, [a, b]]) => {
+            const want = best.v[k];
+            g.strokeStyle = want === undefined ? '#F2C46D' : (Math.abs(angDiff(angOf(lm[a], lm[b]), want)) <= tol ? '#5BE39A' : '#FF6F9C');
+            g.beginPath(); g.moveTo(X(lm[a]), Y(lm[a])); g.lineTo(X(lm[b]), Y(lm[b])); g.stroke();
+          });
+          g.fillStyle = '#F2C46D'; g.beginPath(); g.arc(X(lm[0]), Y(lm[0]), 10, 0, 7); g.fill();
+        }
+      } catch (e) {}
+      const ok = seen && score >= (P.need || (.99 - (Object.keys(variants[0]).length > 4 ? .13 : 0)));   /* all lines, or 7 of 8 (6 of 8 for the fairy poses) */
+      held = ok ? held + dt : Math.max(0, held - dt * 1.5);
+      const p = Math.min(1, held / 1000);
+      ring.style.setProperty('--p', p);
+      let text;
+      if (!seen) text = 'あたまから あしまで うつるように はなれてね';
+      else if (ok) text = 'そのまま キープ！';
+      else text = worst ? hintFor(worst.k, worst.mine, worst.want) : 'しろい せんに からだを あわせよう';
+      ring.textContent = text; msg.textContent = seen ? 'みどり＝できてる　ピンク＝もうすこし' : '';
+      if (text !== lastSaid && now - lastHint > 3500 && now - t0 > 2500 && !ok) { lastHint = now; lastSaid = text; say(text); }
+      if (p >= 1) { splash.hidden = false; return res(true); }
+      if (now - t0 > 30000) return res(false);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+return { demoSvg, startPose, stopPose, matchPose };
+})();
+/* なりきり: the child copies the pose with their own body (camera on the device, nothing saved) */
+const NARI = {
+  kitri: { m: 'kitriP', name: 'キトリの おうぎの ポーズ', pose3d: 'kitriP', how: 'かたうでは たかく うえに、かたては こしに。あしは そろえて まっすぐ！',
+    title: 'きみも キトリに なろう！',
+    seg: { lUp: -42, lFo: 55, rUp: 160, rFo: 178, lTh: 0, lSh: 0, rTh: 0, rSh: 0 }, mirror: true,
+    tol: 40, vis: .3, need: .74, done: 'なりきった！ げんきな キトリみたい！' },
+  dream: { m: 'dreamP', name: 'ゆめの ポーズ', pose3d: 'dreamP', how: 'りょううでを あたまの うえで まるく して、かたあしの つまさきを よこに のばしてね！',
+    title: 'ゆめの なかの ドゥルシネアに なろう！',
+    seg: { lUp: -150, lFo: 150, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 20, rSh: 20 }, mirror: true,
+    tol: 40, vis: .3, need: .74, done: 'なりきった！ ゆめの ドゥルシネアみたい！' }
+};
+let poseLmk = null;
+/* the 3D models strike the pose; the child watches the model, then copies it in front of the camera
+   (or, without a camera, holds it for 5 seconds) */
+async function becomePose(i, N, models) {
+  hidePanel();
+  const box = $('pose'); box.hidden = false;
+  const demo = $('poseDemo'), cam = $('poseCam'), btns = $('poseBtns'), note = $('poseNote'), ring = $('poseHold'), cnt = $('poseCount');
+  cam.hidden = true; ring.hidden = true; cnt.hidden = true; note.textContent = ''; demo.hidden = false;
+  const line = N.title + ' ' + N.name + '。' + N.how;
+  $('poseTitle').textContent = line;
+  const showDemo = () => { demo.innerHTML = ''; demo.appendChild(PoseKit.demoSvg(N.m)); };
+  showDemo();
+  await Promise.all(models.map(m => setPose(m, N.pose3d, 700)));
+  say('みてね！ ' + line);
+  const mk = (txt, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (cls || ''); b.textContent = txt; b.addEventListener('click', () => { audio(); sfx.pop(); fn(); }); btns.appendChild(b); return b; };
+  btns.innerHTML = '';
+  const choice = await new Promise(r => {
+    mk('🔁 もういちど みる', 'ghost', () => { showDemo(); say(N.how); });
+    mk('📷 やってみる！', '', () => r('cam'));
+    mk('カメラなしで やる', 'ghost', () => r('hold'));
+  });
+  btns.innerHTML = '';
+  let ok = false, usedCam = false;
+  if (choice === 'cam') {
+    note.textContent = 'カメラを じゅんびしているよ…（はじめては すこし じかんが かかるよ）';
+    demo.hidden = true; cam.hidden = false;
+    const res = await PoseKit.startPose($('poseVideo'));
+    if (!res.lmk) { cam.hidden = true; demo.hidden = false; }
+    if (res.lmk) {
+      poseLmk = res.lmk; usedCam = true;
+      demo.hidden = true; cam.hidden = false;
+      const th = $('poseThumb'); th.innerHTML = ''; th.appendChild(PoseKit.demoSvg(N.m, true));
+      note.textContent = 'カメラの えいぞうは ほぞんしないよ。この スマホの なかだけで うごきを みています。';
+      $('poseTitle').textContent = 'しろい せんに からだを あわせて、' + N.name + '！'; say($('poseTitle').textContent);
+      let skip; const skipP = new Promise(r => { skip = r; });
+      const sk = mk('つぎへ すすむ', 'ghost', () => skip(false));
+      ok = await Promise.race([PoseKit.matchPose(poseLmk, $('poseVideo'), $('poseCv'), ring, $('poseMsg'), $('poseSplash'), { seg: N.seg, mirror: N.mirror, variants: N.variants, tol: N.tol, vis: N.vis, need: N.need }), skipP]);
+      sk.remove(); PoseKit.stopPose($('poseVideo'));
+      await wait(ok ? 900 : 0);
+      cam.hidden = true; ring.hidden = true; $('poseSplash').hidden = true;
+    } else note.textContent = 'カメラが つかえないので、5びょう キープで あそぶよ（' + res.why + '）';
+  }
+  if (!usedCam) {
+    demo.hidden = false; demo.innerHTML = ''; demo.appendChild(PoseKit.demoSvg(N.m, true));
+    say(N.name + '、5びょう キープ！');
+    cnt.hidden = false;
+    for (let k = 5; k >= 1; k--) { cnt.textContent = k; tone(660, 0, .12, 'sine', .1); await wait(1000); }
+    cnt.hidden = true; ok = true;
+  }
+  box.hidden = true;
+  const praise = ok ? N.done : 'がんばったね！ ' + N.name + '、かっこよかったよ！';
+  const big = $('poseOk'); big.textContent = ok ? 'なりきった！' : 'がんばった！'; big.hidden = false;
+  sfx.right(); sfx.sparkle(); models.forEach(m => burst(m.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1.6 * m.scale.y, 0)), 0xFFFFFF));
+  say(praise); await wait(1800); big.hidden = true;
+  await narrate(i, praise);
+  await Promise.all(models.map(m => setPose(m, 'rest', 500)));
+}
+
+
+/* ---------- helpers ---------- */
+const CH = STEPS;
+function chap(i) { return (i + 1) + '　' + CH[i]; }
+function narrate(i, text, act, music) {
+  if (music !== undefined) playScene(music);
+  say(text);
+  const p = show(chap(i), text, [{ text: 'つぎへ ▶' }]);
+  if (act) act();
+  return Promise.race([p, wait(Math.max(3800, text.replace(/\s/g, '').length * 260 + 1200))]);
+}
+function addSkip(fn) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost chip';
+  b.textContent = 'うまく できない ときは ここ ▶'; b.addEventListener('click', () => { audio(); fn(); });
+  $('actions').appendChild(b);
+}
+function waitTap(i, text, objs, h, cy) {
+  return new Promise(res => {
+    let done = false, ft;
+    const finish = o => {
+      if (done) return; done = true; clearTimeout(ft);
+      objs.forEach(x => x.userData.tap = null); targetInfo = null; setMark(null); tapEnabled = false;
+      sfx.pop(); res(o);
+    };
+    objs.forEach(o => o.userData.tap = () => finish(o));
+    targetInfo = { obj: objs[0], at: objs[0], cy: cy === undefined ? .8 : cy };
+    setMark(objs[0], h || 2.1, .55); tapEnabled = true;
+    say(text); show(chap(i), text, []);
+    ft = setTimeout(() => { if (!done) addSkip(() => finish(objs[0])); }, 7000);
+  });
+}
+const DRAG_Z = 1.1;
+/* drag a standing character across the front of the stage to goal */
+function waitDrag(i, text, obj, goal, again) {
+  return new Promise(res => {
+    let done = false, ft;
+    const finish = () => { if (done) return; done = true; clearTimeout(ft); dragCtl = null; dragging = false; setMark(null); res(); };
+    dragCtl = {
+      obj,
+      plane: new THREE.Plane(new THREE.Vector3(0, 0, 1), -DRAG_Z),
+      onStart() { setMark(goal, 2.2, .9); sfx.pop(); },
+      onMove(p) { obj.position.set(Math.max(-3, Math.min(3, p.x)), Math.max(0, Math.min(.6, p.y - .6)), DRAG_Z); },
+      onEnd() {
+        obj.position.y = 0;
+        if (Math.abs(obj.position.x - goal.position.x) < 1.0) finish();
+        else { setMark(obj, 2.0, .6); say(again); $('text').textContent = again; }
+      }
+    };
+    obj.position.z = DRAG_Z;
+    setMark(obj, 2.0, .6); say(text); show(chap(i), text, []);
+    ft = setTimeout(() => { if (!done) addSkip(() => { obj.position.x = goal.position.x; finish(); }); }, 10000);
+  });
+}
+/* tap anywhere, counting up */
+function waitCount(i, text, n, onTap) {
+  return new Promise(res => {
+    let c = 0, ft;
+    anyTap = () => {
+      c++; onTap(c);
+      $('text').textContent = c < n ? c + 'かい！（あと ' + (n - c) + 'かい）' : n + 'かい！ できた！';
+      if (c >= n) { clearTimeout(ft); anyTap = null; res(); }
+    };
+    say(text); show(chap(i), text, []);
+    ft = setTimeout(() => { if (anyTap) addSkip(() => { anyTap = null; res(); }); }, 25000);
+  });
+}
+/* dress-up panel: colour rows, toggles and poses; resolves on "できた" */
+function dressUp(i, text, rows) {
+  say(text);
+  const acts = [];
+  rows.forEach(r => {
+    acts.push({ label: r.label });
+    if (r.colors) r.colors.forEach(([c, n]) => acts.push({ color: c, aria: n, cls: 'swatch', done: false, onClick: () => { r.set(c); say(n); } }));
+    if (r.items) r.items.forEach(([t, fn]) => acts.push({ text: t, cls: 'chip ghost', done: false, onClick: fn }));
+  });
+  acts.push({ text: 'できた！ ▶', value: 'done' });
+  return show(chap(i), text, acts);
+}
+async function kitriPose(name, line) {
+  if (line) { say(line); $('text').textContent = line; }
+  const turn = name === 'arabesque' || name === 'leap' ? Math.PI / 2 : 0;
+  await Promise.all([setPose(kitri, name, 600), rot(kitri, [0, turn, 0], 600)]);
+}
+const posePick = [
+  ['ポーズ：おうぎ', () => kitriPose('fan', 'おうぎを たかく あげて、ポーズ！')],
+  ['ポーズ：アラベスク', () => kitriPose('arabesque', 'アラベスク。かたあしを うしろに のばすよ')],
+  ['ポーズ：5ばんの うで', () => kitriPose('fifth', 'うでを あたまの うえで まるく するよ')]
+];
+function bow(o) { const t = o.userData.body || o; return rot(t, [.45, 0, 0], 450).then(() => rot(t, [0, 0, 0], 450)); }
+async function hop(o, h, dur) { const y = o.position.y; await pos(o, [o.position.x, y + h, o.position.z], dur / 2); await pos(o, [o.position.x, y, o.position.z], dur / 2, easeOutBack); }
+function enter(o, from, to, dur) { o.position.set(...from); o.visible = true; return pos(o, to, dur || 1200); }
+
+/* ---------- The Sleeping Beauty (prototype on the Don Quixote engine) ---------- */
+/* music: original placeholder cues made for the prototype (not Tchaikovsky) */
+cues.castle = () => { [523, 659, 784, 659, 698, 880, 784, 659].forEach((f, i) => tone(f, i * .3, .28, 'triangle', .08)); [262, 196].forEach((f, i) => tone(f, i * 1.2, 1.1, 'sine', .06)); };
+cues.curse = () => { [196, 185, 175, 165, 156].forEach((f, i) => tone(f, i * .4, .45, 'sawtooth', .045)); tone(98, 0, 2, 'sine', .07); };
+cues.rose = () => { [392, 523, 659, 784, 740, 659, 587, 659, 523, 587, 494, 523].forEach((f, i) => tone(f, i * .25, .3, 'triangle', .07)); [131, 196].forEach((f, i) => tone(f, i * 1.5, 1.4, 'sine', .05)); };
+cues.sleep = () => { [659, 587, 523, 494, 440, 392].forEach((f, i) => tone(f, i * .5, .9, 'sine', .05)); };
+cues.wed = () => { [523, 659, 784, 1047, 988, 880, 784, 1047].forEach((f, i) => { tone(f, i * .22, .2, 'triangle', .07); }); [0, .44, .88, 1.32].forEach(t => tone(131, t, .3, 'sine', .08)); };
+Object.assign(CUE_LEN, { castle: 2.6, curse: 2.2, rose: 3.0, sleep: 3.2, wed: 1.8 });
+
+/* cast */
+const aurora = kitri; fan.visible = false; flower.visible = false;
+function crown(p, col) { const c = mesh(new THREE.CylinderGeometry(.13, .11, .09, 8), M(col || 0xF2C46D), 0, .17, 0); p.userData.head.add(c); return c; }
+const king = makePerson({ coat: 0x7A2338, sleeve: 0x7A2338, pants: 0x2A2A3A, leg: .85, torso: .62, beard: 0xC9C9D2, mustache: 0xC9C9D2, hair: 0xC9C9D2 }); crown(king);
+const queen = makePerson({ coat: 0x5B7FA8, sleeve: 0x5B7FA8, pants: 0x5B7FA8, leg: .8, belly: false, hair: 0x8A5A3B }); crown(queen);
+queen.userData.body.add(mesh(new THREE.ConeGeometry(.42, .9, 14), M(0x5B7FA8), 0, .4, 0));
+const carab = makePerson({ coat: 0x2A2A3A, sleeve: 0x2A2A3A, pants: 0x2A2A3A, leg: .85, hair: 0x9A9AA6, hairCap: true });
+carab.userData.body.add(mesh(new THREE.ConeGeometry(.45, 1.0, 14), M(0x2A2A3A), 0, .45, 0));
+const witchHat = mesh(new THREE.ConeGeometry(.16, .42, 10), M(0x1E1E2E), 0, .32, 0); carab.userData.head.add(witchHat);
+const spindle = new THREE.Group(); spindle.add(mesh(new THREE.CylinderGeometry(.02, .02, .5, 6), M(0xD8C9A8), 0, 0, 0)); spindle.add(mesh(new THREE.ConeGeometry(.012, .14, 6), M(0xC9C9D2), 0, .32, 0));
+spindle.position.set(0, -.55, .05); spindle.visible = false; carab.userData.armR.add(spindle);
+const prince = makePerson({ coat: 0x3B4F9A, sleeve: 0x3B4F9A, vest: 0xF2C46D, sash: 0xF2C46D, pants: 0xF7F3EC, leg: .86, hair: 0x8A5A3B });
+const suitors = [0xB0203A, 0x2F7A5B, 0xD98B5B].map(c => makePerson({ coat: c, sleeve: c, pants: 0xF7F3EC, leg: .86, hat: 'feather', hair: 0x3A2418 }));
+const lilac = makeClara(); lilac.userData.dress.color.set(0xB99AE6); lilac.userData.longSkirt.visible = false; lilac.userData.tutu.visible = true; lilac.userData.tiara.visible = true; lilac.userData.ribbon.visible = false; addHitArea(lilac, .5, 1.8);
+const wand = mesh(new THREE.CylinderGeometry(.012, .012, .45, 6), M(0xF2C46D), 0, -.6, .05); lilac.userData.armR.add(wand);
+const wandStar = mesh(new THREE.OctahedronGeometry(.06), M(0xF2C46D), 0, -.84, .05); lilac.userData.armR.add(wandStar);
+const bluebird = makeClara(); bluebird.userData.dress.color.set(0x5BA3E6); bluebird.userData.longSkirt.visible = false; bluebird.userData.tutu.visible = true; bluebird.userData.ribbon.visible = false; addHitArea(bluebird, .5, 1.8);
+[king, queen, carab, prince, lilac, bluebird, ...suitors].forEach(c => { c.visible = false; stage.add(c); });
+const fairyCols = [0xF7D6E0, 0xBFE3F2, 0xF2E6A0, 0xBFE3C8];
+/* the cradle */
+const cradle = new THREE.Group(); cradle.visible = false; stage.add(cradle);
+cradle.add(mesh(new THREE.BoxGeometry(.9, .35, .5), M(0xF4EEE2), 0, .45, 0));
+cradle.add(mesh(new THREE.BoxGeometry(.06, .6, .06), M(0xD9A84E), -.45, .3, 0), mesh(new THREE.BoxGeometry(.06, .6, .06), M(0xD9A84E), .45, .3, 0));
+cradle.add(mesh(new THREE.SphereGeometry(.12, 10, 8), M(0xF0CFAE), -.2, .7, 0));
+addHitArea(cradle, .6, 1.0);
+/* the bed (for the long sleep) */
+const bed = new THREE.Group(); bed.visible = false; stage.add(bed);
+bed.add(mesh(new THREE.BoxGeometry(1.8, .4, .9), M(0xF7D6E0), 0, .2, .7));
+bed.add(mesh(new THREE.BoxGeometry(.1, .9, .9), M(0xD9A84E), -.95, .45, .7));
+/* thorns: green cones that grow over the castle and shrink as the prince cuts them */
+const thorns = new THREE.Group(); thorns.visible = false; stage.add(thorns);
+const thornM = M(0x2F5A3B), roseM = M(0xC8384E);
+for (let i = 0; i < 34; i++) {
+  const x = -3.6 + (i % 17) * .45 + (i > 16 ? .22 : 0), y = i > 16 ? 1.4 : .5, z = i > 16 ? -.4 : .1;
+  const t = mesh(new THREE.ConeGeometry(.28, 1.4 + (i * 7 % 5) * .15, 6), thornM, x, y, z); t.rotation.z = ((i * 13) % 7 - 3) * .08; thorns.add(t);
+  if (i % 4 === 0) thorns.add(mesh(new THREE.SphereGeometry(.09, 8, 6), roseM, x + .1, y + .4, z + .25));
+}
+/* the castle: the plaza houses in stone and blue roofs */
+plaza.children.forEach(m => { if (!m.material) return; const g = m.geometry && m.geometry.type; if (g === 'BoxGeometry' && m.geometry.parameters.height > 2) m.material = M(0xD8D2CC); if (g === 'ConeGeometry') m.material = M(0x4B5FA8); });
+
+const NARI2 = {
+  rose: { m: 'haut', name: 'オーロラひめの ポーズ', pose3d: 'fifth', how: 'りょううでを あたまの うえで まるく して、あしは そろえて まっすぐ！',
+    title: 'きみも オーロラひめに なろう！',
+    seg: { lUp: -150, lFo: 150, rUp: 150, rFo: -150, lTh: 0, lSh: 0, rTh: 0, rSh: 0 }, mirror: true,
+    tol: 40, vis: .3, need: .74, done: 'なりきった！ オーロラひめみたい！' }
+};
+const auroraPick = [
+  ['ポーズ：5ばんの うで', () => kitriPose('fifth', 'うでを あたまの うえで まるく するよ')],
+  ['ポーズ：アラベスク', () => kitriPose('arabesque', 'アラベスク。かたあしを うしろに のばすよ')],
+  ['ポーズ：パッセ', () => kitriPose('passe', 'パッセ。かたあしの つまさきを ひざに つけるよ')]
+];
+function auroraLook() { KU.longSkirt.visible = false; KU.tutu.visible = true; KU.tiara.visible = true; fan.visible = false; flower.visible = false; KU.ribbon.visible = false; KU.hair.color.set(0xE8C26B); KU.dress.color.set(0xF7A8C4); }
+
+/* ---------- stage ---------- */
+async function enterStage() {
+  room.visible = false; introNut.visible = false; stage.visible = true; glow.intensity = 0;
+  camBase.set(0, 2.3, 10.5); camLook.set(0, 1.6, 0);
+  await moveCam([0, 2.1, 8.2], [0, 1.4, 0], 1400);
+  await ch1(); await ch2(); await ch3(); await ch4(); await ch5();
+}
+
+/* 1 the christening */
+async function ch1() {
+  stampNow(0); sky(0x9FD0F2, 0xE6E0F2); plaza.visible = true; playScene('castle');
+  cradle.position.set(0, 0, .6); cradle.visible = true;
+  king.position.set(-1.3, 0, .2); queen.position.set(1.3, 0, .2); king.visible = queen.visible = true;
+  await Promise.all([pos(curtL, [-5.6, 1.8, 1.9], 1600), pos(curtR, [5.6, 1.8, 1.9], 1600), moveCam([0, 1.9, 6.6], [0, 1.0, 0], 1600)]);
+  await narrate(0, 'ある おしろで、おひめさまが うまれたよ。なまえは オーロラひめ。');
+  await waitTap(0, 'あかちゃんに さわってみて', [cradle], 1.4, .5);
+  sfx.sparkle(); burst(new THREE.Vector3(0, 1, .6), 0xF7A8C4);
+  await narrate(0, 'おしろでは おいわいの パーティー！ ようせいたちが おいわいに きたよ。');
+  snowDancers.forEach((d, k) => { d.userData.dress.color.set(fairyCols[k]); d.visible = true; d.scale.setScalar(.01); scl(d, .8, 700, easeOutBack); setPose(d, 'fifth', 800); });
+  dancersSpin = true; await wait(900);
+  await waitTap(0, 'ようせいに さわって、おくりものを してもらおう！', [snowDancers[1]], 1.8);
+  dancersSpin = false; snowDancers.forEach(d => d.rotation.set(0, 0, 0));
+  for (const d of snowDancers) { burst(d.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 1.3, 0)), 0xFFFFFF); sfx.sparkle(); await wait(250); }
+  await narrate(0, 'ようせいたちは ひめに、やさしさや うつくしさの おくりものを したよ。');
+  lilac.position.set(2.4, 0, .9); lilac.visible = true; lilac.scale.setScalar(.01); burst(new THREE.Vector3(2.4, 1.4, .9), 0xB99AE6); await scl(lilac, 1, 700, easeOutBack);
+  await narrate(0, 'いちばん さいごは、リラの ようせい。');
+  stampOn(0);
+}
+
+/* 2 Carabosse's curse */
+async function ch2() {
+  stampNow(1); stopScene(); playScene('curse'); sky(0x3E3470, 0x4B3F86);
+  await enter(carab, [-5, 0, .6], [-1.6, 0, .8], 1500);
+  await narrate(1, 'そこへ、パーティーに よばれなかった わるい ようせい カラボスが やってきた！');
+  await personPose(carab, 'point', 400);
+  await narrate(1, 'カラボスは「ひめは 16さいの たんじょうびに、つむの はりで ゆびを さして たおれて しまうだろう！」と いったよ。', () => { sfx.wrong(); burst(new THREE.Vector3(-1.6, 1.8, .8), 0x6B4A8A); });
+  await waitTap(1, 'たいへん！ リラの ようせいに さわって、たすけて もらおう', [lilac], 2.0);
+  await setPose(lilac, 'fifth', 500); sfx.sparkle(); burst(new THREE.Vector3(2.4, 1.9, .9), 0xB99AE6);
+  await narrate(1, 'リラの ようせいは「ひめは たおれても、ねむる だけ。いつか おうじさまが きて、めを さますでしょう」と、のろいを やさしく かえたよ。');
+  personPose(carab, 'rest', 300); await pos(carab, [-5.2, 0, .6], 1300); carab.visible = false;
+  await Promise.all(snowDancers.map(d => scl(d, .01, 500))); snowDancers.forEach(d => { d.visible = false; d.scale.setScalar(.8); });
+  await scl(lilac, .01, 500); lilac.visible = false; lilac.scale.setScalar(1); setPose(lilac, 'rest', 0);
+  cradle.visible = false;
+  stampOn(1);
+}
+
+/* 3 the sixteenth birthday: the Rose Adagio */
+async function ch3() {
+  stampNow(2); sky(0x9FD0F2, 0xE6E0F2); stopScene(); playScene('rose');
+  auroraLook(); setPose(aurora, 'rest', 0); aurora.rotation.set(0, 0, 0);
+  await enter(aurora, [4.5, 0, .7], [0, 0, .8], 1300);
+  await narrate(2, 'それから 16ねん。きょうは オーロラひめの たんじょうび！');
+  suitors.forEach((p, k) => { p.position.set(-5 - k * .6, 0, .1); p.visible = true; });
+  await Promise.all(suitors.map((p, k) => pos(p, [-2.8 + k * 1.0, 0, -.2], 1300 + k * 200)));
+  await narrate(2, 'おうじさまたちが、バラの はなを もって おいわいに きたよ。');
+  await moveCam([0, 1.15, 4.0], [0, .85, .8], 900);
+  await dressUp(2, 'オーロラひめの いしょうを えらぼう！', [
+    { label: 'チュチュの いろ', colors: [['#F7A8C4', 'ピンク'], ['#FFFFFF', 'しろ'], ['#F2C46D', 'きんいろ'], ['#BFE3F2', 'みずいろ']], set: c => KU.dress.color.set(c) },
+    { label: 'こもの', items: [['ティアラ', () => { KU.tiara.visible = !KU.tiara.visible; }], ['バラの はな', () => { flower.visible = !flower.visible; }]] },
+    { label: 'ポーズ', items: auroraPick }
+  ]);
+  await kitriPose('rest');
+  await becomePose(2, NARI2.rose, [aurora]);
+  await moveCam([0, 1.9, 6.6], [0, 1.0, 0], 900);
+  await narrate(2, 'ひめは おうじさまたちと、つぎつぎに てを とって おどったよ。これが「ローズ・アダージオ」。');
+  for (const p of suitors) { await pos(p, [p.position.x, 0, .5], 300); await bow(p); }
+  /* the spindle */
+  carab.position.set(-4.8, 0, .7); carab.visible = true; spindle.visible = true; witchHat.visible = false;
+  await pos(carab, [-1.2, 0, .8], 1400);
+  await narrate(2, 'そこへ、かおを かくした おばあさんが きて、ひめに なにかを わたしたよ。');
+  await waitTap(2, 'おばあさんが もっている ものに さわってみて', [carab], 2.0);
+  await narrate(2, 'それは「つむ」。いとを つむぐ どうぐだよ。');
+  spindle.visible = false; sfx.wrong();
+  await Promise.all([setPose(aurora, 'kneel', 500), pos(aurora, [0, -.2, .8], 500)]);
+  witchHat.visible = true; burst(new THREE.Vector3(-1.2, 1.9, .8), 0x6B4A8A);
+  await narrate(2, 'ひめは はりで ゆびを さして、たおれて しまった！ おばあさんの しょうたいは カラボスだったんだ。');
+  await pos(carab, [-5.2, 0, .7], 1100); carab.visible = false;
+  suitors.forEach(p => p.visible = false);
+  stampOn(2);
+}
+
+/* 4 one hundred years of sleep */
+async function ch4() {
+  stampNow(3); stopScene(); playScene('sleep'); sky(0x2A2152, 0x3E3470);
+  bed.visible = true; aurora.position.set(.05, .42, .7); aurora.rotation.set(0, 0, Math.PI / 2); setPose(aurora, 'rest', 0);
+  lilac.position.set(2.2, 0, .9); lilac.visible = true; burst(new THREE.Vector3(2.2, 1.4, .9), 0xB99AE6);
+  await narrate(3, 'リラの ようせいが、ひめを ベッドに ねかせたよ。');
+  await waitTap(3, 'リラの ようせいに さわって、おしろの みんなも ねむらせよう', [lilac], 2.0);
+  sfx.sparkle(); snow.visible = true; snow.material.color.set(0xE6D8F7); snowRate = .4;
+  await Promise.all([rot(king.userData.head, [.4, 0, 0], 600), rot(queen.userData.head, [.4, 0, 0], 600)]);
+  await narrate(3, 'おしろの みんなも、ぐっすり。そして、おしろは いばらの もりに つつまれたよ。', () => {
+    thorns.visible = true; thorns.scale.set(1, .01, 1); return tween(1500, p => thorns.scale.set(1, .01 + p * .99, 1));
+  });
+  thorns.scale.set(1, 1, 1);
+  await narrate(3, 'それから 100ねん……。');
+  snow.visible = false; lilac.visible = false;
+  await enter(prince, [-5, 0, 1.3], [-2.6, 0, 1.3], 1400);
+  lilac.position.set(-1.6, 0, 1.3); lilac.visible = true; burst(new THREE.Vector3(-1.6, 1.4, 1.3), 0xB99AE6);
+  await narrate(3, 'デジレおうじが、リラの ようせいに つれられて やってきたよ。');
+  await waitCount(3, 'いばらを タップして、きりひらこう！', 12, c => {
+    tone(500 + c * 40, 0, .08, 'triangle', .08); burst(new THREE.Vector3(-3 + c * .5, 1, .2), 0x2F7A5B);
+    const k = Math.max(.01, 1 - c / 12); thorns.scale.set(1, k, 1);
+  });
+  thorns.visible = false; sfx.right();
+  await pos(prince, [-1.0, 0, 1.2], 900); lilac.visible = false;
+  await waitTap(3, 'ひめに さわって、めを さまさせよう！', [aurora], 1.2, .4);
+  sfx.sparkle(); burst(new THREE.Vector3(0, 1.2, .7), 0xF7A8C4);
+  await Promise.all([rot(aurora, [0, 0, 0], 700), pos(aurora, [.4, 0, 1.0], 700)]);
+  await Promise.all([rot(king.userData.head, [0, 0, 0], 400), rot(queen.userData.head, [0, 0, 0], 400)]);
+  bed.visible = false;
+  await narrate(3, 'ひめが めを さました！ おしろの みんなも めを さましたよ。');
+  stampOn(3);
+}
+
+/* 5 the wedding */
+async function ch5() {
+  stampNow(4); stopScene(); playScene('wed'); sky(0x9FD0F2, 0xE6E0F2); garland.visible = true;
+  king.position.set(-2.6, 0, -.4); queen.position.set(2.6, 0, -.4);
+  aurora.position.set(-.4, 0, .9); prince.position.set(.6, 0, .8);
+  await moveCam([0, 1.9, 7.0], [0, 1.0, 0], 1100);
+  await narrate(4, 'オーロラひめと デジレおうじの けっこんしき！');
+  await enter(bluebird, [4.5, 0, .2], [1.9, 0, .3], 1100);
+  await narrate(4, 'おとぎばなしの なかまたちも おいわいに きたよ。');
+  await waitTap(4, 'あおい とりに さわってみて', [bluebird], 1.9);
+  await setPose(bluebird, 'leap', 250); await hop(bluebird, .8, 700); await setPose(bluebird, 'rest', 300);
+  await narrate(4, 'あおい とりは、とぶように かるい ジャンプで おどるよ。');
+  await moveCam([.2, 1.2, 4.2], [.2, .85, .8], 900);
+  await dressUp(4, 'けっこんしきの いしょうに きがえよう！', [
+    { label: 'ひめの チュチュ', colors: [['#FFFFFF', 'しろ'], ['#F2C46D', 'きんいろ'], ['#F7A8C4', 'ピンク']], set: c => KU.dress.color.set(c) },
+    { label: 'こもの', items: [['ティアラ', () => { KU.tiara.visible = !KU.tiara.visible; }]] },
+    { label: 'ポーズ', items: auroraPick }
+  ]);
+  await kitriPose('rest');
+  await moveCam([0, 1.9, 7.0], [0, 1.0, 0], 900);
+  await waitTap(4, 'おうじさまに さわって、ふたりで おどろう！', [prince]);
+  await pos(aurora, [.5, 0, .9], 400);
+  await Promise.all([personPose(prince, 'lift', 500), pos(aurora, [.58, 1.25, .78], 700, easeOutBack), setPose(aurora, 'fifth', 600)]);
+  sfx.sparkle(); burst(new THREE.Vector3(.6, 3.1, .8), 0xF2C46D);
+  await narrate(4, 'ふたりの グラン・パ・ド・ドゥ。おうじさまが ひめを たかく もちあげたよ！');
+  await Promise.all([pos(aurora, [-.4, 0, .9], 600), personPose(prince, 'rest', 500), setPose(aurora, 'rest', 500)]);
+  lilac.position.set(-1.6, 0, .3); lilac.visible = true;
+  sfx.right(); burst(new THREE.Vector3(0, 2.5, 1)); burst(new THREE.Vector3(-1.5, 2.5, 1), 0xB99AE6); burst(new THREE.Vector3(1.5, 2.5, 1), 0xF7A8C4);
+  await narrate(4, 'おめでとう、オーロラひめと デジレおうじ！ さいごは みんなで おじぎ。カーテンコールだよ！', async () => {
+    for (let k = 0; k < 2; k++) { await Promise.all([aurora, prince, king, queen, bluebird, lilac].map(bow)); await wait(300); }
+  });
+  await Promise.all([pos(curtL, [-1.95, 1.8, 1.9], 1600), pos(curtR, [1.95, 1.8, 1.9], 1600)]);
+  stopScene(); sfx.right();
+  stampOn(4); stampNow(-1);
+  say('おしまい！ ほんものの ねむれる もりの びじょも、みてみたく なった？');
+  await show('おしまい', 'おしまい！ ほんものの ねむれる もりの びじょも、みてみたく なった？', [{ text: 'さいしょから あそぶ', cls: 'ghost' }], '音楽：試作用に作った かりの おとです（チャイコフスキーの『眠れる森の美女』の曲では ありません）。');
+  location.reload();
+}
+
+})();
+</script>
+
+</body></html>
