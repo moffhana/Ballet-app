@@ -168,8 +168,10 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .sv-count .n { color: #F29BB7; }
 .sv-done { margin-top: 2px; }
 .sv-done[disabled] { opacity: .45; }
-.sv-grades { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.sv-grades .btn { min-width: 92px; font-size: 20px; }
+.sv-grades { display: grid; grid-template-columns: repeat(3, minmax(0, 104px)); justify-content: center; gap: 10px; }
+.lefthud .gear:not([hidden]) ~ .tag { display: none; }
+.sv-grades .btn.ghost { grid-column: 1 / -1; justify-self: center; }
+.sv-grades .btn { min-width: 0; font-size: 18px; padding-inline: 8px; }
 .sv-center { flex: 1; display: grid; place-items: center; text-align: center; padding: 0 20px; }
 .sv-staff { position: fixed; inset: 0; z-index: 60; background: var(--night); overflow: auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); font-size: 14px; user-select: text; -webkit-user-select: text; }
 .sv-staff table { border-collapse: collapse; margin: 10px 0 16px; width: 100%; max-width: 520px; }
@@ -284,9 +286,11 @@ button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 <script>
 /* if anything breaks, show the reason on the screen (so it can be sent as a screenshot) */
 (function () {
-  const box = () => { let b = document.getElementById('errbox'); if (!b) { b = document.createElement('div'); b.id = 'errbox'; b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#fff;color:#900;font:12px/1.5 monospace;padding:8px;border:2px solid #900;border-radius:8px;max-height:40vh;overflow:auto;white-space:pre-wrap'; (document.body || document.documentElement).appendChild(b); } return b; };
-  window.addEventListener('error', e => { box().textContent += 'エラー: ' + (e.message || e) + ' (' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ')\n'; });
-  window.addEventListener('unhandledrejection', e => { box().textContent += 'エラー: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason) + '\n'; });
+  const box = () => { let b = document.getElementById('errbox'); if (!b) { b = document.createElement('div'); b.id = 'errbox'; b.title='タップで閉じる'; b.onclick=()=>b.remove(); b.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:9999;background:#fff;color:#900;font:12px/1.5 monospace;padding:8px;border:2px solid #900;border-radius:8px;max-height:40vh;overflow:auto;white-space:pre-wrap'; (document.body || document.documentElement).appendChild(b); } return b; };
+  const audioErr = m => /audio|AudioContext|NotAllowed|play\(\)|interrupted/i.test(String(m||''));
+  let hideT; const show = t => { const b = box(); b.textContent += t; clearTimeout(hideT); hideT = setTimeout(() => { const x = document.getElementById('errbox'); if (x) x.remove(); }, 6000); };
+  window.addEventListener('error', e => { if (audioErr(e.message)) return; show( 'エラー: ' + (e.message || e) + ' (' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '') + ')\n'); });
+  window.addEventListener('unhandledrejection', e => { const m = (e.reason && (e.reason.stack || e.reason.message)) || e.reason; if (audioErr(m)) { e.preventDefault(); return; } show('エラー: ' + m + '\n'); });
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -307,7 +311,7 @@ let voiceSrc = null, voiceTok = 0, voiceFailed = false; const voiceMiss = new Se
 /* the phone's reading voice (for lines without a recording). On iPhone it cannot sound together with the page's music,
    so the music pauses while it reads and goes on from the same spot afterwards */
 let ttsHold = false, ttsT = 0;
-function ttsDone() { if (!ttsHold) return; ttsHold = false; clearTimeout(ttsT); try { if (actx && actx.state === 'suspended') actx.resume(); } catch (e) {} }
+function ttsDone() { if (!ttsHold) return; ttsHold = false; clearTimeout(ttsT); try { if (actx && actx.state === 'suspended') actx.resume().catch(()=>{}); } catch (e) {} }
 function speakTTS(t) {
   try {
     const s = window.speechSynthesis; if (!s) return; s.cancel();
@@ -392,12 +396,12 @@ document.addEventListener('pointerdown', () => {
    wakes up the sound and the reading voice the way iPhones need, so the narration plays however the story was started */
 function unlockAll() {
   const a = audio();
-  try { if (a) { const b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); if (a.state !== 'running') a.resume(); } } catch (e) {}
+  try { if (a) { const b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); if (a.state !== 'running') a.resume().catch(()=>{}); } } catch (e) {}
   if (!speechReady) { speechReady = true; preloadVoices(); }
 }
 /* iPhone can pause the sound (e.g. after the reading voice, or when the screen turns): quietly wake it up again */
-setInterval(() => { try { if (actx && speechReady && !ttsHold && actx.state !== 'running' && !(window.speechSynthesis && speechSynthesis.speaking)) actx.resume(); } catch (e) {} }, 1000);
-function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended' && !ttsHold) actx.resume(); } catch (e) {} return actx; }
+setInterval(() => { try { if (actx && speechReady && !ttsHold && actx.state !== 'running' && !(window.speechSynthesis && speechSynthesis.speaking)) actx.resume().catch(()=>{}); } catch (e) {} }, 1000);
+function audio() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended' && !ttsHold) actx.resume().catch(()=>{}); } catch (e) {} return actx; }
 function tone(freq, start, dur, type, vol) {
   const a = audio(); if (!a) return;
   const o = a.createOscillator(), g = a.createGain();
@@ -1133,8 +1137,9 @@ function svToggle() {
   el.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) svShow(SV.cur + (dx < 0 ? 1 : -1)); });
   window.addEventListener('keydown', e => { if (!SV.on || $('svPick').hidden) return; if (e.key === 'ArrowRight') svShow(SV.cur + 1); if (e.key === 'ArrowLeft') svShow(SV.cur - 1); if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); svToggle(); } });
 }
-function svOpen() { hidePanel(); $('pick').hidden = true; $('talk').classList.remove('show'); $('sv').hidden = false; SV.on = true; $('hint').classList.remove('show'); }
-function svClose() { $('sv').hidden = true; SV.on = false; }
+function svOpen() { $('gear').style.visibility = 'hidden';   /* no settings while a child is choosing */
+ hidePanel(); $('pick').hidden = true; $('talk').classList.remove('show'); $('sv').hidden = false; SV.on = true; $('hint').classList.remove('show'); }
+function svClose() { $('sv').hidden = true; SV.on = false; $('gear').style.visibility = ''; }
 /* one choice screen: resolves with the chosen ids */
 function svAsk(q, sub, line) {
   SV.picked = new Set(); $('svQ').textContent = q; $('svSub').textContent = sub;
@@ -1147,7 +1152,7 @@ function svGrade() {
   $('svPick').hidden = true; const c = $('svCenter'); c.hidden = false; c.innerHTML = '<div class="sv-grades"></div>';
   svOpen(); svShow(0); say('なんねんせい？');
   return new Promise(res => {
-    [['1ねんせい', '1'], ['2ねんせい', '2'], ['3ねんせい', '3'], ['そのほか', 'other']].forEach(([t, v]) => {
+    [['1ねんせい', '1'], ['2ねんせい', '2'], ['3ねんせい', '3'], ['4ねんせい', '4'], ['5ねんせい', '5'], ['6ねんせい', '6'], ['そのほか', 'other']].forEach(([t, v]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn' + (v === 'other' ? ' ghost' : ''); b.textContent = t;
       b.addEventListener('click', () => { sfx.pop(); c.hidden = true; res(v); }); c.firstChild.appendChild(b);
     });
@@ -1184,7 +1189,7 @@ function svStaff() {
   const kv = add('table');
   const row = (t, a, b2, c2, d2) => { const tr = document.createElement('tr'); [a, b2, c2, d2].forEach((v, k) => { if (v === undefined) return; const td = document.createElement(k === 0 ? 'th' : 'td'); td.textContent = v; if (k) td.className = 'n'; tr.appendChild(td); }); t.appendChild(tr); };
   row(kv, 'はじめた人数', String(all.length)); row(kv, '最後まで遊んだ人数', String(done.length)); row(kv, 'とちゅうで おわった人数', String(all.length - done.length)); row(kv, 'ちゅうだん（しつもん なし）', String(all.filter(r => r.abandoned).length)); row(kv, '質問まで答えた人数', String(all.filter(r => r.q).length));
-  row(kv, '学年（小1／小2／小3／ほか）', ['1', '2', '3', 'other'].map(v => all.filter(r => r.grade === v).length).join('／'));
+  row(kv, '学年（小1／小2／小3／小4／小5／小6／ほか）', ['1', '2', '3', '4', '5', '6', 'other'].map(v => all.filter(r => r.grade === v).length).join('／'));
   add('h3', '「すき」の変化（最後まで遊んだ人）', 'margin:14px 0 0');
   const t2 = add('table'); row(t2, 'えらんだもの', '遊ぶ前', '遊んだ後', 'ふえた');
   const cnt = (key, id) => done.filter(r => (r[key] || []).includes(id)).length;
